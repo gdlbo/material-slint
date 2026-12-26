@@ -6,6 +6,8 @@ Structured list rows with leading icons/avatars, overline/subtitle, trailing bad
 import { M3ListItem, M3Divider } from "@material";
 ```
 
+<DemoLink tab="inputs" />
+
 ## `M3ListItem`
 
 Row of a grouped M3 Expressive list: small inner radii, larger outer corners. (inherits `M3Control`)
@@ -21,6 +23,8 @@ M3ListItem {
     clicked => { root.open-bluetooth(); }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 
@@ -39,6 +43,8 @@ Inherits `Rectangle`
 ```slint
 M3Divider {}
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 

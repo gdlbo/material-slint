@@ -6,6 +6,8 @@ Transient bottom snackbar notifications plus plain and rich hover/focus tooltips
 import { M3Snackbar, M3Tooltip, M3RichTooltip } from "@material";
 ```
 
+<DemoLink tab="surfaces" />
+
 ## `M3Snackbar`
 
 Transient message: auto-hides or dismisses on tap/swipe. (inherits `Rectangle`)
@@ -20,6 +22,8 @@ snackbar := M3Snackbar {
 // Trigger from callback:
 // snackbar.show-message("Saved", false);
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -52,6 +56,8 @@ M3Tooltip {
 }
 ```
 
+<DemoLink tab="surfaces" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -68,6 +74,8 @@ M3RichTooltip {
     detail: "Swipe from either edge to preview the previous screen.";
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 

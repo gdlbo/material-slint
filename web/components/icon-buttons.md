@@ -6,6 +6,8 @@ Compact icon-only actions and stateful toggle icon buttons with optional Materia
 import { IconButtonVariant, IconButtonWidth, M3IconButton, M3IconToggleButton } from "@material";
 ```
 
+<DemoLink tab="controls" />
+
 ## `IconButtonVariant` (enum)
 
 Values: `standard`, `filled`, `tonal`, `outlined`
@@ -29,6 +31,8 @@ M3IconButton {
 }
 ```
 
+<DemoLink tab="controls" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -50,6 +54,8 @@ M3IconToggleButton {
     toggled(on) => { root.favorite = on; }
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 

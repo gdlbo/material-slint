@@ -6,6 +6,8 @@ Smooth vertical scroll container with Android/Compose `OverScroller` fling physi
 import { M3ScrollView, M3Expander, M3CollapsibleSection } from "@material";
 ```
 
+<DemoLink tab="controls" />
+
 ## `M3ScrollView`
 
 Vertical scroll view with 1:1 touch drag tracking after an `8px` slop, Android `OverScroller` spline deceleration (`cubic-bezier(0.175, 0.5, 0.35, 1)`) truncated cleanly at edges, `180ms` eased mouse-wheel/trackpad scrolling, nested sheet pull-down handoff, and `M3Motion.reduced-motion` support. (inherits `Rectangle`)
@@ -21,6 +23,8 @@ M3ScrollView {
     }
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 
@@ -65,6 +69,8 @@ M3Expander {
 }
 ```
 
+<DemoLink tab="controls" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -82,3 +88,5 @@ M3CollapsibleSection {
     // collapsible children
 }
 ```
+
+<DemoLink tab="controls" />

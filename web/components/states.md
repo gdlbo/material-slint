@@ -6,6 +6,8 @@ Skeleton placeholders, empty states, error states, inline banners, and pull-to-r
 import { M3Skeleton, M3EmptyState, M3ErrorState, M3Banner, M3PullToRefresh } from "@material";
 ```
 
+<DemoLink tab="surfaces" />
+
 ## `M3Skeleton`
 
 Tonal skeleton placeholder block; pulses gently unless reduced-motion is enabled. (inherits `Rectangle`)
@@ -16,6 +18,8 @@ M3Skeleton {
     border-radius: 6px;
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ## `M3EmptyState`
 
@@ -30,6 +34,8 @@ M3EmptyState {
     action => { root.create(); }
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -55,6 +61,8 @@ M3ErrorState {
     retry => { root.reload(); }
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -83,6 +91,8 @@ M3Banner {
 }
 ```
 
+<DemoLink tab="surfaces" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -107,6 +117,8 @@ M3PullToRefresh {
     refresh => { root.reload(); }
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 

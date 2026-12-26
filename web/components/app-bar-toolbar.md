@@ -6,6 +6,8 @@ Top app bars (small, center-aligned, medium, large) plus horizontal and vertical
 import { TopAppBarVariant, M3TopAppBar, M3FloatingToolbar, M3VerticalFloatingToolbar } from "@material";
 ```
 
+<DemoLink tab="theme" nav="adaptive" label="Try in Live Demo" />
+
 ## `TopAppBarVariant` (enum)
 
 Values: `small`, `center-aligned`, `medium`, `large`
@@ -22,6 +24,8 @@ M3TopAppBar {
     back => { root.go-back(); }
 }
 ```
+
+<DemoLink tab="theme" nav="adaptive" label="Try in Live Demo" />
 
 ### Properties
 
@@ -50,6 +54,8 @@ M3FloatingToolbar {
 }
 ```
 
+<DemoLink tab="theme" nav="adaptive" label="Try in Live Demo" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -66,6 +72,8 @@ M3VerticalFloatingToolbar {
     M3IconButton { icon: M3Symbol.trash; label: "Delete"; }
 }
 ```
+
+<DemoLink tab="theme" nav="adaptive" label="Try in Live Demo" />
 
 ### Properties
 

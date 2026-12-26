@@ -6,6 +6,8 @@ Modal swipeable navigation drawer with predictive back support and permanent des
 import { M3NavigationDrawer, M3PermanentDrawer } from "@material";
 ```
 
+<DemoLink tab="theme" nav="drawer" label="Open with Permanent Drawer" />
+
 ## `M3NavigationDrawer`
 
 Modal navigation drawer with scrim, focus trap, Escape/Back dismissal, and Android 14+ predictive-back preview. (inherits `Rectangle`)
@@ -23,6 +25,8 @@ M3NavigationDrawer {
     closed => { root.drawer-open = false; }
 }
 ```
+
+<DemoLink tab="theme" nav="drawer" label="Open with Permanent Drawer" />
 
 ### Properties
 
@@ -53,6 +57,8 @@ M3PermanentDrawer {
     current <=> root.page;
 }
 ```
+
+<DemoLink tab="theme" nav="drawer" label="Open with Permanent Drawer" />
 
 ### Properties
 

@@ -6,6 +6,8 @@ Predictive back gesture state machine, swipe-preview tab pages, sub-screens, and
 import { M3TransitionKind, M3BackHost, M3TabPage, M3SubScreen, M3StackTransition } from "@material";
 ```
 
+<DemoLink tab="back" />
+
 ## `M3TransitionKind` (enum)
 
 Transition style for `M3StackTransition` (inspired by Decompose stack animators)
@@ -25,6 +27,8 @@ back-host := M3BackHost {
     // root content
 }
 ```
+
+<DemoLink tab="back" />
 
 ### Properties
 
@@ -63,6 +67,8 @@ M3TabPage {
 }
 ```
 
+<DemoLink tab="back" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -84,6 +90,8 @@ M3SubScreen {
     // sub-screen body
 }
 ```
+
+<DemoLink tab="back" />
 
 ### Properties
 
@@ -112,6 +120,8 @@ M3StackTransition {
     // destination content
 }
 ```
+
+<DemoLink tab="back" />
 
 ### Properties
 

@@ -6,6 +6,8 @@ Primary and secondary Material 3 tab bars with animated active indicators
 import { M3PrimaryTabs, M3SecondaryTabs } from "@material";
 ```
 
+<DemoLink tab="surfaces" />
+
 ## `M3PrimaryTabs`
 
 Inherits `Rectangle`
@@ -16,6 +18,8 @@ M3PrimaryTabs {
     current <=> root.tab;
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -40,6 +44,8 @@ M3SecondaryTabs {
     current <=> root.sub-tab;
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 

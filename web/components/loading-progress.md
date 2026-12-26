@@ -6,6 +6,8 @@ Morphing expressive loading indicators, contained loaders, wavy linear/circular 
 import { M3LoadingIndicator, M3WavyProgress, M3LinearProgress, M3CircularProgress, M3ContainedLoadingIndicator, M3CircularWavyProgress, M3DelayedLoader } from "@material";
 ```
 
+<DemoLink tab="surfaces" />
+
 ## `M3LoadingIndicator`
 
 Material 3 Expressive 7-shape morphing loading indicator. (inherits `Rectangle`)
@@ -16,6 +18,8 @@ M3LoadingIndicator {
     height: 48px;
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -38,6 +42,8 @@ M3WavyProgress {
 }
 ```
 
+<DemoLink tab="surfaces" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -57,6 +63,8 @@ M3LinearProgress {
     progress: 0.5;
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -79,6 +87,8 @@ M3CircularProgress {
 }
 ```
 
+<DemoLink tab="surfaces" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -100,6 +110,8 @@ M3ContainedLoadingIndicator {
 }
 ```
 
+<DemoLink tab="surfaces" />
+
 ## `M3CircularWavyProgress`
 
 Material 3 Expressive circular wavy progress indicator (determinate or indeterminate). (inherits `Rectangle`)
@@ -110,6 +122,8 @@ M3CircularWavyProgress {
     size: 48px;
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -133,6 +147,8 @@ M3DelayedLoader {
     delay: 300ms;
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 

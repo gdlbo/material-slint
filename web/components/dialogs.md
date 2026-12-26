@@ -6,6 +6,8 @@ Centered alert dialogs, mobile sheet dialogs, full-screen dialogs, and generic m
 import { M3Dialog, M3SheetDialog, M3FullScreenDialog, M3Modal } from "@material";
 ```
 
+<DemoLink tab="surfaces" />
+
 ## `M3Dialog`
 
 Centered confirmation dialog (desktop convention) with focus trap. (inherits `Rectangle`)
@@ -21,6 +23,8 @@ M3Dialog {
     cancelled => { root.dialog-open = false; }
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -54,6 +58,8 @@ M3SheetDialog {
 }
 ```
 
+<DemoLink tab="surfaces" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -86,6 +92,8 @@ M3FullScreenDialog {
 }
 ```
 
+<DemoLink tab="surfaces" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -113,6 +121,8 @@ M3Modal {
     // custom modal contents
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 

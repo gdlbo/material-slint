@@ -6,6 +6,8 @@ Standard, small, large, extended, and expandable floating action button menus fo
 import { FabSize, FabTone, M3FabMenuItem, M3Fab, M3ExtendedFab, M3FabMenu } from "@material";
 ```
 
+<DemoLink tab="controls" />
+
 ## `FabSize` (enum)
 
 M3 Expressive FAB sizes (40px small, 56px standard, 80px medium, 96px large)
@@ -37,6 +39,8 @@ M3Fab {
 }
 ```
 
+<DemoLink tab="controls" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -57,6 +61,8 @@ M3ExtendedFab {
     clicked => { root.compose(); }
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 
@@ -81,6 +87,8 @@ M3FabMenu {
     chosen(i) => { root.handle-fab(i); }
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 

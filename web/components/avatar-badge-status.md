@@ -6,6 +6,8 @@ User initials/image avatars, notification badges, status pills, and bottom statu
 import { M3Avatar, M3Badge, M3StatusTone, M3StatusPill, M3StatusBar } from "@material";
 ```
 
+<DemoLink tab="controls" />
+
 ## `M3Avatar`
 
 Material 3 & Expressive avatar supporting photo, icon, or initials monogram inside either a circle or any `M3ShapeKind` silhouette. (inherits `Rectangle`)
@@ -16,6 +18,8 @@ M3Avatar {
     size: 40px;
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 
@@ -36,6 +40,8 @@ M3Badge {
     count: 3;
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 
@@ -62,6 +68,8 @@ M3StatusPill {
 }
 ```
 
+<DemoLink tab="controls" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -78,6 +86,8 @@ M3StatusBar {
     tone: M3StatusTone.neutral;
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 

@@ -6,6 +6,8 @@ Checkbox control supporting checked, unchecked, and indeterminate states, plus a
 import { M3Checkbox, M3CheckboxTile } from "@material";
 ```
 
+<DemoLink tab="inputs" />
+
 ## `M3Checkbox`
 
 Inherits `M3Control`
@@ -17,6 +19,8 @@ M3Checkbox {
     toggled(on) => { root.backups = on; }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 
@@ -41,6 +45,8 @@ M3CheckboxTile {
     checked <=> root.auto-update;
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 

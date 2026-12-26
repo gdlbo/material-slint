@@ -6,6 +6,8 @@ Single-value, centered bipolar, vertical, and dual-thumb range sliders with opti
 import { M3Slider, M3RangeSlider, M3CenteredSlider, M3VerticalSlider } from "@material";
 ```
 
+<DemoLink tab="inputs" />
+
 ## `M3Slider`
 
 Expressive slider. Emits `released` once when the pointer lifts and once per keyboard step. (inherits `Rectangle`)
@@ -20,6 +22,8 @@ M3Slider {
     released(v) => { root.volume = v; }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 
@@ -51,6 +55,8 @@ M3RangeSlider {
 }
 ```
 
+<DemoLink tab="inputs" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -79,6 +85,8 @@ M3CenteredSlider {
     released(v) => { root.balance = v; }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 
@@ -111,6 +119,8 @@ M3VerticalSlider {
     released(v) => { root.gain = v; }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 

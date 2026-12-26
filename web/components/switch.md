@@ -6,6 +6,8 @@ Material 3 binary toggle switch and full-width labeled switch row
 import { M3Switch, M3SwitchRow } from "@material";
 ```
 
+<DemoLink tab="inputs" />
+
 ## `M3Switch`
 
 Material 3 Expressive switch with icon inside the thumb. Thumb morphs from 24px to 28px while pressed and springs between ends. (inherits `M3Control`)
@@ -17,6 +19,8 @@ M3Switch {
     toggled(on) => { root.set-enabled(on); }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Callbacks
 
@@ -36,6 +40,8 @@ M3SwitchRow {
     toggled(on) => { root.dark = on; }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Callbacks
 

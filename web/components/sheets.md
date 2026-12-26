@@ -6,6 +6,8 @@ Modal and standard bottom sheets, modal and standard side sheets, and direct rad
 import { M3Sheet, M3StandardSheet, M3SideSheet, M3StandardSideSheet, M3RadioSheet } from "@material";
 ```
 
+<DemoLink tab="surfaces" />
+
 ## `M3Sheet`
 
 Modal bottom sheet: drag down by the header strip; release settles or closes by distance (>35%) and velocity (>500px/s). Supports Android 14+ predictive back animations via `back-preview`. (inherits `Rectangle`)
@@ -20,6 +22,8 @@ M3Sheet {
     // sheet content
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -46,6 +50,8 @@ M3StandardSheet {
 }
 ```
 
+<DemoLink tab="surfaces" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -66,6 +72,8 @@ M3SideSheet {
     closed => { root.side-open = false; }
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -92,6 +100,8 @@ M3StandardSideSheet {
     // persistent side panel
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -120,6 +130,8 @@ M3RadioSheet {
     chosen(i) => { root.mode = i; }
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 

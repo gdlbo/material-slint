@@ -6,6 +6,8 @@ Filled and outlined text inputs, multi-line text areas, docked search bars, and 
 import { TextFieldVariant, M3TextField, M3SearchBar, M3TextArea, M3SearchView } from "@material";
 ```
 
+<DemoLink tab="inputs" />
+
 ## `TextFieldVariant` (enum)
 
 Values: `filled`, `outlined`
@@ -21,6 +23,8 @@ M3TextField {
     variant: TextFieldVariant.outlined;
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 
@@ -55,6 +59,8 @@ M3SearchBar {
 }
 ```
 
+<DemoLink tab="inputs" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -80,6 +86,8 @@ M3TextArea {
     text <=> root.notes;
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 
@@ -109,6 +117,8 @@ M3SearchView {
     // result list children
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 

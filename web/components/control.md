@@ -6,6 +6,8 @@ Shared interactive base component providing Material 3 state layers, hover/press
 import { M3Control } from "@material";
 ```
 
+<DemoLink tab="controls" />
+
 ## `M3Control`
 
 Shared pointer, keyboard, accessibility, and state-layer behavior, including a touch-point ripple and reduced-motion fallback. (inherits `Rectangle`)
@@ -18,6 +20,8 @@ M3Control {
     clicked => { /* action */ }
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 

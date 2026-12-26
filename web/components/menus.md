@@ -6,6 +6,8 @@ Dropdown menus and trailing three-dot overflow menus
 import { M3MenuEntry, M3Menu, M3MenuItem, M3OverflowMenu } from "@material";
 ```
 
+<DemoLink tab="surfaces" />
+
 ## `M3MenuEntry` (struct)
 
 | Field |
@@ -30,6 +32,8 @@ M3Menu {
     chosen(i) => { root.handle-menu(i); }
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 
@@ -73,6 +77,8 @@ M3OverflowMenu {
     chosen(i) => { root.handle-overflow(i); }
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 

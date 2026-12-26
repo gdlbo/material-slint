@@ -6,6 +6,8 @@ Bottom navigation bar, compact short navigation bar, vertical navigation rail, a
 import { M3NavDestination, M3NavItem, M3NavigationBar, M3NavigationRail, M3ShortNavigationBar } from "@material";
 ```
 
+<DemoLink tab="theme" nav="adaptive" label="Try Adaptive Navigation" />
+
 ## `M3NavDestination` (struct)
 
 | Field |
@@ -44,6 +46,8 @@ M3NavigationBar {
 }
 ```
 
+<DemoLink tab="theme" nav="adaptive" label="Try Adaptive Navigation" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -70,6 +74,8 @@ M3NavigationRail {
     current <=> root.tab;
 }
 ```
+
+<DemoLink tab="theme" nav="adaptive" label="Try Adaptive Navigation" />
 
 ### Properties
 
@@ -102,6 +108,8 @@ M3ShortNavigationBar {
     current <=> root.tab;
 }
 ```
+
+<DemoLink tab="theme" nav="adaptive" label="Try Adaptive Navigation" />
 
 ### Properties
 

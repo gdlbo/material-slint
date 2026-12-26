@@ -6,6 +6,8 @@ Horizontal scrollable card carousel driven by a model of `M3CarouselItem` entrie
 import { M3CarouselItem, M3Carousel } from "@material";
 ```
 
+<DemoLink tab="controls" />
+
 ## `M3CarouselItem` (struct)
 
 | Field |
@@ -29,6 +31,8 @@ M3Carousel {
     chosen(i) => { root.selected = i; }
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 

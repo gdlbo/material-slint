@@ -6,6 +6,8 @@ Dropdown select menus and compact numeric/value scroll wheel fields
 import { M3Select, ScrollFieldSize, M3ScrollField } from "@material";
 ```
 
+<DemoLink tab="inputs" />
+
 ## `M3Select`
 
 Inherits `M3Control`
@@ -18,6 +20,8 @@ M3Select {
     chosen(i) => { root.region = i; }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 
@@ -48,6 +52,8 @@ M3ScrollField {
     size: ScrollFieldSize.medium;
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 

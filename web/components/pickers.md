@@ -6,6 +6,8 @@ Inline and popup Material 3 date and time pickers
 import { M3DatePicker, M3TimePicker, M3DatePickerPopup, M3TimePickerPopup } from "@material";
 ```
 
+<DemoLink tab="inputs" />
+
 ## `M3DatePicker`
 
 Material 3 calendar date picker dialog content. (inherits `Rectangle`)
@@ -18,6 +20,8 @@ M3DatePicker {
     date-selected(y, m, d) => { /* update */ }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 
@@ -49,6 +53,8 @@ M3TimePicker {
 }
 ```
 
+<DemoLink tab="inputs" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -78,6 +84,8 @@ M3DatePickerPopup {
 }
 ```
 
+<DemoLink tab="inputs" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -106,6 +114,8 @@ M3TimePickerPopup {
     confirmed(h, m) => { root.time-open = false; }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 

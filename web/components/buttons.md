@@ -6,6 +6,8 @@ Filled, tonal, elevated, outlined, text, and danger action buttons, connected bu
 import { ButtonVariant, ButtonShape, ButtonSize, M3Button, M3ButtonGroup, M3ToggleButton } from "@material";
 ```
 
+<DemoLink tab="controls" />
+
 ## `ButtonVariant` (enum)
 
 Values: `filled`, `tonal`, `elevated`, `outlined`, `text`, `danger`
@@ -33,6 +35,8 @@ M3Button {
 }
 ```
 
+<DemoLink tab="controls" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -56,6 +60,8 @@ M3ButtonGroup {
     M3Button { label: "Month"; shape: ButtonShape.trailing; variant: ButtonVariant.tonal; }
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 
@@ -84,6 +90,8 @@ M3ToggleButton {
     toggled(on) => { root.bold = on; }
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 

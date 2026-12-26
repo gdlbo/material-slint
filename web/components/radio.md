@@ -6,6 +6,8 @@ Radio button, vertical option group, and selectable radio list tile
 import { M3RadioButton, M3RadioGroup, M3RadioTile } from "@material";
 ```
 
+<DemoLink tab="inputs" />
+
 ## `M3RadioButton`
 
 Inherits `M3Control`
@@ -17,6 +19,8 @@ M3RadioButton {
     clicked => { root.choice = 0; }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Callbacks
 
@@ -35,6 +39,8 @@ M3RadioGroup {
     chosen(i) => { root.size-index = i; }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 
@@ -62,6 +68,8 @@ M3RadioTile {
     clicked => { root.profile = 1; }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 

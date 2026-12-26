@@ -1,5 +1,7 @@
 # Dynamic Color Engine
 
+<DemoLink tab="theme" label="Try HCT Color Schemes in Live Demo" />
+
 `material-slint` includes a pure-Rust CAM16/HCT dynamic color engine behind the default `scheme` feature. It generates complete light and dark Material 3 color schemes, supports contrast levels and both `Spec2021` and `Spec2025`, and converts palettes directly into the 40-color format consumed by `M3Theme`
 
 ## Quick start

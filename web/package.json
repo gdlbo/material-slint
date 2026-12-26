@@ -5,9 +5,10 @@
   "scripts": {
     "dev": "vitepress dev",
     "build": "vitepress build",
+    "build:wasm": "wasm-pack build ../examples/gallery-wasm --target web --out-dir ../../web/public/wasm --out-name material_slint_gallery_wasm --no-typescript",
     "preview": "vitepress preview"
   },
   "devDependencies": {
-    "vitepress": "^1.6.3"
+    "vitepress": "^1.6.4"
   }
 }

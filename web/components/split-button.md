@@ -6,6 +6,8 @@ Primary action paired with a trailing menu trigger for secondary options
 import { M3SplitButton } from "@material";
 ```
 
+<DemoLink tab="controls" />
+
 ## `M3SplitButton`
 
 Material 3 Expressive split button combining a default primary action with a connected trailing menu trigger that morphs and rotates when opened. (inherits `Rectangle`)
@@ -18,6 +20,8 @@ M3SplitButton {
     menu-clicked => { root.open-export-menu(); }
 }
 ```
+
+<DemoLink tab="controls" />
 
 ### Properties
 

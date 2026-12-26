@@ -6,6 +6,8 @@ Bottom/side dock bars, docked toolbars, and keep-alive page containers that pres
 import { M3Dock, M3DockedToolbar, M3KeepAlivePage } from "@material";
 ```
 
+<DemoLink tab="theme" nav="dock" label="Open with Floating Dock" />
+
 ## `M3Dock`
 
 Material 3 Expressive floating or docked navigation dock. (inherits `Rectangle`)
@@ -15,6 +17,8 @@ M3Dock {
     // docked actions
 }
 ```
+
+<DemoLink tab="theme" nav="dock" label="Open with Floating Dock" />
 
 ### Properties
 
@@ -42,6 +46,8 @@ M3DockedToolbar {
 }
 ```
 
+<DemoLink tab="theme" nav="dock" label="Open with Floating Dock" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -58,6 +64,8 @@ M3KeepAlivePage {
     // state stays mounted while hidden
 }
 ```
+
+<DemoLink tab="theme" nav="dock" label="Open with Floating Dock" />
 
 ### Properties
 

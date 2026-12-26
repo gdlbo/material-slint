@@ -20,6 +20,7 @@ export default defineConfig({
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Foundations', link: '/foundations/theme' },
       { text: 'Components', link: '/components/' },
+      { text: 'Live Demo', link: '/demo' },
       { text: 'Platform', link: '/guide/android' },
     ],
 

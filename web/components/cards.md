@@ -6,6 +6,8 @@ Filled, elevated, and outlined containers plus an interactive clickable/selectab
 import { CardVariant, M3Card, M3InteractiveCard } from "@material";
 ```
 
+<DemoLink tab="surfaces" />
+
 ## `CardVariant` (enum)
 
 Values: `filled`, `elevated`, `outlined`
@@ -25,6 +27,8 @@ M3Card {
 }
 ```
 
+<DemoLink tab="surfaces" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -42,6 +46,8 @@ M3InteractiveCard {
     clicked => { root.profile = 0; }
 }
 ```
+
+<DemoLink tab="surfaces" />
 
 ### Properties
 

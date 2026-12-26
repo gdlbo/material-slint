@@ -6,6 +6,8 @@ Themed window wrapper, responsive navigation suite scaffold, and canonical maste
 import { M3Window, M3NavigationSuiteScaffold, M3MasterPane, M3DetailPane, M3SupportingPane } from "@material";
 ```
 
+<DemoLink tab="back" />
+
 ## `M3Window`
 
 Root window preset wired to M3Theme surface, typography, and native Palette sync. (inherits `Window`)
@@ -16,6 +18,8 @@ export component AppWindow inherits M3Window {
     // content
 }
 ```
+
+<DemoLink tab="back" />
 
 ### Properties
 
@@ -37,6 +41,8 @@ M3NavigationSuiteScaffold {
     // active page content
 }
 ```
+
+<DemoLink tab="back" />
 
 ### Properties
 
@@ -64,6 +70,8 @@ HorizontalLayout {
     M3SupportingPane { /* optional inspector */ }
 }
 ```
+
+<DemoLink tab="back" />
 
 ### Properties
 

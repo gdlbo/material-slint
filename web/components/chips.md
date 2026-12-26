@@ -6,6 +6,8 @@ Filter, toggle, assist, suggestion, and removable input chips
 import { M3FilterChip, M3ToggleChip, M3AssistChip, M3SuggestionChip, M3InputChip } from "@material";
 ```
 
+<DemoLink tab="inputs" />
+
 ## `M3FilterChip`
 
 Inherits `M3Control`
@@ -17,6 +19,8 @@ M3FilterChip {
     clicked => { root.only-unread = !root.only-unread; }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Callbacks
 
@@ -36,6 +40,8 @@ M3ToggleChip {
 }
 ```
 
+<DemoLink tab="inputs" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -54,6 +60,8 @@ M3AssistChip {
 }
 ```
 
+<DemoLink tab="inputs" />
+
 ### Properties
 
 | Name | Type | Default |
@@ -71,6 +79,8 @@ M3SuggestionChip {
 }
 ```
 
+<DemoLink tab="inputs" />
+
 ## `M3InputChip`
 
 Inherits `Rectangle`
@@ -81,6 +91,8 @@ M3InputChip {
     removed => { root.remove-tag(); }
 }
 ```
+
+<DemoLink tab="inputs" />
 
 ### Properties
 

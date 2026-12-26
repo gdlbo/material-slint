@@ -1,5 +1,7 @@
 # Predictive Back Gestures
 
+<DemoLink tab="back" label="Open Predictive Back Simulator" />
+
 **Material Slint** provides an end-to-end predictive back gesture pipeline across Android 14+ (`OnBackAnimationCallback`), Android 13 (`OnBackInvokedCallback`), Android 8–12 (`Key.Back`), and Desktop simulations. For the Slint component APIs, see [Back Navigation](/components/back-navigation)
 
 ## Pipeline overview
