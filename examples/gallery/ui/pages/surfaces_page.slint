@@ -1,0 +1,260 @@
+import {
+    M3Banner,
+    M3Body,
+    M3Button,
+    M3Card,
+    M3CircularProgress,
+    M3CircularWavyProgress,
+    M3ContainedLoadingIndicator,
+    M3DelayedLoader,
+    M3EmptyState,
+    M3ErrorState,
+    M3InteractiveCard,
+    M3LinearProgress,
+    M3LoadingIndicator,
+    M3OverflowMenu,
+    M3PrimaryTabs,
+    M3ScrollView,
+    M3SecondaryTabs,
+    M3Skeleton,
+    M3StandardSheet,
+    M3StatusBar,
+    M3StatusTone,
+    M3Symbol,
+    M3Title,
+    M3WavyProgress,
+    ButtonVariant,
+    CardVariant,
+} from "@material";
+
+export component SurfacesPage inherits Rectangle {
+    in property <bool> compact: false;
+    in property <bool> expanded: false;
+    in property <length> bottom-padding: 24px;
+    in property <int> slider-value: 62;
+    in-out property <int> primary-tab: 0;
+    in-out property <int> secondary-tab: 0;
+    in-out property <bool> banner-open: true;
+    in-out property <bool> std-sheet-expanded: false;
+    in-out property <bool> delayed-busy: false;
+
+    callback notify(string, bool);
+    callback open-dialog();
+    callback open-full-screen-dialog();
+    callback open-sheet();
+    callback open-side-sheet();
+    callback open-std-side-sheet();
+    callback open-sheet-dialog();
+    callback open-radio-sheet();
+    callback open-date-popup();
+    callback open-time-popup();
+    callback open-sub-screen();
+    callback open-basic-modal();
+    callback open-search-view();
+
+    M3ScrollView {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+
+        VerticalLayout {
+            padding: root.compact ? 14px : 24px;
+            padding-bottom: root.bottom-padding;
+            spacing: 16px;
+
+            M3PrimaryTabs {
+                tabs: [
+                    { label: "Overview", symbol: M3Symbol.info, badge-count: 0, badge-dot: false },
+                    { label: "Progress", symbol: M3Symbol.refresh, badge-count: 0, badge-dot: false },
+                    { label: "Overlays", symbol: M3Symbol.list, badge-count: 0, badge-dot: false },
+                ];
+                selected <=> root.primary-tab;
+            }
+
+            M3SecondaryTabs { options: ["All", "Active", "Archived"]; selected <=> root.secondary-tab; }
+
+            // Explicit CardVariant showcase
+            GridLayout {
+                spacing: 12px;
+                M3InteractiveCard {
+                    row: 0; col: 0;
+                    horizontal-stretch: 1;
+                    variant: CardVariant.filled;
+                    label: "Interactive card";
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+                        M3Title { text: "Filled Card"; wrap: word-wrap; }
+                        M3Body { text: "Tonal surface-container-highest (clickable)"; wrap: word-wrap; }
+                    }
+                }
+                M3Card {
+                    row: !root.expanded ? 1 : 0; col: !root.expanded ? 0 : 1;
+                    horizontal-stretch: 1;
+                    variant: CardVariant.outlined;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+                        M3Title { text: "Outlined Card"; wrap: word-wrap; }
+                        M3Body { text: "Crisp outline-variant border"; wrap: word-wrap; }
+                    }
+                }
+                M3Card {
+                    row: !root.expanded ? 2 : 0; col: !root.expanded ? 0 : 2;
+                    horizontal-stretch: 1;
+                    variant: CardVariant.elevated;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+                        M3Title { text: "Elevated Card"; wrap: word-wrap; }
+                        M3Body { text: "Soft drop shadow accent"; wrap: word-wrap; }
+                    }
+                }
+            }
+
+            // Overlays & Dialogs
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    M3Title { text: "Overlays & Dialogs"; wrap: word-wrap; }
+                    GridLayout {
+                        spacing: 8px;
+                        M3Button { row: 0; col: 0; label: "Dialog"; variant: ButtonVariant.tonal; clicked => { root.open-dialog(); } }
+                        M3Button { row: 0; col: 1; label: "Full-Screen Dialog"; variant: ButtonVariant.tonal; clicked => { root.open-full-screen-dialog(); } }
+                        M3Button { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; label: "Modal Sheet"; variant: ButtonVariant.tonal; clicked => { root.open-sheet(); } }
+                        M3Button { row: root.compact ? 1 : 0; col: root.compact ? 1 : 3; label: "Modal Side Sheet"; variant: ButtonVariant.tonal; clicked => { root.open-side-sheet(); } }
+                        M3Button { row: root.compact ? 2 : 1; col: 0; label: "Sheet Dialog"; variant: ButtonVariant.tonal; clicked => { root.open-sheet-dialog(); } }
+                        M3Button { row: root.compact ? 2 : 1; col: 1; label: "Radio Sheet"; variant: ButtonVariant.tonal; clicked => { root.open-radio-sheet(); } }
+                        M3Button { row: root.compact ? 3 : 1; col: root.compact ? 0 : 2; label: "Date Popup"; variant: ButtonVariant.outlined; clicked => { root.open-date-popup(); } }
+                        M3Button { row: root.compact ? 3 : 1; col: root.compact ? 1 : 3; label: "Time Popup"; variant: ButtonVariant.outlined; clicked => { root.open-time-popup(); } }
+                        M3Button { row: root.compact ? 4 : 2; col: 0; label: "Sub-Screen"; variant: ButtonVariant.outlined; clicked => { root.open-sub-screen(); } }
+                        M3Button { row: root.compact ? 4 : 2; col: 1; label: "Basic Modal"; variant: ButtonVariant.outlined; clicked => { root.open-basic-modal(); } }
+                        M3OverflowMenu {
+                            row: root.compact ? 5 : 2; col: root.compact ? 0 : 2;
+                            items: [
+                                { label: "Inline side sheet", symbol: M3Symbol.list },
+                                { label: "Show message", symbol: M3Symbol.info },
+                            ];
+                            item-clicked(i) => {
+                                if (i == 0) {
+                                    if (root.compact) { root.open-side-sheet(); }
+                                    else { root.open-std-side-sheet(); }
+                                } else {
+                                    root.notify("Overflow action", false);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Progress & Loading
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 14px;
+                    M3Title { text: "Progress & Loading"; wrap: word-wrap; }
+                    GridLayout {
+                        spacing: 16px;
+                        M3LoadingIndicator { row: 0; col: 0; contained: false; }
+                        M3ContainedLoadingIndicator { row: 0; col: 1; }
+                        M3CircularProgress { row: 0; col: 2; indeterminate: true; }
+                        M3CircularProgress { row: root.compact ? 1 : 0; col: root.compact ? 0 : 3; indeterminate: false; progress: root.slider-value / 100; }
+                        M3CircularWavyProgress { row: root.compact ? 1 : 0; col: root.compact ? 1 : 4; indeterminate: true; }
+                        M3CircularWavyProgress { row: root.compact ? 1 : 0; col: root.compact ? 2 : 5; indeterminate: false; progress: root.slider-value / 100; }
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 12px;
+                        M3Button {
+                            label: root.delayed-busy ? "Stop Delayed Loader" : "Simulate Slow Task";
+                            variant: ButtonVariant.tonal;
+                            clicked => { root.delayed-busy = !root.delayed-busy; }
+                        }
+                        VerticalLayout { alignment: center; M3DelayedLoader { active: root.delayed-busy; contained: true; } }
+                    }
+                    M3LinearProgress { indeterminate: false; progress: root.slider-value / 100; }
+                    M3LinearProgress { indeterminate: true; }
+                    M3WavyProgress { indeterminate: false; progress: root.slider-value / 100; }
+                    M3WavyProgress { indeterminate: true; }
+                }
+            }
+
+            // Banners, Status & States
+            M3Card {
+                variant: CardVariant.outlined;
+                clip: true;
+                M3Banner {
+                    open: root.banner-open;
+                    show-divider: false;
+                    icon: M3Symbol.info;
+                    message: "Try typing on the Inputs tab. Your changes stay alive when you switch tabs";
+                    secondary-label: "Dismiss";
+                    primary-label: "Open Search";
+                    secondary-clicked => { root.banner-open = false; }
+                    primary-clicked => { root.open-search-view(); }
+                }
+            }
+
+            M3StatusBar {
+                tone: M3StatusTone.success;
+                status-text: "Changes saved";
+                trailing-text: "Synced";
+            }
+
+            M3StandardSheet {
+                expanded <=> root.std-sheet-expanded;
+                label: "Standard bottom sheet";
+                M3Title { text: root.std-sheet-expanded ? "Expanded Standard Sheet" : "Standard Sheet (tap handle to expand)"; wrap: word-wrap; }
+                M3Body { text: "Non-modal persistent bottom sheet leaving content behind it interactive"; wrap: word-wrap; }
+            }
+
+            GridLayout {
+                spacing: 12px;
+                M3Card {
+                    row: 0; col: 0;
+                    horizontal-stretch: 1;
+                    variant: CardVariant.outlined;
+                    VerticalLayout {
+                        alignment: start;
+                        padding: 16px;
+                        spacing: 8px;
+                        M3Title { text: "Skeleton Loader"; wrap: word-wrap; }
+                        M3Skeleton { width: 60%; height: 18px; }
+                        M3Skeleton { width: 100%; height: 12px; }
+                        M3Skeleton { width: 85%; height: 12px; }
+                    }
+                }
+                M3Card {
+                    row: !root.expanded ? 1 : 0; col: !root.expanded ? 0 : 1;
+                    horizontal-stretch: 1;
+                    variant: CardVariant.outlined;
+                    M3EmptyState {
+                        icon: M3Symbol.search;
+                        heading: "No results yet";
+                        description: "Try adjusting filters or adding a new item";
+                        action-label: "Reset filters";
+                        action-clicked => { root.notify("Filters cleared", false); }
+                    }
+                }
+                M3Card {
+                    row: !root.expanded ? 2 : 0; col: !root.expanded ? 0 : 2;
+                    horizontal-stretch: 1;
+                    variant: CardVariant.outlined;
+                    M3ErrorState {
+                        heading: "Sync failed";
+                        description: "Cached data stays visible while offline";
+                        retry-label: "Retry";
+                        secondary-label: "Dismiss";
+                        retry-clicked => { root.notify("Retrying sync...", false); }
+                        secondary-clicked => { root.notify("Error dismissed", false); }
+                    }
+                }
+            }
+        }
+    }
+}

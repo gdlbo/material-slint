@@ -1,0 +1,548 @@
+import {
+    M3Avatar,
+    M3Badge,
+    M3Body,
+    M3Button,
+    M3ButtonGroup,
+    M3Card,
+    M3Carousel,
+    M3Code,
+    M3CollapsibleSection,
+    M3Control,
+    M3Divider,
+    M3Expander,
+    M3ExpressiveShape,
+    M3ExtendedFab,
+    M3Fab,
+    M3FabMenu,
+    M3FloatingToolbar,
+    M3Icon,
+    M3IconButton,
+    M3IconTile,
+    M3IconToggleButton,
+    M3Label,
+    M3PullToRefresh,
+    M3RichTooltip,
+    M3ScrollView,
+    M3ShapeKind,
+    M3SplitButton,
+    M3Symbol,
+    M3Theme,
+    M3Title,
+    M3ToggleButton,
+    M3Tooltip,
+    M3VerticalFloatingToolbar,
+    ButtonSize,
+    ButtonVariant,
+    CardVariant,
+    FabSize,
+    FabTone,
+    IconButtonVariant,
+    IconButtonWidth,
+} from "@material";
+
+export component ControlsPage inherits Rectangle {
+    in property <bool> compact: false;
+    in property <bool> expanded: false;
+    in property <length> bottom-padding: 24px;
+    in-out property <bool> refreshing: false;
+    in-out property <int> carousel-index: 1;
+    in-out property <int> btn-group-index: 1;
+    in-out property <bool> switch-on: true;
+    in-out property <bool> chip-a: true;
+    in-out property <bool> chip-b: false;
+    in-out property <bool> rich-tip-open: false;
+    in-out property <bool> fab-menu-open: false;
+
+    callback notify(string, bool);
+    callback refresh-requested();
+
+    private property <length> refresh-pull: 0px;
+    private property <bool> details-open: false;
+    private property <int> control-presses: 0;
+
+    M3PullToRefresh {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        refreshing: root.refreshing;
+        show-button: false;
+        refresh-requested => { root.refresh-requested(); }
+
+        M3ScrollView {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            pull-down-enabled: !root.refreshing;
+            pull-down-moved(distance) => { root.refresh-pull = distance; }
+            pull-down-released(_) => {
+                if (root.refresh-pull >= 64px) { root.refresh-requested(); }
+                root.refresh-pull = 0px;
+            }
+            pull-down-cancelled => { root.refresh-pull = 0px; }
+
+            VerticalLayout {
+                padding: root.compact ? 14px : 24px;
+                padding-bottom: root.bottom-padding;
+                spacing: 16px;
+
+                M3Carousel {
+                    items: [
+                        {
+                            title: root.compact ? "Dock" : "Dock & Keep-Alive",
+                            subtitle: root.compact ? "Keeps tab state" : "Preserves scroll & input state across tabs",
+                            symbol: M3Symbol.home,
+                        },
+                        {
+                            title: root.compact ? "Expressive" : "Material 3 Expressive",
+                            subtitle: root.compact ? "Spring motion" : "Spring physics, connected shapes & HCT palettes",
+                            symbol: M3Symbol.star,
+                        },
+                        {
+                            title: root.compact ? "Back" : "Predictive Back",
+                            subtitle: root.compact ? "Live previews" : "Live previews on drawers, sheets, and pages",
+                            symbol: M3Symbol.swap,
+                        },
+                        {
+                            title: root.compact ? "Pickers" : "Calendar & Time",
+                            subtitle: root.compact ? "Date & time" : "Pure Slint date & time pickers",
+                            symbol: M3Symbol.calendar,
+                        },
+                    ];
+                    selected <=> root.carousel-index;
+                }
+
+                // Buttons & Actions
+                M3Card {
+                    variant: CardVariant.outlined;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        M3Title { text: "Buttons & Actions"; wrap: word-wrap; }
+
+                        GridLayout {
+                            spacing: 8px;
+                            M3Button { row: 0; col: 0; label: "Filled"; icon: M3Symbol.save; variant: ButtonVariant.filled; clicked => { root.notify("Filled pressed", false); } }
+                            M3Button { row: 0; col: 1; label: "Tonal"; variant: ButtonVariant.tonal; }
+                            M3Button { row: 0; col: 2; label: "Elevated"; variant: ButtonVariant.elevated; }
+                            M3Button { row: root.compact ? 1 : 0; col: root.compact ? 0 : 3; label: "Outlined"; variant: ButtonVariant.outlined; }
+                            M3Button { row: root.compact ? 1 : 0; col: root.compact ? 1 : 4; label: "Text"; variant: ButtonVariant.text; }
+                            M3Button { row: root.compact ? 1 : 0; col: root.compact ? 2 : 5; label: "Danger"; variant: ButtonVariant.danger; }
+                        }
+
+                        M3ButtonGroup {
+                            options: ["Day", "Week", "Month", "Year"];
+                            selected: root.btn-group-index;
+                            chosen(i) => { root.btn-group-index = i; }
+                        }
+
+                        if !root.compact: HorizontalLayout {
+                            alignment: start;
+                            spacing: 8px;
+                            VerticalLayout { alignment: center; M3Button { label: "XS"; size: ButtonSize.xs; variant: ButtonVariant.tonal; } }
+                            VerticalLayout { alignment: center; M3Button { label: "Small"; size: ButtonSize.sm; variant: ButtonVariant.tonal; } }
+                            VerticalLayout { alignment: center; M3Button { label: "Square"; size: ButtonSize.sm; square: true; variant: ButtonVariant.outlined; } }
+                            VerticalLayout {
+                                alignment: center;
+                                M3SplitButton {
+                                    label: "Save";
+                                    icon: M3Symbol.save;
+                                    variant: ButtonVariant.filled;
+                                    items: [
+                                        { label: "Save draft", symbol: M3Symbol.edit, enabled: true, destructive: false },
+                                        { label: "Share copy", symbol: M3Symbol.share, enabled: true, destructive: false },
+                                        { label: "Discard", symbol: M3Symbol.trash, enabled: true, destructive: true },
+                                    ];
+                                    primary-clicked => { root.notify("Primary save action", false); }
+                                    item-clicked(i) => { root.notify("Split item #" + i, i == 2); }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                M3Button {
+                                    label: root.refreshing ? "Stop Refresh" : "Refresh";
+                                    variant: ButtonVariant.outlined;
+                                    icon: M3Symbol.refresh;
+                                    clicked => { root.refreshing = !root.refreshing; }
+                                }
+                            }
+                        }
+
+                        if root.compact: VerticalLayout {
+                            spacing: 8px;
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                VerticalLayout { alignment: center; M3Button { label: "XS"; size: ButtonSize.xs; variant: ButtonVariant.tonal; } }
+                                VerticalLayout { alignment: center; M3Button { label: "Small"; size: ButtonSize.sm; variant: ButtonVariant.tonal; } }
+                                VerticalLayout { alignment: center; M3Button { label: "Square"; size: ButtonSize.sm; square: true; variant: ButtonVariant.outlined; } }
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    M3SplitButton {
+                                        label: "Save";
+                                        icon: M3Symbol.save;
+                                        variant: ButtonVariant.filled;
+                                        items: [
+                                            { label: "Save draft", symbol: M3Symbol.edit, enabled: true, destructive: false },
+                                            { label: "Share copy", symbol: M3Symbol.share, enabled: true, destructive: false },
+                                            { label: "Discard", symbol: M3Symbol.trash, enabled: true, destructive: true },
+                                        ];
+                                        primary-clicked => { root.notify("Primary save action", false); }
+                                        item-clicked(i) => { root.notify("Split item #" + i, i == 2); }
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    M3Button {
+                                        label: root.refreshing ? "Stop Refresh" : "Refresh";
+                                        variant: ButtonVariant.outlined;
+                                        icon: M3Symbol.refresh;
+                                        clicked => { root.refreshing = !root.refreshing; }
+                                    }
+                                }
+                            }
+                        }
+
+                        if !root.compact: HorizontalLayout {
+                            alignment: start;
+                            spacing: 8px;
+                            VerticalLayout { alignment: center; M3ToggleButton { label: "Toggle Pill"; icon: M3Symbol.star; checked: root.switch-on; toggled(v) => { root.switch-on = v; } } }
+                            VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.star; label: "Narrow"; width-variant: IconButtonWidth.narrow; checked: root.chip-a; toggled(v) => { root.chip-a = v; } } }
+                            VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.home; label: "Default"; width-variant: IconButtonWidth.default-width; checked: root.chip-b; toggled(v) => { root.chip-b = v; } } }
+                            VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.tune; label: "Wide"; width-variant: IconButtonWidth.wide; checked: root.switch-on; variant: IconButtonVariant.filled; toggled(v) => { root.switch-on = v; } } }
+                        }
+
+                        if root.compact: VerticalLayout {
+                            spacing: 8px;
+                            HorizontalLayout {
+                                alignment: start;
+                                M3ToggleButton { label: "Toggle Pill"; icon: M3Symbol.star; checked: root.switch-on; toggled(v) => { root.switch-on = v; } }
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.star; label: "Narrow"; width-variant: IconButtonWidth.narrow; checked: root.chip-a; toggled(v) => { root.chip-a = v; } } }
+                                VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.home; label: "Default"; width-variant: IconButtonWidth.default-width; checked: root.chip-b; toggled(v) => { root.chip-b = v; } } }
+                                VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.tune; label: "Wide"; width-variant: IconButtonWidth.wide; checked: root.switch-on; variant: IconButtonVariant.filled; toggled(v) => { root.switch-on = v; } } }
+                            }
+                        }
+                    }
+                }
+
+                // Icon Buttons, Badges & Shapes
+                M3Card {
+                    variant: CardVariant.outlined;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        M3Title { text: "Icon Buttons, Badges & Shapes"; wrap: word-wrap; }
+
+                        if !root.compact: HorizontalLayout {
+                            alignment: start;
+                            spacing: 10px;
+                            VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.refresh; label: "Refresh"; variant: IconButtonVariant.standard; } }
+                            VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.check; label: "Confirm"; variant: IconButtonVariant.filled; } }
+                            VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.tune; label: "Tune"; variant: IconButtonVariant.tonal; } }
+                            VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.link; label: "Link"; variant: IconButtonVariant.outlined; } }
+                            VerticalLayout { alignment: center; M3Badge { count: 7; } }
+                            VerticalLayout { alignment: center; M3Badge { count: 142; } }
+                            VerticalLayout { alignment: center; M3Badge { dot: true; } }
+                        }
+
+                        if root.compact: VerticalLayout {
+                            spacing: 8px;
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.refresh; label: "Refresh"; variant: IconButtonVariant.standard; } }
+                                VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.check; label: "Confirm"; variant: IconButtonVariant.filled; } }
+                                VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.tune; label: "Tune"; variant: IconButtonVariant.tonal; } }
+                                VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.link; label: "Link"; variant: IconButtonVariant.outlined; } }
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 8px;
+                                VerticalLayout { alignment: center; M3Badge { count: 7; } }
+                                VerticalLayout { alignment: center; M3Badge { count: 142; } }
+                                VerticalLayout { alignment: center; M3Badge { dot: true; } }
+                            }
+                        }
+
+                        M3Divider { }
+
+                        if !root.compact: HorizontalLayout {
+                            alignment: start;
+                            spacing: 10px;
+                            M3ExpressiveShape { kind: M3ShapeKind.soft-burst; width: 40px; height: 40px; fill: M3Theme.primary-container; }
+                            M3ExpressiveShape { kind: M3ShapeKind.sunny; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
+                            M3ExpressiveShape { kind: M3ShapeKind.cookie-9; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
+                            M3ExpressiveShape { kind: M3ShapeKind.flower; width: 40px; height: 40px; fill: M3Theme.primary-container; }
+                            M3ExpressiveShape { kind: M3ShapeKind.gem; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
+                            M3ExpressiveShape { kind: M3ShapeKind.pentagon; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
+                            M3Avatar { initials: "MS"; size: 40px; }
+                            M3Avatar { initials: "3E"; size: 40px; shape: M3ShapeKind.cookie-9; container: M3Theme.secondary-container; ink: M3Theme.on-secondary-container; }
+                        }
+
+                        if root.compact: VerticalLayout {
+                            spacing: 10px;
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 10px;
+                                M3ExpressiveShape { kind: M3ShapeKind.soft-burst; width: 40px; height: 40px; fill: M3Theme.primary-container; }
+                                M3ExpressiveShape { kind: M3ShapeKind.sunny; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
+                                M3ExpressiveShape { kind: M3ShapeKind.cookie-9; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
+                                M3ExpressiveShape { kind: M3ShapeKind.flower; width: 40px; height: 40px; fill: M3Theme.primary-container; }
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 10px;
+                                M3ExpressiveShape { kind: M3ShapeKind.gem; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
+                                M3ExpressiveShape { kind: M3ShapeKind.pentagon; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
+                                M3Avatar { initials: "MS"; size: 40px; }
+                                M3Avatar { initials: "3E"; size: 40px; shape: M3ShapeKind.cookie-9; container: M3Theme.secondary-container; ink: M3Theme.on-secondary-container; }
+                            }
+                        }
+                    }
+                }
+
+                // FABs, Toolbars & Tooltips
+                M3Card {
+                    variant: CardVariant.outlined;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        M3Title { text: "FABs, Toolbars & Tooltips"; wrap: word-wrap; }
+
+                        if !root.compact: HorizontalLayout {
+                            alignment: start;
+                            spacing: 14px;
+                            VerticalLayout { alignment: center; M3Fab { size: FabSize.small; tone: FabTone.surface; icon: M3Symbol.edit; label: "Edit"; } }
+                            VerticalLayout { alignment: center; M3Fab { size: FabSize.standard; tone: FabTone.primary; icon: M3Symbol.add; label: "Add"; } }
+                            VerticalLayout { alignment: center; M3Fab { size: FabSize.medium; tone: FabTone.secondary; icon: M3Symbol.star; label: "Star"; } }
+                            VerticalLayout { alignment: center; M3ExtendedFab { icon: M3Symbol.edit; label: "Compose"; tone: FabTone.tertiary; expanded: root.switch-on; clicked => { root.switch-on = !root.switch-on; } } }
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: tip-btn.preferred-width;
+                                    height: tip-btn.min-height;
+                                    tip-btn := M3Button {
+                                        width: parent.width;
+                                        height: parent.height;
+                                        label: "Rich Tooltip";
+                                        variant: ButtonVariant.outlined;
+                                        clicked => { root.rich-tip-open = !root.rich-tip-open; }
+                                    }
+                                    M3RichTooltip {
+                                        width: parent.width;
+                                        height: parent.height;
+                                        open: root.rich-tip-open;
+                                        heading: "Expressive Tip";
+                                        text: "Rich tooltips add context and an optional action";
+                                        action-label: "Got it";
+                                        action-clicked => { root.rich-tip-open = false; }
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.compact: VerticalLayout {
+                            spacing: 12px;
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 12px;
+                                VerticalLayout { alignment: center; M3Fab { size: FabSize.small; tone: FabTone.surface; icon: M3Symbol.edit; label: "Edit"; } }
+                                VerticalLayout { alignment: center; M3Fab { size: FabSize.standard; tone: FabTone.primary; icon: M3Symbol.add; label: "Add"; } }
+                                VerticalLayout { alignment: center; M3Fab { size: FabSize.medium; tone: FabTone.secondary; icon: M3Symbol.star; label: "Star"; } }
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 12px;
+                                VerticalLayout { alignment: center; M3ExtendedFab { icon: M3Symbol.edit; label: "Compose"; tone: FabTone.tertiary; expanded: root.switch-on; clicked => { root.switch-on = !root.switch-on; } } }
+                                VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: tip-btn-m.preferred-width;
+                                        height: tip-btn-m.min-height;
+                                        tip-btn-m := M3Button {
+                                            width: parent.width;
+                                            height: parent.height;
+                                            label: "Rich Tooltip";
+                                            variant: ButtonVariant.outlined;
+                                            clicked => { root.rich-tip-open = !root.rich-tip-open; }
+                                        }
+                                        M3RichTooltip {
+                                            width: parent.width;
+                                            height: parent.height;
+                                            open: root.rich-tip-open;
+                                            heading: "Expressive Tip";
+                                            text: "Rich tooltips add context and an optional action";
+                                            action-label: "Got it";
+                                            action-clicked => { root.rich-tip-open = false; }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.expanded: HorizontalLayout {
+                            alignment: start;
+                            spacing: 16px;
+                            VerticalLayout {
+                                alignment: center;
+                                M3FloatingToolbar {
+                                    M3IconButton { icon: M3Symbol.edit; label: "Edit"; }
+                                    M3IconButton { icon: M3Symbol.share; label: "Share"; }
+                                    M3IconButton { icon: M3Symbol.star; label: "Star"; }
+                                    M3IconButton { icon: M3Symbol.more_vert; label: "More"; }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                M3FloatingToolbar {
+                                    vibrant: true;
+                                    M3IconButton { icon: M3Symbol.home; label: "Home"; }
+                                    M3IconButton { icon: M3Symbol.search; label: "Search"; }
+                                    M3IconButton { icon: M3Symbol.add; label: "Add"; variant: IconButtonVariant.filled; }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                M3VerticalFloatingToolbar {
+                                    M3IconButton { icon: M3Symbol.edit; label: "Edit"; }
+                                    M3IconButton { icon: M3Symbol.share; label: "Share"; }
+                                }
+                            }
+                        }
+
+                        if !root.expanded: VerticalLayout {
+                            spacing: 12px;
+                            HorizontalLayout {
+                                alignment: start;
+                                M3FloatingToolbar {
+                                    M3IconButton { icon: M3Symbol.edit; label: "Edit"; }
+                                    M3IconButton { icon: M3Symbol.share; label: "Share"; }
+                                    M3IconButton { icon: M3Symbol.star; label: "Star"; }
+                                    M3IconButton { icon: M3Symbol.more_vert; label: "More"; }
+                                }
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                M3FloatingToolbar {
+                                    vibrant: true;
+                                    M3IconButton { icon: M3Symbol.home; label: "Home"; }
+                                    M3IconButton { icon: M3Symbol.search; label: "Search"; }
+                                    M3IconButton { icon: M3Symbol.add; label: "Add"; variant: IconButtonVariant.filled; }
+                                }
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                M3VerticalFloatingToolbar {
+                                    M3IconButton { icon: M3Symbol.edit; label: "Edit"; }
+                                    M3IconButton { icon: M3Symbol.share; label: "Share"; }
+                                }
+                            }
+                        }
+
+                        HorizontalLayout {
+                            alignment: start;
+                            M3FabMenu {
+                                open <=> root.fab-menu-open;
+                                items: [
+                                    { label: "New Note", symbol: M3Symbol.edit },
+                                    { label: "Share Link", symbol: M3Symbol.share },
+                                    { label: "Favorite", symbol: M3Symbol.star },
+                                ];
+                                item-clicked(i) => { root.notify("FAB menu item #" + i, false); }
+                            }
+                        }
+                    }
+                }
+
+                // Typography, Icons & Collapsible
+                M3Card {
+                    variant: CardVariant.outlined;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        M3Title { text: "Typography, Icons & Collapsible"; wrap: word-wrap; }
+
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 12px;
+                            VerticalLayout {
+                                alignment: center;
+                                M3Icon { symbol: M3Symbol.star; width: 24px; height: 24px; }
+                            }
+                            M3IconTile { symbol: M3Symbol.edit; }
+                            M3Label { text: "Material Symbols"; vertical-alignment: center; }
+                        }
+
+                        M3Code { text: "import { M3Icon } from \"@material\";"; wrap: word-wrap; }
+
+                        HorizontalLayout {
+                            alignment: start;
+                            z: 1;
+                            Rectangle {
+                                width: 160px;
+                                height: 48px;
+                                base := M3Control {
+                                    width: parent.width;
+                                    height: parent.height;
+                                    border-radius: 16px;
+                                    background: M3Theme.secondary-container;
+                                    ink: M3Theme.on-secondary-container;
+                                    accessible-role: button;
+                                    accessible-label: "Base control";
+                                    accessible-action-default => { root.control-presses += 1; }
+                                    clicked => { root.control-presses += 1; }
+                                    M3Label {
+                                        text: "Base control · " + root.control-presses;
+                                        color: M3Theme.on-secondary-container;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                        width: parent.width;
+                                        height: parent.height;
+                                    }
+                                }
+                                M3Tooltip {
+                                    x: (parent.width - self.width) / 2;
+                                    y: parent.height + 4px;
+                                    anchor-hovered: base.is-hovered || base.has-focus;
+                                    text: "Press to increment";
+                                }
+                            }
+                        }
+
+                        M3Divider { }
+
+                        HorizontalLayout {
+                            alignment: start;
+                            M3Button {
+                                label: root.details-open ? "Collapse details" : "Expand details";
+                                variant: ButtonVariant.tonal;
+                                clicked => { root.details-open = !root.details-open; }
+                            }
+                        }
+
+                        M3Expander {
+                            open: root.details-open;
+                            M3Body { text: "The expander animates the visible height of its contents"; wrap: word-wrap; }
+                        }
+
+                        M3CollapsibleSection {
+                            heading: "Collapsible section";
+                            summary: "Expandable content";
+                            M3Body { text: "Section contents"; wrap: word-wrap; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

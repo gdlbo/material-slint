@@ -1,0 +1,273 @@
+import {
+    M3AssistChip,
+    M3Card,
+    M3CenteredSlider,
+    M3Checkbox,
+    M3CheckboxTile,
+    M3DatePicker,
+    M3FilterChip,
+    M3InputChip,
+    M3Label,
+    M3ListItem,
+    M3RadioButton,
+    M3RadioGroup,
+    M3RadioTile,
+    M3RangeSlider,
+    M3ScrollField,
+    M3ScrollView,
+    M3SearchBar,
+    M3Select,
+    M3Slider,
+    M3SuggestionChip,
+    M3Switch,
+    M3Symbol,
+    M3TextArea,
+    M3TextField,
+    M3TimePicker,
+    M3Title,
+    M3ToggleChip,
+    M3VerticalSlider,
+    CardVariant,
+    ScrollFieldSize,
+    TextFieldVariant,
+} from "@material";
+
+export component InputsPage inherits Rectangle {
+    in property <bool> compact: false;
+    in property <bool> expanded: false;
+    in property <length> bottom-padding: 24px;
+    in-out property <string> search-query: "";
+    in-out property <string> name-field: "Alex";
+    in-out property <string> notes-field: "";
+    in-out property <string> email-field: "bad-email";
+    in-out property <string> password-field: "secret";
+    in-out property <bool> password-visible: false;
+    in-out property <bool> chip-a: true;
+    in-out property <bool> chip-b: false;
+    in-out property <bool> input-chip-visible: true;
+    in-out property <bool> switch-on: true;
+    in-out property <bool> checkbox-on: true;
+    in-out property <bool> checkbox-indet: true;
+    in-out property <int> radio-choice: 1;
+    in-out property <int> radio-group-index: 0;
+    in-out property <int> select-index: 0;
+    in-out property <int> slider-value: 62;
+    in-out property <int> centered-slider-value: 20;
+    in-out property <int> vertical-slider-value: 55;
+    in-out property <int> scroll-field-value: 12;
+    in-out property <int> range-low: 20;
+    in-out property <int> range-high: 75;
+    in-out property <int> picked-year: 2026;
+    in-out property <int> picked-month: 12;
+    in-out property <int> picked-day: 26;
+    in-out property <int> picked-hour: 14;
+    in-out property <int> picked-minute: 30;
+
+    callback notify(string, bool);
+    callback date-confirmed(int, int, int);
+    callback time-confirmed(int, int);
+
+    M3ScrollView {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+
+        VerticalLayout {
+            padding: root.compact ? 14px : 24px;
+            padding-bottom: root.bottom-padding;
+            spacing: 16px;
+
+            M3SearchBar {
+                query <=> root.search-query;
+                placeholder: "Search components, tokens, icons...";
+                submitted(q) => { root.notify("Search: " + q, false); }
+            }
+
+            // Text Fields & Area
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 14px;
+                    M3Title { text: "Text Fields & Area"; wrap: word-wrap; }
+
+                    GridLayout {
+                        spacing: 12px;
+                        M3TextField {
+                            row: 0; col: 0;
+                            horizontal-stretch: 1;
+                            variant: TextFieldVariant.outlined;
+                            label: "Display name";
+                            text <=> root.name-field;
+                            leading-icon: M3Symbol.star;
+                            clearable: true;
+                            max-length: 24;
+                            supporting-text: "Preserved when switching tabs";
+                        }
+                        M3TextField {
+                            row: !root.expanded ? 1 : 0; col: !root.expanded ? 0 : 1;
+                            horizontal-stretch: 1;
+                            variant: TextFieldVariant.filled;
+                            label: "Password";
+                            text <=> root.password-field;
+                            obscure: !root.password-visible;
+                            trailing-icon: root.password-visible ? M3Symbol.visibility_off : M3Symbol.visibility;
+                            trailing-clicked => { root.password-visible = !root.password-visible; }
+                            supporting-text: "Click eye icon to toggle";
+                        }
+                    }
+
+                    M3TextField {
+                        variant: TextFieldVariant.outlined;
+                        label: "Email address";
+                        text <=> root.email-field;
+                        error: true;
+                        error-text: "Enter a valid email address";
+                    }
+
+                    M3TextArea {
+                        variant: TextFieldVariant.outlined;
+                        label: "Multiline notes";
+                        text <=> root.notes-field;
+                        max-length: 200;
+                        supporting-text: "Edit and switch tabs — state stays alive";
+                    }
+                }
+            }
+
+            // Chips & Selection
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    M3Title { text: "Chips & Selection"; wrap: word-wrap; }
+
+                    HorizontalLayout {
+                        alignment: start;
+                        GridLayout {
+                            spacing: 8px;
+                            M3AssistChip { row: 0; col: 0; label: "Share"; icon: M3Symbol.share; }
+                            M3FilterChip { row: 0; col: 1; label: "Filter"; checked: root.chip-a; toggled(v) => { root.chip-a = v; } }
+                            M3SuggestionChip { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; label: "Suggested"; }
+                            if root.input-chip-visible: M3InputChip { row: root.compact ? 1 : 0; col: root.compact ? 1 : 3; label: "Rust"; icon: M3Symbol.star; selected: true; dismissed => { root.input-chip-visible = false; } }
+                            M3ToggleChip {
+                                row: root.compact ? 2 : 0;
+                                col: root.compact ? 0 : 4;
+                                label: "Toggle";
+                                checked: root.chip-b;
+                                clicked => { root.chip-b = !root.chip-b; }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        alignment: start;
+                        GridLayout {
+                            spacing: 12px;
+                            M3Switch { row: 0; col: 0; label: "Feature"; checked: root.switch-on; clicked => { root.switch-on = !root.switch-on; } }
+                            M3Checkbox { row: 0; col: 1; label: "Checked"; checked: root.checkbox-on; toggled(v) => { root.checkbox-on = v; } }
+                            M3Checkbox {
+                                row: root.compact ? 1 : 0; col: root.compact ? 0 : 2;
+                                colspan: root.compact ? 2 : 1;
+                                label: "Indeterminate";
+                                indeterminate: root.checkbox-indet;
+                                checked: !root.checkbox-indet;
+                                toggled(_) => { root.checkbox-indet = !root.checkbox-indet; }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 12px;
+                        M3RadioGroup {
+                            options: ["Alpha", "Beta", "Gamma"];
+                            selected: root.radio-group-index;
+                            horizontal: !root.compact;
+                            chosen(i) => { root.radio-group-index = i; }
+                        }
+                        M3RadioButton {
+                            label: "Standalone radio";
+                            selected: root.radio-choice == 0;
+                            chosen => { root.radio-choice = 0; }
+                        }
+                    }
+
+                    VerticalLayout {
+                        spacing: 4px;
+                        M3Label { text: "Sort order"; }
+                        M3Select {
+                            label: "Sort order";
+                            model: ["Name", "Date", "Status"];
+                            current-index: root.select-index;
+                            chosen(index) => { root.select-index = index; }
+                        }
+                    }
+
+                    M3CheckboxTile {
+                        label: "Sync automatically";
+                        description: "Full-row checkbox tile with haptics";
+                        checked: root.checkbox-on;
+                        toggled(v) => { root.checkbox-on = v; }
+                    }
+                    M3RadioTile {
+                        label: "Expressive motion";
+                        description: "Full-row radio tile";
+                        selected: root.radio-group-index == 0;
+                        chosen => { root.radio-group-index = 0; }
+                    }
+                    M3ListItem {
+                        overline: "TEAM MEMBER";
+                        label: "Alex Mercer";
+                        supporting: "Avatar, overline, and selected state";
+                        avatar-text: "AM";
+                        selected: true;
+                    }
+                }
+            }
+
+            // Sliders & Scroll Field
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 14px;
+                    M3Title { text: "Sliders & Scroll Field"; wrap: word-wrap; }
+
+                    M3Slider { label: "Strength"; unit: "%"; value: root.slider-value; released(v) => { root.slider-value = v; } }
+                    M3CenteredSlider { label: "Balance"; minimum: -100; maximum: 100; value: root.centered-slider-value; released(v) => { root.centered-slider-value = v; } }
+                    M3RangeSlider { label: "Active window"; unit: "%"; low: root.range-low; high: root.range-high; released(w, v) => { if (w == 0) { root.range-low = v; } else { root.range-high = v; } } }
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 24px;
+                        M3ScrollField { label: "Minutes"; size: ScrollFieldSize.small; minimum: 0; maximum: 59; looping: true; value <=> root.scroll-field-value; }
+                        M3VerticalSlider { label: "Gain"; unit: "%"; value: root.vertical-slider-value; released(v) => { root.vertical-slider-value = v; } }
+                    }
+                }
+            }
+
+            // Date & Time Pickers
+            GridLayout {
+                spacing: 16px;
+                M3DatePicker {
+                    row: 0; col: 0;
+                    year <=> root.picked-year;
+                    month <=> root.picked-month;
+                    day <=> root.picked-day;
+                    confirmed(y, m, d) => { root.date-confirmed(y, m, d); }
+                    cancelled => { root.notify("Date picker cancelled", false); }
+                }
+                M3TimePicker {
+                    row: !root.expanded ? 1 : 0; col: !root.expanded ? 0 : 1;
+                    hour <=> root.picked-hour;
+                    minute <=> root.picked-minute;
+                    use-24h: false;
+                    confirmed(h, m) => { root.time-confirmed(h, m); }
+                    cancelled => { root.notify("Time picker cancelled", false); }
+                }
+            }
+        }
+    }
+}

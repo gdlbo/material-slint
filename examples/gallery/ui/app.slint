@@ -1,129 +1,62 @@
 import {
     M3Adaptive,
-    M3AssistChip,
-    M3Avatar,
     M3BackGesture,
     M3BackHost,
     M3BackStyle,
-    M3Badge,
-    M3Banner,
     M3Body,
     M3Button,
-    M3ButtonGroup,
     M3Card,
-    M3Carousel,
-    M3CenteredSlider,
-    M3Checkbox,
-    M3CheckboxTile,
-    M3CircularProgress,
-    M3CircularWavyProgress,
-    M3CollapsibleSection,
-    M3ContainedLoadingIndicator,
-    M3DatePicker,
     M3DatePickerPopup,
-    M3DelayedLoader,
     M3Density,
     M3Dialog,
-    M3Display,
     M3Divider,
     M3Dock,
     M3DockedToolbar,
-    M3Elevation,
-    M3EmptyState,
-    M3ErrorState,
-    M3ExpressiveShape,
-    M3ExtendedFab,
-    M3Fab,
-    M3FabMenu,
-    M3FilterChip,
-    M3FloatingToolbar,
     M3FullScreenDialog,
     M3Haptics,
-    M3Headline,
     M3HeightClass,
     M3IconButton,
-    M3IconToggleButton,
-    M3InputChip,
-    M3InteractiveCard,
     M3KeepAlivePage,
-    M3Label,
-    M3LinearProgress,
-    M3ListItem,
-    M3LoadingIndicator,
     M3Menu,
-    M3MenuEntry,
-    M3MenuItem,
     M3Modal,
     M3Motion,
     M3NavDestination,
     M3NavigationBar,
-    M3ShortNavigationBar,
     M3NavigationDrawer,
     M3NavigationRail,
-    M3OverflowMenu,
     M3PermanentDrawer,
-    M3PrimaryTabs,
-    M3PullToRefresh,
-    M3RadioGroup,
-    M3RadioButton,
     M3RadioSheet,
-    M3RadioTile,
-    M3RangeSlider,
-    M3RichTooltip,
-    M3ScrollField,
-    M3ScrollView,
-    M3SearchBar,
     M3SearchView,
-    M3SecondaryTabs,
-    M3Segmented,
-    M3Select,
-    M3ShapeKind,
     M3Sheet,
     M3SheetDialog,
+    M3ShortNavigationBar,
     M3SideSheet,
-    M3Skeleton,
-    M3Slider,
     M3Snackbar,
-    M3SplitButton,
-    M3StandardSheet,
     M3StandardSideSheet,
-    M3StatusBar,
     M3StatusPill,
     M3StatusTone,
     M3SubScreen,
-    M3SuggestionChip,
-    M3Switch,
-    M3SwitchRow,
     M3Symbol,
     M3TextArea,
     M3TextField,
     M3Theme,
-    M3TimePicker,
     M3TimePickerPopup,
     M3Title,
-    M3ToggleButton,
-    M3ToggleChip,
     M3TopAppBar,
     M3TransitionKind,
     M3Type,
-    M3VerticalFloatingToolbar,
-    M3VerticalSlider,
-    M3WavyProgress,
     M3WidthClass,
     M3Window,
-    ScrollFieldSize,
-    ButtonShape,
-    ButtonSize,
     ButtonVariant,
     CardVariant,
-    FabSize,
-    FabTone,
-    IconButtonVariant,
-    IconButtonWidth,
     TextFieldVariant,
     TopAppBarVariant,
 } from "@material";
-import { NavigationSamples, PrimitiveSamples } from "samples.slint";
+import { ControlsPage } from "pages/controls_page.slint";
+import { InputsPage } from "pages/inputs_page.slint";
+import { SurfacesPage } from "pages/surfaces_page.slint";
+import { BackPage } from "pages/back_page.slint";
+import { ThemePage } from "pages/theme_page.slint";
 
 export { M3Theme, M3Motion, M3Density, M3Type, M3Haptics, M3BackStyle, M3BackGesture, M3TransitionKind, M3Adaptive }
 
@@ -163,7 +96,6 @@ export component GalleryWindow inherits M3Window {
     in-out property <bool> fab-menu-open: false;
     in-out property <bool> banner-open: true;
     in-out property <bool> refreshing: false;
-    private property <length> refresh-pull: 0px;
     in-out property <bool> rich-tip-open: false;
     in-out property <int> radio-choice: 1;
     in-out property <int> radio-group-index: 0;
@@ -180,7 +112,7 @@ export component GalleryWindow inherits M3Window {
     in-out property <bool> password-visible: false;
     in-out property <string> search-query: "";
     in-out property <string> name-field: "Alex";
-    in-out property <string> notes-field: "Keep-alive pages preserve this text when switching dock tabs.";
+    in-out property <string> notes-field: "Keep-alive pages preserve this text when switching tabs";
     in-out property <string> email-field: "bad-email";
     in-out property <string> password-field: "secret";
     in-out property <int> segment-index: 0;
@@ -366,7 +298,7 @@ export component GalleryWindow inherits M3Window {
                             label: "Toggle inline side sheet";
                             clicked => { root.std-side-sheet-open = !root.std-side-sheet-open; }
                         }
-                        menu-anchor := Rectangle {
+                        Rectangle {
                             width: M3Density.icon-button-size;
                             height: M3Density.icon-button-size;
                             M3IconButton {
@@ -375,6 +307,10 @@ export component GalleryWindow inherits M3Window {
                                 clicked => { standalone-menu.show-menu(); }
                             }
                             standalone-menu := M3Menu {
+                                x: parent.width;
+                                y: parent.height;
+                                align-end: true;
+                                anchor-offset-y: 6px;
                                 entries: [
                                     { label: "New item", symbol: M3Symbol.add, shortcut: "Ctrl+N", enabled: true, destructive: false, divider-before: false },
                                     { label: "Full-screen dialog", symbol: M3Symbol.edit, shortcut: "Ctrl+E", enabled: true, destructive: false, divider-before: false },
@@ -388,21 +324,10 @@ export component GalleryWindow inherits M3Window {
                         }
                     }
 
-                    M3Banner {
-                        open: root.banner-open;
-                        icon: M3Symbol.info;
-                        message: "Try typing on the Inputs tab. Your changes stay when you switch tabs.";
-                        secondary-label: "Dismiss";
-                        primary-label: "Open Search";
-                        secondary-clicked => { root.banner-open = false; }
-                        primary-clicked => { root.search-view-open = true; }
-                    }
-
                     content-area := Rectangle {
                         vertical-stretch: 1;
                         clip: true;
 
-                        // Page 0: Controls & Expressive Actions (kept alive)
                         if root.mount-pages: M3KeepAlivePage {
                             width: parent.width;
                             height: parent.height;
@@ -410,325 +335,27 @@ export component GalleryWindow inherits M3Window {
                             current: root.page;
                             back-tab: !root.overlay-open && !root.sub-screen-open ? root.previous-tab : -1;
 
-                            M3PullToRefresh {
+                            ControlsPage {
+                                x: 0px;
+                                y: 0px;
                                 width: parent.width;
                                 height: parent.height;
-                                refreshing: root.refreshing;
-                                show-button: true;
+                                compact: root.compact;
+                                expanded: root.expanded;
+                                bottom-padding: root.scroll-bottom-padding;
+                                refreshing <=> root.refreshing;
+                                carousel-index <=> root.carousel-index;
+                                btn-group-index <=> root.btn-group-index;
+                                switch-on <=> root.switch-on;
+                                chip-a <=> root.chip-a;
+                                chip-b <=> root.chip-b;
+                                rich-tip-open <=> root.rich-tip-open;
+                                fab-menu-open <=> root.fab-menu-open;
+                                notify(msg, is-error) => { snackbar.show-message(msg, is-error); }
                                 refresh-requested => { root.refreshing = true; }
-
-                                M3ScrollView {
-                                    x: 0px;
-                                    y: 0px;
-                                    width: parent.width;
-                                    height: parent.height;
-                                    pull-down-enabled: !root.refreshing;
-                                    pull-down-moved(distance) => { root.refresh-pull = distance; }
-                                    pull-down-released(_) => {
-                                        if root.refresh-pull >= 64px { root.refreshing = true; }
-                                        root.refresh-pull = 0px;
-                                    }
-                                    pull-down-cancelled => { root.refresh-pull = 0px; }
-
-                                    VerticalLayout {
-                                        padding: 20px;
-                                        padding-bottom: root.scroll-bottom-padding;
-                                        spacing: 16px;
-
-                                        M3Carousel {
-                                            items: [
-                                                {
-                                                    title: root.compact ? "Dock" : "Dock & Keep-Alive",
-                                                    subtitle: root.compact ? "Keeps tab state" : "Preserves scroll & input state across tabs",
-                                                    symbol: M3Symbol.home,
-                                                },
-                                                {
-                                                    title: root.compact ? "Expressive" : "Material 3 Expressive",
-                                                    subtitle: root.compact ? "Spring motion" : "Spring physics, connected shapes & HCT palettes",
-                                                    symbol: M3Symbol.star,
-                                                },
-                                                {
-                                                    title: root.compact ? "Back" : "Predictive Back",
-                                                    subtitle: root.compact ? "Live previews" : "Live previews on drawers, sheets, and pages",
-                                                    symbol: M3Symbol.swap,
-                                                },
-                                                {
-                                                    title: root.compact ? "Pickers" : "Calendar & Time",
-                                                    subtitle: root.compact ? "Date & time" : "Pure Slint date & time pickers",
-                                                    symbol: M3Symbol.calendar,
-                                                },
-                                            ];
-                                            selected <=> root.carousel-index;
-                                        }
-
-                                        PrimitiveSamples { }
-
-                                        M3Card {
-                                            variant: CardVariant.outlined;
-                                            VerticalLayout {
-                                                padding: 16px;
-                                                spacing: 12px;
-                                                M3Title { text: "Buttons, Button Group, Split Button & Sizes"; wrap: word-wrap; }
-
-                                                GridLayout {
-                                                    spacing: 8px;
-                                                    M3Button { row: 0; col: 0; label: "Filled"; icon: M3Symbol.save; variant: ButtonVariant.filled; clicked => { snackbar.show-message("Filled pressed", false); } }
-                                                    M3Button { row: 0; col: 1; label: "Tonal"; variant: ButtonVariant.tonal; }
-                                                    M3Button { row: 0; col: 2; label: "Elevated"; variant: ButtonVariant.elevated; }
-                                                    M3Button { row: root.compact ? 1 : 0; col: root.compact ? 0 : 3; label: "Outlined"; variant: ButtonVariant.outlined; }
-                                                    M3Button { row: root.compact ? 1 : 0; col: root.compact ? 1 : 4; label: "Text"; variant: ButtonVariant.text; }
-                                                    M3Button { row: root.compact ? 1 : 0; col: root.compact ? 2 : 5; label: "Danger"; variant: ButtonVariant.danger; }
-                                                }
-
-                                                M3ButtonGroup {
-                                                    options: ["Day", "Week", "Month", "Year"];
-                                                    selected: root.btn-group-index;
-                                                    chosen(i) => { root.btn-group-index = i; }
-                                                }
-
-                                                if !root.compact: HorizontalLayout {
-                                                    alignment: start;
-                                                    spacing: 8px;
-                                                    VerticalLayout { alignment: center; M3Button { label: "XS"; size: ButtonSize.xs; variant: ButtonVariant.tonal; } }
-                                                    VerticalLayout { alignment: center; M3Button { label: "Small"; size: ButtonSize.sm; variant: ButtonVariant.tonal; } }
-                                                    VerticalLayout { alignment: center; M3Button { label: "Square"; size: ButtonSize.sm; square: true; variant: ButtonVariant.outlined; } }
-                                                    VerticalLayout {
-                                                        alignment: center;
-                                                        M3SplitButton {
-                                                            label: "Save";
-                                                            icon: M3Symbol.save;
-                                                            variant: ButtonVariant.filled;
-                                                            items: [
-                                                                { label: "Save draft", symbol: M3Symbol.edit, enabled: true, destructive: false },
-                                                                { label: "Share copy", symbol: M3Symbol.share, enabled: true, destructive: false },
-                                                                { label: "Discard", symbol: M3Symbol.trash, enabled: true, destructive: true },
-                                                            ];
-                                                            primary-clicked => { snackbar.show-message("Primary save action", false); }
-                                                            item-clicked(i) => { snackbar.show-message("Split item #" + i, i == 2); }
-                                                        }
-                                                    }
-                                                    VerticalLayout {
-                                                        alignment: center;
-                                                        M3Button {
-                                                            label: root.refreshing ? "Stop Refresh" : "Refresh";
-                                                            variant: ButtonVariant.outlined;
-                                                            icon: M3Symbol.refresh;
-                                                            clicked => { root.refreshing = !root.refreshing; }
-                                                        }
-                                                    }
-                                                }
-
-                                                if root.compact: VerticalLayout {
-                                                    spacing: 8px;
-                                                    HorizontalLayout {
-                                                        alignment: start;
-                                                        spacing: 8px;
-                                                        VerticalLayout { alignment: center; M3Button { label: "XS"; size: ButtonSize.xs; variant: ButtonVariant.tonal; } }
-                                                        VerticalLayout { alignment: center; M3Button { label: "Small"; size: ButtonSize.sm; variant: ButtonVariant.tonal; } }
-                                                        VerticalLayout { alignment: center; M3Button { label: "Square"; size: ButtonSize.sm; square: true; variant: ButtonVariant.outlined; } }
-                                                    }
-                                                    HorizontalLayout {
-                                                        alignment: start;
-                                                        spacing: 8px;
-                                                        VerticalLayout {
-                                                            alignment: center;
-                                                            M3SplitButton {
-                                                                label: "Save";
-                                                                icon: M3Symbol.save;
-                                                                variant: ButtonVariant.filled;
-                                                                items: [
-                                                                    { label: "Save draft", symbol: M3Symbol.edit, enabled: true, destructive: false },
-                                                                    { label: "Share copy", symbol: M3Symbol.share, enabled: true, destructive: false },
-                                                                    { label: "Discard", symbol: M3Symbol.trash, enabled: true, destructive: true },
-                                                                ];
-                                                                primary-clicked => { snackbar.show-message("Primary save action", false); }
-                                                                item-clicked(i) => { snackbar.show-message("Split item #" + i, i == 2); }
-                                                            }
-                                                        }
-                                                        VerticalLayout {
-                                                            alignment: center;
-                                                            M3Button {
-                                                                label: root.refreshing ? "Stop Refresh" : "Refresh";
-                                                                variant: ButtonVariant.outlined;
-                                                                icon: M3Symbol.refresh;
-                                                                clicked => { root.refreshing = !root.refreshing; }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-
-                                                if !root.compact: HorizontalLayout {
-                                                    alignment: start;
-                                                    spacing: 8px;
-                                                    VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.refresh; label: "Refresh"; variant: IconButtonVariant.standard; } }
-                                                    VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.check; label: "Confirm"; variant: IconButtonVariant.filled; } }
-                                                    VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.tune; label: "Tune"; variant: IconButtonVariant.tonal; } }
-                                                    VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.link; label: "Link"; variant: IconButtonVariant.outlined; } }
-                                                    VerticalLayout { alignment: center; M3Badge { count: 7; } }
-                                                    VerticalLayout { alignment: center; M3Badge { count: 142; } }
-                                                    VerticalLayout { alignment: center; M3Badge { dot: true; } }
-                                                }
-
-                                                if root.compact: VerticalLayout {
-                                                    spacing: 8px;
-                                                    HorizontalLayout {
-                                                        alignment: start;
-                                                        spacing: 8px;
-                                                        VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.refresh; label: "Refresh"; variant: IconButtonVariant.standard; } }
-                                                        VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.check; label: "Confirm"; variant: IconButtonVariant.filled; } }
-                                                        VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.tune; label: "Tune"; variant: IconButtonVariant.tonal; } }
-                                                        VerticalLayout { alignment: center; M3IconButton { icon: M3Symbol.link; label: "Link"; variant: IconButtonVariant.outlined; } }
-                                                    }
-                                                    HorizontalLayout {
-                                                        alignment: start;
-                                                        spacing: 8px;
-                                                        VerticalLayout { alignment: center; M3Badge { count: 7; } }
-                                                        VerticalLayout { alignment: center; M3Badge { count: 142; } }
-                                                        VerticalLayout { alignment: center; M3Badge { dot: true; } }
-                                                    }
-                                                }
-
-                                                if !root.compact: HorizontalLayout {
-                                                    alignment: start;
-                                                    spacing: 8px;
-                                                    VerticalLayout { alignment: center; M3ToggleButton { label: "Toggle Pill"; icon: M3Symbol.star; checked: root.switch-on; toggled(v) => { root.switch-on = v; } } }
-                                                    VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.star; label: "Narrow"; width-variant: IconButtonWidth.narrow; checked: root.chip-a; toggled(v) => { root.chip-a = v; } } }
-                                                    VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.home; label: "Default"; width-variant: IconButtonWidth.default-width; checked: root.chip-b; toggled(v) => { root.chip-b = v; } } }
-                                                    VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.tune; label: "Wide"; width-variant: IconButtonWidth.wide; checked: root.switch-on; variant: IconButtonVariant.filled; toggled(v) => { root.switch-on = v; } } }
-                                                }
-
-                                                if root.compact: VerticalLayout {
-                                                    spacing: 8px;
-                                                    HorizontalLayout {
-                                                        alignment: start;
-                                                        spacing: 8px;
-                                                        VerticalLayout { alignment: center; M3ToggleButton { label: "Toggle Pill"; icon: M3Symbol.star; checked: root.switch-on; toggled(v) => { root.switch-on = v; } } }
-                                                    }
-                                                    HorizontalLayout {
-                                                        alignment: start;
-                                                        spacing: 8px;
-                                                        VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.star; label: "Narrow"; width-variant: IconButtonWidth.narrow; checked: root.chip-a; toggled(v) => { root.chip-a = v; } } }
-                                                        VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.home; label: "Default"; width-variant: IconButtonWidth.default-width; checked: root.chip-b; toggled(v) => { root.chip-b = v; } } }
-                                                        VerticalLayout { alignment: center; M3IconToggleButton { icon: M3Symbol.tune; label: "Wide"; width-variant: IconButtonWidth.wide; checked: root.switch-on; variant: IconButtonVariant.filled; toggled(v) => { root.switch-on = v; } } }
-                                                    }
-                                                }
-
-                                                if !root.compact: HorizontalLayout {
-                                                    alignment: start;
-                                                    spacing: 10px;
-                                                    M3ExpressiveShape { kind: M3ShapeKind.soft-burst; width: 40px; height: 40px; fill: M3Theme.primary-container; }
-                                                    M3ExpressiveShape { kind: M3ShapeKind.sunny; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
-                                                    M3ExpressiveShape { kind: M3ShapeKind.cookie-9; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
-                                                    M3ExpressiveShape { kind: M3ShapeKind.flower; width: 40px; height: 40px; fill: M3Theme.primary-container; }
-                                                    M3ExpressiveShape { kind: M3ShapeKind.gem; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
-                                                    M3ExpressiveShape { kind: M3ShapeKind.pentagon; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
-                                                    M3Avatar { initials: "MS"; size: 40px; }
-                                                    M3Avatar { initials: "3E"; size: 40px; shape: M3ShapeKind.cookie-9; container: M3Theme.secondary-container; ink: M3Theme.on-secondary-container; }
-                                                }
-
-                                                if root.compact: VerticalLayout {
-                                                    spacing: 10px;
-                                                    HorizontalLayout {
-                                                        alignment: start;
-                                                        spacing: 10px;
-                                                        M3ExpressiveShape { kind: M3ShapeKind.soft-burst; width: 40px; height: 40px; fill: M3Theme.primary-container; }
-                                                        M3ExpressiveShape { kind: M3ShapeKind.sunny; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
-                                                        M3ExpressiveShape { kind: M3ShapeKind.cookie-9; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
-                                                        M3ExpressiveShape { kind: M3ShapeKind.flower; width: 40px; height: 40px; fill: M3Theme.primary-container; }
-                                                    }
-                                                    HorizontalLayout {
-                                                        alignment: start;
-                                                        spacing: 10px;
-                                                        M3ExpressiveShape { kind: M3ShapeKind.gem; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
-                                                        M3ExpressiveShape { kind: M3ShapeKind.pentagon; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
-                                                        M3Avatar { initials: "MS"; size: 40px; }
-                                                        M3Avatar { initials: "3E"; size: 40px; shape: M3ShapeKind.cookie-9; container: M3Theme.secondary-container; ink: M3Theme.on-secondary-container; }
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        M3Card {
-                                            variant: CardVariant.outlined;
-                                            VerticalLayout {
-                                                padding: 16px;
-                                                spacing: 12px;
-                                                M3Title { text: "FABs, Floating Toolbar & Rich Tooltip"; wrap: word-wrap; }
-
-                                                GridLayout {
-                                                    spacing: 16px;
-                                                    M3Fab { row: 0; col: 0; size: FabSize.small; tone: FabTone.surface; icon: M3Symbol.edit; label: "Edit"; }
-                                                    M3Fab { row: 0; col: 1; size: FabSize.standard; tone: FabTone.primary; icon: M3Symbol.add; label: "Add"; }
-                                                    M3Fab { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; size: FabSize.medium; tone: FabTone.secondary; icon: M3Symbol.star; label: "Star"; }
-                                                    M3ExtendedFab { row: root.compact ? 1 : 0; col: root.compact ? 1 : 3; icon: M3Symbol.edit; label: "Compose"; tone: FabTone.tertiary; expanded: root.switch-on; clicked => { root.switch-on = !root.switch-on; } }
-                                                    Rectangle {
-                                                        row: root.compact ? 2 : 0; col: root.compact ? 0 : 4;
-
-                                                        width: tip-btn.preferred-width;
-                                                        height: 36px;
-                                                        tip-btn := M3Button {
-                                                            label: "Rich Tooltip";
-                                                            variant: ButtonVariant.outlined;
-                                                            clicked => { root.rich-tip-open = !root.rich-tip-open; }
-                                                        }
-                                                        M3RichTooltip {
-                                                            width: parent.width;
-                                                            height: parent.height;
-                                                            open: root.rich-tip-open;
-                                                            heading: "Expressive Tip";
-                                                            text: "Rich tooltips add context and an optional action.";
-                                                            action-label: "Got it";
-                                                            action-clicked => { root.rich-tip-open = false; }
-                                                        }
-                                                    }
-                                                }
-
-                                                GridLayout {
-                                                    spacing: 16px;
-                                                    M3FloatingToolbar {
-                                                        row: 0; col: 0;
-
-                                                        M3IconButton { icon: M3Symbol.edit; label: "Edit"; }
-                                                        M3IconButton { icon: M3Symbol.share; label: "Share"; }
-                                                        M3IconButton { icon: M3Symbol.star; label: "Star"; }
-                                                        M3IconButton { icon: M3Symbol.more_vert; label: "More"; }
-                                                    }
-                                                    M3FloatingToolbar {
-                                                        row: !root.expanded ? 1 : 0; col: !root.expanded ? 0 : 1;
-
-                                                        vibrant: true;
-                                                        M3IconButton { icon: M3Symbol.home; label: "Home"; }
-                                                        M3IconButton { icon: M3Symbol.search; label: "Search"; }
-                                                        M3IconButton { icon: M3Symbol.add; label: "Add"; variant: IconButtonVariant.filled; }
-                                                    }
-                                                    M3VerticalFloatingToolbar {
-                                                        row: !root.expanded ? 2 : 0; col: !root.expanded ? 0 : 2;
-
-                                                        M3IconButton { icon: M3Symbol.edit; label: "Edit"; }
-                                                        M3IconButton { icon: M3Symbol.share; label: "Share"; }
-                                                    }
-                                                }
-
-                                                HorizontalLayout {
-                                                    alignment: start;
-                                                    M3FabMenu {
-                                                        open <=> root.fab-menu-open;
-                                                        items: [
-                                                            { label: "New Note", symbol: M3Symbol.edit },
-                                                            { label: "Share Link", symbol: M3Symbol.share },
-                                                            { label: "Favorite", symbol: M3Symbol.star },
-                                                        ];
-                                                        item-clicked(i) => { snackbar.show-message("FAB menu item #" + i, false); }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
                             }
                         }
 
-                        // Page 1: Inputs, Selection & Pickers (kept alive)
                         if root.mount-pages: M3KeepAlivePage {
                             width: parent.width;
                             height: parent.height;
@@ -736,194 +363,52 @@ export component GalleryWindow inherits M3Window {
                             current: root.page;
                             back-tab: !root.overlay-open && !root.sub-screen-open ? root.previous-tab : -1;
 
-                            M3ScrollView {
+                            InputsPage {
+                                x: 0px;
+                                y: 0px;
                                 width: parent.width;
                                 height: parent.height;
-
-                                VerticalLayout {
-                                    padding: 20px;
-                                    padding-bottom: root.scroll-bottom-padding;
-                                    spacing: 16px;
-
-                                    M3SearchBar {
-                                        query <=> root.search-query;
-                                        placeholder: "Search components, tokens, icons...";
-                                        submitted(q) => { snackbar.show-message("Search: " + q, false); }
-                                    }
-
-                                    M3Card {
-                                        variant: CardVariant.outlined;
-                                        VerticalLayout {
-                                            padding: 16px;
-                                            spacing: 14px;
-                                            M3Title { text: "Text Fields & Text Area"; wrap: word-wrap; }
-
-                                            GridLayout {
-                                                spacing: 12px;
-                                                M3TextField {
-                                                    row: 0; col: 0;
-                                                    horizontal-stretch: 1;
-                                                    variant: TextFieldVariant.outlined;
-                                                    label: "Display name";
-                                                    text <=> root.name-field;
-                                                    leading-icon: M3Symbol.star;
-                                                    clearable: true;
-                                                    max-length: 24;
-                                                    supporting-text: "Preserved when switching dock tabs";
-                                                }
-                                                M3TextField {
-                                                    row: !root.expanded ? 1 : 0; col: !root.expanded ? 0 : 1;
-                                                    horizontal-stretch: 1;
-                                                    variant: TextFieldVariant.filled;
-                                                    label: "Password";
-                                                    text <=> root.password-field;
-                                                    obscure: !root.password-visible;
-                                                    trailing-icon: root.password-visible ? M3Symbol.visibility_off : M3Symbol.visibility;
-                                                    trailing-clicked => { root.password-visible = !root.password-visible; }
-                                                    supporting-text: "Click eye icon to toggle";
-                                                }
-                                            }
-
-                                            M3TextArea {
-                                                variant: TextFieldVariant.outlined;
-                                                label: "Multiline notes";
-                                                text <=> root.notes-field;
-                                                max-length: 200;
-                                                supporting-text: "Edit and switch tabs — state stays alive";
-                                            }
-                                        }
-                                    }
-
-                                    M3Card {
-                                        variant: CardVariant.outlined;
-                                        VerticalLayout {
-                                            padding: 16px;
-                                            spacing: 12px;
-                                            M3Title { text: "Chips, Tri-State Checkbox & Selection"; wrap: word-wrap; }
-
-                                            HorizontalLayout {
-                                                alignment: start;
-                                                GridLayout {
-                                                    spacing: 8px;
-                                                    M3AssistChip { row: 0; col: 0; label: "Share"; icon: M3Symbol.share; }
-                                                    M3FilterChip { row: 0; col: 1; label: "Filter"; checked: root.chip-a; toggled(v) => { root.chip-a = v; } }
-                                                    M3SuggestionChip { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; label: "Suggested"; }
-                                                    if root.input-chip-visible: M3InputChip { row: root.compact ? 1 : 0; col: root.compact ? 1 : 3; label: "Rust"; icon: M3Symbol.star; selected: true; dismissed => { root.input-chip-visible = false; } }
-                                                    M3ToggleChip {
-                                                        row: root.compact ? 2 : 0;
-                                                        col: root.compact ? 0 : 4;
-                                                        label: "Toggle";
-                                                        checked: root.chip-b;
-                                                        clicked => { root.chip-b = !root.chip-b; }
-                                                    }
-                                                }
-                                            }
-
-                                            HorizontalLayout {
-                                                alignment: start;
-                                                GridLayout {
-                                                    spacing: 12px;
-                                                    M3Switch { row: 0; col: 0; label: "Feature"; checked: root.switch-on; clicked => { root.switch-on = !root.switch-on; } }
-                                                    M3Checkbox { row: 0; col: 1; label: "Checked"; checked: root.checkbox-on; toggled(v) => { root.checkbox-on = v; } }
-                                                    M3Checkbox {
-                                                        row: root.compact ? 1 : 0; col: root.compact ? 0 : 2;
-                                                        colspan: root.compact ? 2 : 1;
-
-                                                        label: "Indeterminate";
-                                                        indeterminate: root.checkbox-indet;
-                                                        checked: !root.checkbox-indet;
-                                                        toggled(_) => { root.checkbox-indet = !root.checkbox-indet; }
-                                                    }
-                                                }
-                                            }
-
-                                            HorizontalLayout {
-                                                alignment: start;
-                                                spacing: 12px;
-                                                M3RadioGroup {
-                                                    options: ["Alpha", "Beta", "Gamma"];
-                                                    selected: root.radio-group-index;
-                                                    horizontal: !root.compact;
-                                                    chosen(i) => { root.radio-group-index = i; }
-                                                }
-                                                M3RadioButton {
-                                                    label: "Standalone radio";
-                                                    selected: root.radio-choice == 0;
-                                                    chosen => { root.radio-choice = 0; }
-                                                }
-                                            }
-                                            VerticalLayout {
-                                                spacing: 4px;
-                                                M3Label { text: "Sort order"; }
-                                                M3Select {
-                                                    label: "Sort order";
-                                                    model: ["Name", "Date", "Status"];
-                                                    current-index: root.select-index;
-                                                    chosen(index) => { root.select-index = index; }
-                                                }
-                                            }
-                                            M3Slider { label: "Strength"; unit: "%"; value: root.slider-value; released(v) => { root.slider-value = v; } }
-                                            M3CheckboxTile {
-                                                label: "Sync automatically";
-                                                description: "Full-row checkbox tile with haptics";
-                                                checked: root.checkbox-on;
-                                                toggled(v) => { root.checkbox-on = v; }
-                                            }
-                                            M3RadioTile {
-                                                label: "Expressive motion";
-                                                description: "Full-row radio tile";
-                                                selected: root.radio-group-index == 0;
-                                                chosen => { root.radio-group-index = 0; }
-                                            }
-                                            M3ListItem {
-                                                overline: "TEAM MEMBER";
-                                                label: "Alex Mercer";
-                                                supporting: "Avatar, overline, and selected state";
-                                                avatar-text: "AM";
-                                                selected: true;
-                                            }
-                                            M3CenteredSlider { label: "Balance"; minimum: -100; maximum: 100; value: root.centered-slider-value; released(v) => { root.centered-slider-value = v; } }
-                                            M3RangeSlider { label: "Active window"; unit: "%"; low: root.range-low; high: root.range-high; released(w, v) => { if (w == 0) { root.range-low = v; } else { root.range-high = v; } } }
-                                            HorizontalLayout {
-                                                spacing: 24px;
-                                                M3ScrollField { label: "Minutes"; size: ScrollFieldSize.small; minimum: 0; maximum: 59; looping: true; value <=> root.scroll-field-value; }
-                                                M3VerticalSlider { label: "Gain"; unit: "%"; value: root.vertical-slider-value; released(v) => { root.vertical-slider-value = v; } }
-                                            }
-                                        }
-                                    }
-
-                                    GridLayout {
-                                        spacing: 16px;
-                                        M3DatePicker {
-                                            row: 0; col: 0;
-
-                                            year <=> root.picked-year;
-                                            month <=> root.picked-month;
-                                            day <=> root.picked-day;
-                                            confirmed(y, m, d) => {
-                                                root.date-confirm-count += 1;
-                                                snackbar.show-message("Picked date: " + y + "-" + m + "-" + d, false);
-                                            }
-                                            cancelled => { snackbar.show-message("Date picker cancelled", false); }
-                                        }
-                                        M3TimePicker {
-                                            row: !root.expanded ? 1 : 0; col: !root.expanded ? 0 : 1;
-
-                                            hour <=> root.picked-hour;
-                                            minute <=> root.picked-minute;
-                                            use-24h: false;
-                                            confirmed(h, m) => {
-                                                root.time-confirm-count += 1;
-                                                snackbar.show-message("Picked time: " + h + ":" + m, false);
-                                            }
-                                            cancelled => { snackbar.show-message("Time picker cancelled", false); }
-                                        }
-                                    }
+                                compact: root.compact;
+                                expanded: root.expanded;
+                                bottom-padding: root.scroll-bottom-padding;
+                                search-query <=> root.search-query;
+                                name-field <=> root.name-field;
+                                notes-field <=> root.notes-field;
+                                email-field <=> root.email-field;
+                                password-field <=> root.password-field;
+                                password-visible <=> root.password-visible;
+                                chip-a <=> root.chip-a;
+                                chip-b <=> root.chip-b;
+                                input-chip-visible <=> root.input-chip-visible;
+                                switch-on <=> root.switch-on;
+                                checkbox-on <=> root.checkbox-on;
+                                checkbox-indet <=> root.checkbox-indet;
+                                radio-choice <=> root.radio-choice;
+                                radio-group-index <=> root.radio-group-index;
+                                select-index <=> root.select-index;
+                                slider-value <=> root.slider-value;
+                                centered-slider-value <=> root.centered-slider-value;
+                                vertical-slider-value <=> root.vertical-slider-value;
+                                scroll-field-value <=> root.scroll-field-value;
+                                range-low <=> root.range-low;
+                                range-high <=> root.range-high;
+                                picked-year <=> root.picked-year;
+                                picked-month <=> root.picked-month;
+                                picked-day <=> root.picked-day;
+                                picked-hour <=> root.picked-hour;
+                                picked-minute <=> root.picked-minute;
+                                notify(msg, is-error) => { snackbar.show-message(msg, is-error); }
+                                date-confirmed(y, m, d) => {
+                                    root.date-confirm-count += 1;
+                                    snackbar.show-message("Picked date: " + y + "-" + m + "-" + d, false);
+                                }
+                                time-confirmed(h, m) => {
+                                    root.time-confirm-count += 1;
+                                    snackbar.show-message("Picked time: " + h + ":" + m, false);
                                 }
                             }
                         }
 
-                        // Page 2: Surfaces, Sheets, Dialogs & Progress (kept alive)
                         if root.mount-pages: M3KeepAlivePage {
                             width: parent.width;
                             height: parent.height;
@@ -931,160 +416,36 @@ export component GalleryWindow inherits M3Window {
                             current: root.page;
                             back-tab: !root.overlay-open && !root.sub-screen-open ? root.previous-tab : -1;
 
-                            M3ScrollView {
+                            SurfacesPage {
+                                x: 0px;
+                                y: 0px;
                                 width: parent.width;
                                 height: parent.height;
-
-                                VerticalLayout {
-                                    padding: 20px;
-                                    padding-bottom: root.scroll-bottom-padding;
-                                    spacing: 16px;
-
-                                    M3PrimaryTabs {
-                                        tabs: [
-                                            { label: "Overview", symbol: M3Symbol.info, badge-count: 0, badge-dot: false },
-                                            { label: "Progress", symbol: M3Symbol.refresh, badge-count: 0, badge-dot: false },
-                                            { label: "Overlays", symbol: M3Symbol.list, badge-count: 0, badge-dot: false },
-                                        ];
-                                        selected <=> root.primary-tab;
-                                    }
-
-                                    M3SecondaryTabs { options: ["All", "Active", "Archived"]; selected <=> root.secondary-tab; }
-
-                                    GridLayout {
-                                        spacing: 12px;
-                                        M3InteractiveCard { row: 0; col: 0; horizontal-stretch: 1; variant: CardVariant.filled; label: "Interactive card"; VerticalLayout { padding: 16px; spacing: 4px; M3Title { text: "Filled Card"; wrap: word-wrap; } M3Body { text: "Tonal surface-container-highest (clickable)."; } } }
-                                        M3Card { row: !root.expanded ? 1 : 0; col: !root.expanded ? 0 : 1; horizontal-stretch: 1; variant: CardVariant.outlined; VerticalLayout { padding: 16px; spacing: 4px; M3Title { text: "Outlined Card"; wrap: word-wrap; } M3Body { text: "Crisp outline-variant border."; } } }
-                                        M3Card { row: !root.expanded ? 2 : 0; col: !root.expanded ? 0 : 2; horizontal-stretch: 1; variant: CardVariant.elevated; VerticalLayout { padding: 16px; spacing: 4px; M3Title { text: "Elevated Card"; wrap: word-wrap; } M3Body { text: "Soft drop shadow accent."; } } }
-                                    }
-
-                                    M3Card {
-                                        variant: CardVariant.outlined;
-                                        VerticalLayout {
-                                            padding: 16px;
-                                            spacing: 12px;
-                                            M3Title { text: "Overlays & Dialogs"; wrap: word-wrap; }
-                                            GridLayout {
-                                                spacing: 8px;
-                                                M3Button { row: 0; col: 0; label: "Dialog"; variant: ButtonVariant.tonal; clicked => { root.dialog-open = true; } }
-                                                M3Button { row: 0; col: 1; label: "Full-Screen Dialog"; variant: ButtonVariant.tonal; clicked => { root.full-screen-dialog-open = true; } }
-                                                M3Button { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; label: "Modal Sheet"; variant: ButtonVariant.tonal; clicked => { root.sheet-open = true; } }
-                                                M3Button { row: root.compact ? 1 : 0; col: root.compact ? 1 : 3; label: "Modal Side Sheet"; variant: ButtonVariant.tonal; clicked => { root.side-sheet-open = true; } }
-                                                M3Button { row: root.compact ? 2 : 1; col: 0; label: "Sheet Dialog"; variant: ButtonVariant.tonal; clicked => { root.sheet-dialog-open = true; } }
-                                                M3Button { row: root.compact ? 2 : 1; col: 1; label: "Radio Sheet"; variant: ButtonVariant.tonal; clicked => { root.radio-sheet-open = true; } }
-                                                M3Button { row: root.compact ? 3 : 1; col: root.compact ? 0 : 2; label: "Date Popup"; variant: ButtonVariant.outlined; clicked => { date-popup.show(); } }
-                                                M3Button { row: root.compact ? 3 : 1; col: root.compact ? 1 : 3; label: "Time Popup"; variant: ButtonVariant.outlined; clicked => { time-popup.show(); } }
-                                                M3Button { row: root.compact ? 4 : 2; col: 0; label: "Sub-Screen"; variant: ButtonVariant.outlined; clicked => { root.sub-screen-open = true; } }
-                                                M3Button { row: root.compact ? 4 : 2; col: 1; label: "Basic Modal"; variant: ButtonVariant.outlined; clicked => { root.basic-modal-open = true; } }
-                                                M3OverflowMenu {
-                                                    row: root.compact ? 5 : 2; col: root.compact ? 0 : 2;
-
-                                                    items: [
-                                                        { label: "Inline side sheet", symbol: M3Symbol.list },
-                                                        { label: "Show message", symbol: M3Symbol.info },
-                                                    ];
-                                                    item-clicked(i) => {
-                                                        if i == 0 {
-                                                            if root.compact { root.side-sheet-open = true; }
-                                                            else { root.std-side-sheet-open = !root.std-side-sheet-open; }
-                                                        }
-                                                        else { snackbar.show-message("Overflow action", false); }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    M3Card {
-                                        variant: CardVariant.outlined;
-                                        VerticalLayout {
-                                            padding: 16px;
-                                            spacing: 14px;
-                                            M3Title { text: "Progress Indicators"; wrap: word-wrap; }
-                                            GridLayout {
-                                                spacing: 16px;
-                                                M3LoadingIndicator { row: 0; col: 0; contained: false; }
-                                                M3ContainedLoadingIndicator { row: 0; col: 1; }
-                                                M3CircularProgress { row: 0; col: 2; indeterminate: true; }
-                                                M3CircularProgress { row: root.compact ? 1 : 0; col: root.compact ? 0 : 3; indeterminate: false; progress: root.slider-value / 100; }
-                                                M3CircularWavyProgress { row: root.compact ? 1 : 0; col: root.compact ? 1 : 4; indeterminate: true; }
-                                                M3CircularWavyProgress { row: root.compact ? 1 : 0; col: root.compact ? 2 : 5; indeterminate: false; progress: root.slider-value / 100; }
-                                            }
-                                            HorizontalLayout {
-                                                spacing: 12px;
-                                                M3Button {
-                                                    label: root.delayed-busy ? "Stop Delayed Loader" : "Simulate Slow Task";
-                                                    variant: ButtonVariant.tonal;
-                                                    clicked => { root.delayed-busy = !root.delayed-busy; }
-                                                }
-                                                M3DelayedLoader { active: root.delayed-busy; contained: true; }
-                                            }
-                                            M3LinearProgress { indeterminate: false; progress: root.slider-value / 100; }
-                                            M3LinearProgress { indeterminate: true; }
-                                            M3WavyProgress { indeterminate: false; progress: root.slider-value / 100; }
-                                            M3WavyProgress { indeterminate: true; }
-                                        }
-                                    }
-
-                                    M3StatusBar {
-                                        tone: M3StatusTone.success;
-                                        status-text: "Changes saved";
-                                        trailing-text: "Synced";
-                                    }
-
-                                    M3StandardSheet {
-                                        expanded <=> root.std-sheet-expanded;
-                                        label: "Standard bottom sheet";
-                                        M3Title { text: root.std-sheet-expanded ? "Expanded Standard Sheet" : "Standard Sheet (tap handle to expand)"; wrap: word-wrap; }
-                                        M3Body { text: "Non-modal persistent bottom sheet leaving content behind it interactive."; wrap: word-wrap; }
-                                    }
-
-                                    GridLayout {
-                                        spacing: 12px;
-                                        M3Card {
-                                            row: 0; col: 0;
-                                            horizontal-stretch: 1;
-                                            variant: CardVariant.outlined;
-                                            VerticalLayout {
-                                                padding: 16px;
-                                                spacing: 8px;
-                                                M3Title { text: "Skeleton Loader"; wrap: word-wrap; }
-                                                M3Skeleton { width: 60%; height: 18px; }
-                                                M3Skeleton { width: 100%; height: 12px; }
-                                                M3Skeleton { width: 85%; height: 12px; }
-                                            }
-                                        }
-                                        M3Card {
-                                            row: !root.expanded ? 1 : 0; col: !root.expanded ? 0 : 1;
-                                            horizontal-stretch: 1;
-                                            variant: CardVariant.outlined;
-                                            M3EmptyState {
-                                                icon: M3Symbol.search;
-                                                heading: "No results yet";
-                                                description: "Try adjusting filters or adding a new item.";
-                                                action-label: "Reset filters";
-                                                action-clicked => { snackbar.show-message("Filters cleared", false); }
-                                            }
-                                        }
-                                        M3Card {
-                                            row: !root.expanded ? 2 : 0; col: !root.expanded ? 0 : 2;
-                                            horizontal-stretch: 1;
-                                            variant: CardVariant.outlined;
-                                            M3ErrorState {
-                                                heading: "Sync failed";
-                                                description: "Cached data stays visible while offline.";
-                                                retry-label: "Retry";
-                                                secondary-label: "Dismiss";
-                                                retry-clicked => { snackbar.show-message("Retrying sync...", false); }
-                                                secondary-clicked => { snackbar.show-message("Error dismissed", false); }
-                                            }
-                                        }
-                                    }
-                                }
+                                compact: root.compact;
+                                expanded: root.expanded;
+                                bottom-padding: root.scroll-bottom-padding;
+                                slider-value: root.slider-value;
+                                primary-tab <=> root.primary-tab;
+                                secondary-tab <=> root.secondary-tab;
+                                banner-open <=> root.banner-open;
+                                std-sheet-expanded <=> root.std-sheet-expanded;
+                                delayed-busy <=> root.delayed-busy;
+                                notify(msg, is-error) => { snackbar.show-message(msg, is-error); }
+                                open-dialog => { root.dialog-open = true; }
+                                open-full-screen-dialog => { root.full-screen-dialog-open = true; }
+                                open-sheet => { root.sheet-open = true; }
+                                open-side-sheet => { root.side-sheet-open = true; }
+                                open-std-side-sheet => { root.std-side-sheet-open = !root.std-side-sheet-open; }
+                                open-sheet-dialog => { root.sheet-dialog-open = true; }
+                                open-radio-sheet => { root.radio-sheet-open = true; }
+                                open-date-popup => { date-popup.show(); }
+                                open-time-popup => { time-popup.show(); }
+                                open-sub-screen => { root.sub-screen-open = true; }
+                                open-basic-modal => { root.basic-modal-open = true; }
+                                open-search-view => { root.search-view-open = true; }
                             }
                         }
 
-                        // Page 3: Predictive Back Simulator (kept alive)
                         if root.mount-pages: M3KeepAlivePage {
                             width: parent.width;
                             height: parent.height;
@@ -1092,78 +453,28 @@ export component GalleryWindow inherits M3Window {
                             current: root.page;
                             back-tab: !root.overlay-open && !root.sub-screen-open ? root.previous-tab : -1;
 
-                            M3ScrollView {
+                            BackPage {
+                                x: 0px;
+                                y: 0px;
                                 width: parent.width;
                                 height: parent.height;
-
-                                VerticalLayout {
-                                    padding: 20px;
-                                    padding-bottom: root.scroll-bottom-padding;
-                                    spacing: 16px;
-
-                                    M3Headline { text: "Predictive Back Simulator"; emphasized: true; wrap: word-wrap; }
-                                    NavigationSamples { two-pane: root.expanded; }
-                                    M3Card {
-                                        variant: CardVariant.outlined;
-                                        VerticalLayout {
-                                            padding: 16px;
-                                            spacing: 12px;
-                                            M3Title { text: "Animation Style"; wrap: word-wrap; }
-                                            M3Segmented {
-                                                options: ["Material", "Android V2", "Slide"];
-                                                selected: root.back-style-index;
-                                                chosen(i) => {
-                                                    root.back-style-index = i;
-                                                    M3BackGesture.style = i == 0 ? M3BackStyle.material : i == 2 ? M3BackStyle.slide : M3BackStyle.android-v2;
-                                                }
-                                            }
-                                            M3Segmented {
-                                                options: ["Left Edge (swipe right)", "Right Edge (swipe left)"];
-                                                selected: root.sim-edge;
-                                                chosen(i) => {
-                                                    root.sim-edge = i;
-                                                    if (M3BackGesture.active) { root.update-back-gesture-at(root.sim-progress / 100, i, root.sim-touch-y / 100); }
-                                                }
-                                            }
-                                            M3Slider {
-                                                label: "Swipe progress";
-                                                unit: "%";
-                                                value: root.sim-progress;
-                                                released(v) => {
-                                                    root.sim-progress = v;
-                                                    if (!M3BackGesture.active) { root.start-back-gesture-at(root.sim-edge, root.sim-touch-y / 100); }
-                                                    root.update-back-gesture-at(v / 100, root.sim-edge, root.sim-touch-y / 100);
-                                                }
-                                            }
-                                            M3Slider {
-                                                label: "Touch Y (vertical drag)";
-                                                unit: "%";
-                                                value: root.sim-touch-y;
-                                                released(v) => {
-                                                    root.sim-touch-y = v;
-                                                    if (!M3BackGesture.active) { root.start-back-gesture-at(root.sim-edge, 0.5); }
-                                                    root.update-back-gesture-at(root.sim-progress / 100, root.sim-edge, v / 100);
-                                                }
-                                            }
-                                            HorizontalLayout {
-                                                spacing: 8px;
-                                                M3Button { label: "Start"; variant: ButtonVariant.tonal; clicked => { root.sim-progress = 35; root.start-back-gesture-at(root.sim-edge, root.sim-touch-y / 100); root.update-back-gesture-at(0.35, root.sim-edge, root.sim-touch-y / 100); } }
-                                                M3Button { label: "Cancel Gesture"; variant: ButtonVariant.outlined; clicked => { root.sim-progress = 0; root.sim-touch-y = 50; root.cancel-back-gesture(); } }
-                                                M3Button { label: "Commit Back"; variant: ButtonVariant.filled; clicked => { root.sim-progress = 0; root.sim-touch-y = 50; root.commit-back(); } }
-                                            }
-                                            M3Body {
-                                                text: "Active: " + (M3BackGesture.active ? "yes" : "no")
-                                                    + " · Can go back: " + (root.can-go-back ? "yes" : "no")
-                                                    + " · Commits: " + root.back-commit-count
-                                                    + " · History: " + root.tab-history.length;
-                                            }
-                                        }
-                                    }
-                                }
+                                compact: root.compact;
+                                expanded: root.expanded;
+                                bottom-padding: root.scroll-bottom-padding;
+                                can-go-back: root.can-go-back;
+                                back-commit-count: root.back-commit-count;
+                                history-length: root.tab-history.length;
+                                back-style-index <=> root.back-style-index;
+                                sim-edge <=> root.sim-edge;
+                                sim-progress <=> root.sim-progress;
+                                sim-touch-y <=> root.sim-touch-y;
+                                start-gesture-at(edge, y) => { root.start-back-gesture-at(edge, y); }
+                                update-gesture-at(p, edge, y) => { root.update-back-gesture-at(p, edge, y); }
+                                cancel-gesture => { root.cancel-back-gesture(); }
+                                commit-gesture => { root.commit-back(); }
                             }
                         }
 
-                        // Page 4: Theme, HCT Schemes, Navigation Mode & Motion (kept alive)
                         if root.mount-pages: M3KeepAlivePage {
                             width: parent.width;
                             height: parent.height;
@@ -1171,126 +482,44 @@ export component GalleryWindow inherits M3Window {
                             current: root.page;
                             back-tab: !root.overlay-open && !root.sub-screen-open ? root.previous-tab : -1;
 
-                            M3ScrollView {
+                            ThemePage {
+                                x: 0px;
+                                y: 0px;
                                 width: parent.width;
                                 height: parent.height;
-
-                                VerticalLayout {
-                                    padding: 20px;
-                                    padding-bottom: root.scroll-bottom-padding;
-                                    spacing: 16px;
-
-                                    M3Display { text: "Theme & Navigation"; wrap: word-wrap; }
-
-                                    M3Card {
-                                        variant: CardVariant.outlined;
-                                        VerticalLayout {
-                                            padding: 16px;
-                                            spacing: 12px;
-                                            M3Title { text: "Navigation Chrome"; wrap: word-wrap; }
-                                            M3Segmented {
-                                                options: ["Adaptive", "Dock", "Drawer", "Short Bar"];
-                                                selected: root.nav-mode;
-                                                chosen(i) => { root.nav-mode = i; }
-                                            }
-                                            M3Title { text: "Appearance Mode"; wrap: word-wrap; }
-                                            M3Segmented {
-                                                options: ["System", "Light", "Dark"];
-                                                selected: M3Theme.mode;
-                                                chosen(i) => { M3Theme.apply-mode(i); }
-                                            }
-                                            M3Title { text: "HCT Seed Color"; wrap: word-wrap; }
-                                            M3Segmented {
-                                                options: ["Baseline", "Terracotta", "Sage", "Violet"];
-                                                selected: root.palette-index;
-                                                chosen(i) => {
-                                                    root.palette-index = i;
-                                                    root.apply-palette(i, root.variant-index, root.contrast-index, root.spec-index, root.chroma-percent, root.hue-shift-deg);
-                                                }
-                                            }
-                                            M3Title { text: "Scheme Variant"; wrap: word-wrap; }
-                                            M3Segmented {
-                                                options: ["TonalSpot", "Expressive", "Vibrant", "Monochrome"];
-                                                selected: root.variant-index;
-                                                chosen(i) => {
-                                                    root.variant-index = i;
-                                                    root.apply-palette(root.palette-index, i, root.contrast-index, root.spec-index, root.chroma-percent, root.hue-shift-deg);
-                                                }
-                                            }
-                                            M3Title { text: "Contrast Level"; wrap: word-wrap; }
-                                            M3Segmented {
-                                                options: ["Standard (0.0)", "Medium (0.5)", "High (1.0)"];
-                                                selected: root.contrast-index;
-                                                chosen(i) => {
-                                                    root.contrast-index = i;
-                                                    root.apply-palette(root.palette-index, root.variant-index, i, root.spec-index, root.chroma-percent, root.hue-shift-deg);
-                                                }
-                                            }
-                                            M3Title { text: "Color Spec Version"; wrap: word-wrap; }
-                                            M3Segmented {
-                                                options: ["2021 Classic", "2025 Expressive"];
-                                                selected: root.spec-index;
-                                                chosen(i) => {
-                                                    root.spec-index = i;
-                                                    root.apply-palette(root.palette-index, root.variant-index, root.contrast-index, i, root.chroma-percent, root.hue-shift-deg);
-                                                }
-                                            }
-                                            M3Slider {
-                                                label: "Chroma scale";
-                                                unit: "%";
-                                                minimum: 0;
-                                                maximum: 200;
-                                                value: root.chroma-percent;
-                                                released(v) => {
-                                                    root.chroma-percent = v;
-                                                    root.apply-palette(root.palette-index, root.variant-index, root.contrast-index, root.spec-index, v, root.hue-shift-deg);
-                                                }
-                                            }
-                                            M3Slider {
-                                                label: "Hue shift";
-                                                unit: "°";
-                                                minimum: -180;
-                                                maximum: 180;
-                                                value: root.hue-shift-deg;
-                                                released(v) => {
-                                                    root.hue-shift-deg = v;
-                                                    root.apply-palette(root.palette-index, root.variant-index, root.contrast-index, root.spec-index, root.chroma-percent, v);
-                                                }
-                                            }
-                                            M3SwitchRow {
-                                                label: "Expressive spring motion";
-                                                checked: M3Motion.expressive-motion;
-                                                clicked => { M3Motion.expressive-motion = !M3Motion.expressive-motion; }
-                                            }
-                                            M3SwitchRow {
-                                                label: "Touch density (48dp targets)";
-                                                checked: M3Density.touch-mode;
-                                                clicked => { M3Density.touch-mode = !M3Density.touch-mode; }
-                                            }
-                                            M3SwitchRow {
-                                                label: "Reduced motion";
-                                                checked: M3Motion.reduced-motion;
-                                                clicked => { M3Motion.reduced-motion = !M3Motion.reduced-motion; }
-                                            }
-                                        }
-                                    }
-                                }
+                                compact: root.compact;
+                                bottom-padding: root.scroll-bottom-padding;
+                                nav-mode <=> root.nav-mode;
+                                palette-index <=> root.palette-index;
+                                variant-index <=> root.variant-index;
+                                contrast-index <=> root.contrast-index;
+                                spec-index <=> root.spec-index;
+                                chroma-percent <=> root.chroma-percent;
+                                hue-shift-deg <=> root.hue-shift-deg;
+                                apply-palette(s, v, c, sp, ch, h) => { root.apply-palette(s, v, c, sp, ch, h); }
                             }
                         }
 
                         if root.sub-screen-open: M3SubScreen {
+                            z: 2;
                             width: parent.width;
                             height: parent.height;
                             heading: "Detail Sub-Screen";
                             back-preview: !root.overlay-open;
                             back => { root.sub-screen-open = false; }
-                            M3Card { variant: CardVariant.outlined; VerticalLayout { padding: 16px; M3Body { text: "Gesture-aware sub-screen."; } } }
+                            M3Card {
+                                variant: CardVariant.outlined;
+                                VerticalLayout {
+                                    padding: 16px;
+                                    M3Body { text: "Gesture-aware sub-screen"; wrap: word-wrap; }
+                                }
+                            }
                         }
 
                         if root.nav-mode == 1: M3Dock {
                             x: 0px;
                             y: parent.height - self.height - 6px;
-                            z: 1;
+                            z: 5;
                             width: parent.width;
                             destinations: root.nav-items;
                             selected: root.page;
@@ -1298,16 +527,8 @@ export component GalleryWindow inherits M3Window {
                             chosen(tab) => { root.navigate-tab(tab); }
                         }
 
-                        snackbar := M3Snackbar {
-                            x: 20px;
-                            y: parent.height - self.height - (root.nav-mode == 1 ? 90px : 20px);
-                            width: min(460px, parent.width - 40px);
-                            action-label: "Undo";
-                            has-close-button: true;
-                            action => { snackbar.show-message("Action undone", false); }
-                        }
-
                         date-popup := M3DatePickerPopup {
+                            z: 20;
                             x: (parent.width - self.width) / 2;
                             y: (parent.height - self.height) / 2;
                             year <=> root.picked-year;
@@ -1320,6 +541,7 @@ export component GalleryWindow inherits M3Window {
                         }
 
                         time-popup := M3TimePickerPopup {
+                            z: 20;
                             x: (parent.width - self.width) / 2;
                             y: (parent.height - self.height) / 2;
                             hour <=> root.picked-hour;
@@ -1336,7 +558,7 @@ export component GalleryWindow inherits M3Window {
                     open: root.std-side-sheet-open;
                     heading: "Supporting Pane";
                     closed => { root.std-side-sheet-open = false; }
-                    M3Body { text: "Non-modal inline side sheet for wide screens."; wrap: word-wrap; }
+                    M3Body { text: "Non-modal inline side sheet for wide screens"; wrap: word-wrap; }
                     M3Divider { }
                     M3StatusPill { label: "Docked"; tone: M3StatusTone.info; }
                 }
@@ -1362,6 +584,16 @@ export component GalleryWindow inherits M3Window {
             }
         }
 
+        snackbar := M3Snackbar {
+            z: 10;
+            x: (parent.width - self.width) / 2;
+            y: parent.height - self.height - (root.nav-mode == 1 ? 96px : root.bottom-navigation || root.bottom-toolbar || root.short-navigation ? 80px : 20px);
+            width: min(460px, parent.width - 32px);
+            action-label: "Undo";
+            has-close-button: true;
+            action => { snackbar.show-message("Action undone", false); }
+        }
+
         // Modal overlays with single-topmost predictive-back ownership
         M3NavigationDrawer {
             width: parent.width;
@@ -1383,7 +615,7 @@ export component GalleryWindow inherits M3Window {
             back-preview: root.side-sheet-open && !root.sheet-open && !root.radio-sheet-open && !root.sheet-dialog-open && !root.search-view-open && !root.full-screen-dialog-open && !root.dialog-open && !root.basic-modal-open;
             heading: "Modal Side Sheet";
             closed => { root.side-sheet-open = false; }
-            M3Body { text: "Modal end-edge sheet with predictive back."; wrap: word-wrap; }
+            M3Body { text: "Modal end-edge sheet with predictive back"; wrap: word-wrap; }
         }
 
         M3Sheet {
@@ -1416,7 +648,7 @@ export component GalleryWindow inherits M3Window {
             open: root.sheet-dialog-open;
             back-preview: root.sheet-dialog-open && !root.search-view-open && !root.full-screen-dialog-open && !root.dialog-open && !root.basic-modal-open;
             heading: "Confirm change?";
-            detail: "Mobile bottom-sheet confirmation with predictive back.";
+            detail: "Mobile bottom-sheet confirmation with predictive back";
             confirm-label: "Apply";
             cancelled => { root.sheet-dialog-open = false; }
             confirmed => { root.sheet-dialog-open = false; snackbar.show-message("Confirmed", false); }
@@ -1454,7 +686,7 @@ export component GalleryWindow inherits M3Window {
             width: parent.width;
             height: parent.height;
             heading: "Delete item?";
-            detail: "Desktop confirmation dialog trapping Tab focus and closing on Escape or Back.";
+            detail: "Desktop confirmation dialog trapping Tab focus and closing on Escape or Back";
             confirm-label: "Delete";
             destructive: true;
             cancelled => { root.dialog-open = false; }

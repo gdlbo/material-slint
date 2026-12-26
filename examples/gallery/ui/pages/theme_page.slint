@@ -1,0 +1,223 @@
+import {
+    M3Card,
+    M3Density,
+    M3Display,
+    M3Motion,
+    M3ScrollView,
+    M3Segmented,
+    M3Shape,
+    M3Slider,
+    M3SwitchRow,
+    M3Theme,
+    M3Title,
+    M3Type,
+    CardVariant,
+} from "@material";
+
+component PaletteSwatch inherits Rectangle {
+    in property <string> label;
+    in property <color> swatch-color;
+    in property <color> ink;
+
+    horizontal-stretch: 1;
+    min-width: 96px;
+    height: 60px;
+    border-radius: M3Shape.radius-md;
+    background: root.swatch-color;
+    border-width: 1px;
+    border-color: M3Theme.outline-variant.with-alpha(0.4);
+
+    Text {
+        x: 10px;
+        y: 8px;
+        width: max(0px, parent.width - 20px);
+        text: root.label;
+        color: root.ink;
+        font-size: M3Type.label-small;
+        font-weight: 600;
+        wrap: word-wrap;
+    }
+}
+
+export component ThemePage inherits Rectangle {
+    in property <bool> compact: false;
+    in property <length> bottom-padding: 24px;
+    in-out property <int> nav-mode: 0;
+    in-out property <int> palette-index: 0;
+    in-out property <int> variant-index: 0;
+    in-out property <int> contrast-index: 0;
+    in-out property <int> spec-index: 1;
+    in-out property <int> chroma-percent: 100;
+    in-out property <int> hue-shift-deg: 0;
+
+    callback apply-palette(int, int, int, int, int, int);
+
+    M3ScrollView {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+
+        VerticalLayout {
+            padding: root.compact ? 14px : 24px;
+            padding-bottom: root.bottom-padding;
+            spacing: 16px;
+
+            M3Display { text: "Theme & Navigation"; wrap: word-wrap; }
+
+            // Appearance & Navigation
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    M3Title { text: "Appearance & Navigation"; wrap: word-wrap; }
+
+                    M3Title { text: "Navigation Chrome"; wrap: word-wrap; }
+                    M3Segmented {
+                        options: ["Adaptive", "Dock", "Drawer", "Short Bar"];
+                        selected: root.nav-mode;
+                        chosen(i) => { root.nav-mode = i; }
+                    }
+
+                    M3Title { text: "Appearance Mode"; wrap: word-wrap; }
+                    M3Segmented {
+                        options: ["System", "Light", "Dark"];
+                        selected: M3Theme.mode;
+                        chosen(i) => { M3Theme.apply-mode(i); }
+                    }
+
+                    M3SwitchRow {
+                        label: "Expressive spring motion";
+                        checked: M3Motion.expressive-motion;
+                        clicked => { M3Motion.expressive-motion = !M3Motion.expressive-motion; }
+                    }
+                    M3SwitchRow {
+                        label: "Touch density (48dp targets)";
+                        checked: M3Density.touch-mode;
+                        clicked => { M3Density.touch-mode = !M3Density.touch-mode; }
+                    }
+                    M3SwitchRow {
+                        label: "Reduced motion";
+                        checked: M3Motion.reduced-motion;
+                        clicked => { M3Motion.reduced-motion = !M3Motion.reduced-motion; }
+                    }
+                }
+            }
+
+            // HCT Dynamic Color Engine
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    M3Title { text: "HCT Dynamic Color Engine"; wrap: word-wrap; }
+
+                    GridLayout {
+                        spacing: 8px;
+                        PaletteSwatch {
+                            row: 0; col: 0;
+                            label: "Primary";
+                            swatch-color: M3Theme.primary;
+                            ink: M3Theme.on-primary;
+                        }
+                        PaletteSwatch {
+                            row: 0; col: 1;
+                            label: "Primary Container";
+                            swatch-color: M3Theme.primary-container;
+                            ink: M3Theme.on-primary-container;
+                        }
+                        PaletteSwatch {
+                            row: root.compact ? 1 : 0; col: root.compact ? 0 : 2;
+                            label: "Secondary Container";
+                            swatch-color: M3Theme.secondary-container;
+                            ink: M3Theme.on-secondary-container;
+                        }
+                        PaletteSwatch {
+                            row: root.compact ? 1 : 0; col: root.compact ? 1 : 3;
+                            label: "Tertiary Container";
+                            swatch-color: M3Theme.tertiary-container;
+                            ink: M3Theme.on-tertiary-container;
+                        }
+                        PaletteSwatch {
+                            row: root.compact ? 2 : 1; col: 0;
+                            label: "Error Container";
+                            swatch-color: M3Theme.error-container;
+                            ink: M3Theme.on-error-container;
+                        }
+                        PaletteSwatch {
+                            row: root.compact ? 2 : 1; col: 1;
+                            label: "Surface High";
+                            swatch-color: M3Theme.surface-container-high;
+                            ink: M3Theme.on-surface;
+                        }
+                    }
+
+                    M3Title { text: "HCT Seed Color"; wrap: word-wrap; }
+                    M3Segmented {
+                        options: ["Baseline", "Terracotta", "Sage", "Violet"];
+                        selected: root.palette-index;
+                        chosen(i) => {
+                            root.palette-index = i;
+                            root.apply-palette(i, root.variant-index, root.contrast-index, root.spec-index, root.chroma-percent, root.hue-shift-deg);
+                        }
+                    }
+
+                    M3Title { text: "Scheme Variant"; wrap: word-wrap; }
+                    M3Segmented {
+                        options: ["TonalSpot", "Expressive", "Vibrant", "Monochrome"];
+                        selected: root.variant-index;
+                        chosen(i) => {
+                            root.variant-index = i;
+                            root.apply-palette(root.palette-index, i, root.contrast-index, root.spec-index, root.chroma-percent, root.hue-shift-deg);
+                        }
+                    }
+
+                    M3Title { text: "Contrast Level"; wrap: word-wrap; }
+                    M3Segmented {
+                        options: ["Standard (0.0)", "Medium (0.5)", "High (1.0)"];
+                        selected: root.contrast-index;
+                        chosen(i) => {
+                            root.contrast-index = i;
+                            root.apply-palette(root.palette-index, root.variant-index, i, root.spec-index, root.chroma-percent, root.hue-shift-deg);
+                        }
+                    }
+
+                    M3Title { text: "Color Spec Version"; wrap: word-wrap; }
+                    M3Segmented {
+                        options: ["2021 Classic", "2025 Expressive"];
+                        selected: root.spec-index;
+                        chosen(i) => {
+                            root.spec-index = i;
+                            root.apply-palette(root.palette-index, root.variant-index, root.contrast-index, i, root.chroma-percent, root.hue-shift-deg);
+                        }
+                    }
+
+                    M3Slider {
+                        label: "Chroma scale";
+                        unit: "%";
+                        minimum: 0;
+                        maximum: 200;
+                        value: root.chroma-percent;
+                        released(v) => {
+                            root.chroma-percent = v;
+                            root.apply-palette(root.palette-index, root.variant-index, root.contrast-index, root.spec-index, v, root.hue-shift-deg);
+                        }
+                    }
+
+                    M3Slider {
+                        label: "Hue shift";
+                        unit: "°";
+                        minimum: -180;
+                        maximum: 180;
+                        value: root.hue-shift-deg;
+                        released(v) => {
+                            root.hue-shift-deg = v;
+                            root.apply-palette(root.palette-index, root.variant-index, root.contrast-index, root.spec-index, root.chroma-percent, v);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,265 @@
+import {
+    M3BackGesture,
+    M3BackStyle,
+    M3Body,
+    M3Button,
+    M3Card,
+    M3DetailPane,
+    M3Divider,
+    M3Headline,
+    M3MasterPane,
+    M3NavDestination,
+    M3NavItem,
+    M3NavigationSuiteScaffold,
+    M3ScrollView,
+    M3Segmented,
+    M3Shape,
+    M3Slider,
+    M3StackTransition,
+    M3SupportingPane,
+    M3Symbol,
+    M3TabPage,
+    M3Theme,
+    M3Title,
+    M3TransitionKind,
+    ButtonVariant,
+    CardVariant,
+} from "@material";
+
+export component BackPage inherits Rectangle {
+    in property <bool> compact: false;
+    in property <bool> expanded: false;
+    in property <length> bottom-padding: 24px;
+    in property <bool> can-go-back: false;
+    in property <int> back-commit-count: 0;
+    in property <int> history-length: 0;
+    in-out property <int> back-style-index: 1;
+    in-out property <int> sim-edge: 0;
+    in-out property <int> sim-progress: 0;
+    in-out property <int> sim-touch-y: 50;
+
+    callback start-gesture-at(int, float);
+    callback update-gesture-at(float, int, float);
+    callback cancel-gesture();
+    callback commit-gesture();
+
+    private property <int> nav-selection: 0;
+    private property <bool> detail-open: false;
+    private property <[M3NavDestination]> sample-destinations: [
+        { label: "First", symbol: M3Symbol.home },
+        { label: "Second", symbol: M3Symbol.star },
+    ];
+
+    M3ScrollView {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+
+        VerticalLayout {
+            padding: root.compact ? 14px : 24px;
+            padding-bottom: root.bottom-padding;
+            spacing: 16px;
+
+            M3Headline { text: "Predictive Back Simulator"; emphasized: true; wrap: word-wrap; }
+
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    M3Title { text: "Animation Style & Controls"; wrap: word-wrap; }
+
+                    M3Segmented {
+                        options: ["Material", "Android V2", "Slide"];
+                        selected: root.back-style-index;
+                        chosen(i) => {
+                            root.back-style-index = i;
+                            M3BackGesture.style = i == 0 ? M3BackStyle.material : i == 2 ? M3BackStyle.slide : M3BackStyle.android-v2;
+                        }
+                    }
+
+                    M3Segmented {
+                        options: ["Left Edge (swipe right)", "Right Edge (swipe left)"];
+                        selected: root.sim-edge;
+                        chosen(i) => {
+                            root.sim-edge = i;
+                            if (M3BackGesture.active) {
+                                root.update-gesture-at(root.sim-progress / 100, i, root.sim-touch-y / 100);
+                            }
+                        }
+                    }
+
+                    M3Slider {
+                        label: "Swipe progress";
+                        unit: "%";
+                        value: root.sim-progress;
+                        released(v) => {
+                            root.sim-progress = v;
+                            if (!M3BackGesture.active) {
+                                root.start-gesture-at(root.sim-edge, root.sim-touch-y / 100);
+                            }
+                            root.update-gesture-at(v / 100, root.sim-edge, root.sim-touch-y / 100);
+                        }
+                    }
+
+                    M3Slider {
+                        label: "Touch Y (vertical drag)";
+                        unit: "%";
+                        value: root.sim-touch-y;
+                        released(v) => {
+                            root.sim-touch-y = v;
+                            if (!M3BackGesture.active) {
+                                root.start-gesture-at(root.sim-edge, 0.5);
+                            }
+                            root.update-gesture-at(root.sim-progress / 100, root.sim-edge, v / 100);
+                        }
+                    }
+
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 8px;
+                        M3Button {
+                            label: "Start";
+                            variant: ButtonVariant.tonal;
+                            clicked => {
+                                root.sim-progress = 35;
+                                root.start-gesture-at(root.sim-edge, root.sim-touch-y / 100);
+                                root.update-gesture-at(0.35, root.sim-edge, root.sim-touch-y / 100);
+                            }
+                        }
+                        M3Button {
+                            label: "Cancel Gesture";
+                            variant: ButtonVariant.outlined;
+                            clicked => {
+                                root.sim-progress = 0;
+                                root.sim-touch-y = 50;
+                                root.cancel-gesture();
+                            }
+                        }
+                        M3Button {
+                            label: "Commit Back";
+                            variant: ButtonVariant.filled;
+                            clicked => {
+                                root.sim-progress = 0;
+                                root.sim-touch-y = 50;
+                                root.commit-gesture();
+                            }
+                        }
+                    }
+
+                    M3Body {
+                        text: "Active: " + (M3BackGesture.active ? "yes" : "no")
+                            + " · Can go back: " + (root.can-go-back ? "yes" : "no")
+                            + " · Commits: " + root.back-commit-count
+                            + " · History: " + root.history-length;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    M3Title { text: "Adaptive Navigation & Panes"; wrap: word-wrap; }
+
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 8px;
+                        M3NavItem {
+                            width: 72px;
+                            height: 56px;
+                            label: "First";
+                            symbol: M3Symbol.home;
+                            selected: root.nav-selection == 0;
+                            clicked => { root.nav-selection = 0; }
+                        }
+                        M3NavItem {
+                            width: 72px;
+                            height: 56px;
+                            label: "Second";
+                            symbol: M3Symbol.star;
+                            selected: root.nav-selection == 1;
+                            clicked => { root.nav-selection = 1; }
+                        }
+                    }
+
+                    M3NavigationSuiteScaffold {
+                        height: 224px;
+                        border-radius: M3Shape.radius-md;
+                        border-width: 1px;
+                        border-color: M3Theme.outline-variant;
+                        destinations: root.sample-destinations;
+                        selected: root.nav-selection;
+                        chosen(index) => { root.nav-selection = index; }
+                        Rectangle {
+                            width: parent.width;
+                            height: parent.height;
+                            clip: true;
+                            for index in 2: M3TabPage {
+                                width: parent.width;
+                                height: parent.height;
+                                index: index;
+                                current: root.nav-selection;
+                                M3Body {
+                                    text: root.sample-destinations[index].label + " tab page";
+                                    x: 16px;
+                                    y: 16px;
+                                }
+                            }
+                        }
+                    }
+
+                    M3Divider { }
+
+                    HorizontalLayout {
+                        alignment: start;
+                        M3Button {
+                            label: root.detail-open ? "Close detail" : "Open detail";
+                            variant: ButtonVariant.tonal;
+                            clicked => { root.detail-open = !root.detail-open; }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        height: 104px;
+                        if root.expanded || !root.detail-open: M3MasterPane {
+                            two-pane: root.expanded;
+                            detail-open: root.detail-open;
+                            pane-width: 144px;
+                            M3Body { text: "Master pane"; x: 12px; y: 12px; }
+                        }
+                        if root.expanded || root.detail-open: Rectangle {
+                            horizontal-stretch: 1;
+                            M3DetailPane {
+                                width: parent.width;
+                                height: parent.height;
+                                two-pane: root.expanded;
+                                detail-open: root.detail-open;
+                                for index in 2: M3StackTransition {
+                                    width: parent.width;
+                                    height: parent.height;
+                                    index: index;
+                                    current: root.nav-selection;
+                                    transition: M3TransitionKind.shared-axis-x;
+                                    M3Body { text: root.sample-destinations[index].label + " detail"; x: 12px; y: 12px; }
+                                }
+                            }
+                        }
+                        if root.expanded && root.detail-open: Rectangle {
+                            width: 132px;
+                            M3SupportingPane {
+                                height: parent.height;
+                                open: true;
+                                pane-width: parent.width;
+                                M3Body { text: "Supporting pane"; wrap: word-wrap; }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
