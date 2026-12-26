@@ -1,0 +1,15 @@
+[package]
+name = "material-slint-gallery-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+material-slint-gallery = { path = "../gallery" }
+slint = { version = "1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "compat-1-2", "compat-1-18"] }
+wasm-bindgen = "0.2"
+console_error_panic_hook = "0.1"

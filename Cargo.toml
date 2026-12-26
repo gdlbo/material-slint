@@ -4,6 +4,8 @@ members = [
     "crates/material-slint",
     "crates/material-slint-build",
     "examples/gallery",
+    "examples/gallery-android",
+    "examples/gallery-wasm",
 ]
 exclude = [
     "crates/i-slint-backend-android-activity",
@@ -13,3 +15,6 @@ exclude = [
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
+
+[patch.crates-io]
+i-slint-backend-android-activity = { path = "crates/i-slint-backend-android-activity" }

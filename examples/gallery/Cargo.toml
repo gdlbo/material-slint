@@ -3,10 +3,13 @@ name = "material-slint-gallery"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Interactive desktop showcase and predictive-back simulator for material-slint"
+description = "Shared Material Slint component gallery and desktop launcher"
 
 [dependencies]
 material-slint = { path = "../../crates/material-slint", features = ["slint-runtime"] }
+slint = { version = "1.19.1", default-features = false, features = ["std", "accessibility", "compat-1-2", "compat-1-18"] }
+
+[target.'cfg(all(not(target_os = "android"), not(target_arch = "wasm32")))'.dependencies]
 slint = { version = "1.19.1", features = ["renderer-skia", "unstable-winit-030"] }
 
 [dev-dependencies]

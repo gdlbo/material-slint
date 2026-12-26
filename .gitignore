@@ -9,3 +9,4 @@ Cargo.lock
 web/node_modules
 web/.vitepress/dist
 web/.vitepress/cache
+web/public/wasm
