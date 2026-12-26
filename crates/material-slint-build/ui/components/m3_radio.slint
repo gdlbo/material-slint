@@ -1,0 +1,185 @@
+import { M3Density, M3Theme, M3Shape, M3Type, M3Motion, M3Haptics, M3Body } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+
+export component M3RadioButton inherits M3Control {
+    in property <string> label;
+    in property <bool> selected;
+    callback chosen();
+
+    accessible-role: radio-button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    height: M3Density.touch-mode ? 48px : 32px;
+    min-width: row.preferred-width + 8px;
+    preferred-width: self.min-width;
+    border-radius: 6px;
+    hover-layer: M3Theme.surface-container;
+    ink: !root.enabled ? M3Theme.disabled-label : root.selected ? M3Theme.primary : M3Theme.on-surface-variant;
+    clicked => {
+        if (!root.selected) {
+            M3Haptics.perform(2);
+            root.chosen();
+        }
+    }
+
+    row := HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 6px;
+        spacing: 10px;
+        alignment: start;
+
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 20px;
+                height: 20px;
+                border-radius: 10px;
+                border-width: 2px;
+                border-color: !root.enabled ? M3Theme.disabled-content
+                    : root.selected ? M3Theme.primary
+                    : M3Theme.on-surface-variant;
+                animate border-color {
+                    duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+                    easing: M3Motion.effects-easing;
+                }
+
+                Rectangle {
+                    private property <length> dot-size: root.selected ? 10px : 0px;
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: self.dot-size;
+                    height: self.dot-size;
+                    border-radius: self.dot-size / 2;
+                    background: !root.enabled ? M3Theme.disabled-content : M3Theme.primary;
+                    animate width, height {
+                        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                        easing: M3Motion.spatial-easing;
+                    }
+                }
+            }
+        }
+
+        if root.label != "": Text {
+            text: root.label;
+            color: root.enabled ? M3Theme.on-surface : M3Theme.disabled-label;
+            font-size: M3Type.body-medium;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+export component M3RadioGroup inherits Rectangle {
+    in property <[string]> options;
+    in property <int> selected: 0;
+    in property <bool> horizontal: false;
+    in property <bool> enabled: true;
+    callback chosen(int);
+
+    preferred-width: root.horizontal ? h-layout.preferred-width : v-layout.preferred-width;
+    preferred-height: root.horizontal ? h-layout.preferred-height : v-layout.preferred-height;
+
+    h-layout := HorizontalLayout {
+        visible: root.horizontal;
+        spacing: 12px;
+        alignment: start;
+
+        for option[i] in root.options: M3RadioButton {
+            label: option;
+            selected: i == root.selected;
+            enabled: root.enabled;
+            chosen => { root.chosen(i); }
+        }
+    }
+
+    v-layout := VerticalLayout {
+        visible: !root.horizontal;
+        spacing: 2px;
+
+        for option[i] in root.options: M3RadioButton {
+            label: option;
+            selected: i == root.selected;
+            enabled: root.enabled;
+            chosen => { root.chosen(i); }
+        }
+    }
+}
+
+// Full-row interactive radio tile matching `M3SwitchRow`.
+export component M3RadioTile inherits M3Control {
+    in property <string> label;
+    in property <string> description;
+    in property <bool> selected: false;
+    callback chosen();
+
+    min-height: max(M3Density.touch-mode ? 52px : 44px, row.preferred-height);
+    border-radius: M3Shape.radius-md;
+    hover-layer: M3Theme.surface-container;
+    ink: root.enabled ? M3Theme.on-surface : M3Theme.disabled-label;
+    accessible-role: radio-button;
+    accessible-label: root.label;
+    accessible-description: root.description;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    clicked => {
+        if (!root.selected) {
+            M3Haptics.perform(2);
+            root.chosen();
+        }
+    }
+
+    row := HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        spacing: 12px;
+
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 20px;
+                height: 20px;
+                border-radius: 10px;
+                border-width: 2px;
+                border-color: !root.enabled ? M3Theme.disabled-content
+                    : root.selected ? M3Theme.primary
+                    : M3Theme.on-surface-variant;
+
+                Rectangle {
+                    private property <length> dot-size: root.selected ? 10px : 0px;
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: self.dot-size;
+                    height: self.dot-size;
+                    border-radius: self.dot-size / 2;
+                    background: !root.enabled ? M3Theme.disabled-content : M3Theme.primary;
+                    animate width, height {
+                        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                        easing: M3Motion.spatial-easing;
+                    }
+                }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 2px;
+
+            Text {
+                text: root.label;
+                color: root.ink;
+                font-size: M3Type.title-small;
+                font-weight: 500;
+                wrap: word-wrap;
+            }
+
+            if root.description != "": M3Body {
+                text: root.description;
+                wrap: word-wrap;
+            }
+        }
+    }
+}

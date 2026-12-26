@@ -1,0 +1,49 @@
+import { M3Theme, M3Shape, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+
+export enum CardVariant { filled, elevated, outlined }
+
+export component M3Card inherits Rectangle {
+    in property <CardVariant> variant: CardVariant.filled;
+
+    border-radius: M3Shape.radius-card;
+    border-width: root.variant == CardVariant.outlined ? 1px : 0px;
+    border-color: M3Theme.outline-variant;
+    background: root.variant == CardVariant.elevated
+        ? M3Theme.surface-container-low
+        : root.variant == CardVariant.outlined ? M3Theme.surface
+        : M3Theme.surface-container-highest;
+    drop-shadow-blur: root.variant == CardVariant.elevated ? 8px : 0px;
+    drop-shadow-offset-y: root.variant == CardVariant.elevated ? 2px : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000060 : #00000018;
+    animate background {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.standard;
+        easing: M3Motion.standard-ease;
+    }
+}
+
+// Clickable / selectable Material 3 card with state layer, ripple, focus ring,
+// and disabled state.
+export component M3InteractiveCard inherits M3Control {
+    in property <CardVariant> variant: CardVariant.filled;
+    in property <bool> selected: false;
+    in property <string> label;
+
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    border-radius: M3Shape.radius-card;
+    outlined: root.variant == CardVariant.outlined || root.selected;
+    background: !root.enabled ? M3Theme.disabled-container
+        : root.selected ? M3Theme.secondary-container
+        : root.variant == CardVariant.elevated ? M3Theme.surface-container-low
+        : root.variant == CardVariant.outlined ? M3Theme.surface
+        : M3Theme.surface-container-highest;
+    ink: !root.enabled ? M3Theme.disabled-label
+        : root.selected ? M3Theme.on-secondary-container
+        : M3Theme.on-surface;
+    drop-shadow-blur: root.enabled && root.variant == CardVariant.elevated ? (root.is-pressed ? 4px : 8px) : 0px;
+    drop-shadow-offset-y: root.enabled && root.variant == CardVariant.elevated ? (root.is-pressed ? 1px : 2px) : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000060 : #00000018;
+}

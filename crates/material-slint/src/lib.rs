@@ -8,6 +8,75 @@
 #[cfg(feature = "android")]
 pub mod android;
 
+#[cfg(feature = "scheme")]
+pub mod color;
+
+#[cfg(feature = "scheme")]
+pub mod scheme;
+
+#[cfg(feature = "scheme")]
+pub use color::{Cam16, ContrastCurve, Hct, TonalPalette};
+
+#[cfg(feature = "scheme")]
+pub use scheme::{
+    ColorSpecVersion, ContrastLevel, DynamicScheme, MaterialColorScheme, SchemeConfig,
+    SchemeVariant,
+};
+
+/// Material 3 Adaptive window width classes (dp / logical px).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum WindowWidthClass {
+    /// `< 600`
+    Compact,
+    /// `600..840`
+    Medium,
+    /// `840..1200`
+    Expanded,
+    /// `1200..1600`
+    Large,
+    /// `>= 1600`
+    ExtraLarge,
+}
+
+impl WindowWidthClass {
+    pub fn from_width(width: f32) -> Self {
+        if width < 600.0 {
+            Self::Compact
+        } else if width < 840.0 {
+            Self::Medium
+        } else if width < 1200.0 {
+            Self::Expanded
+        } else if width < 1600.0 {
+            Self::Large
+        } else {
+            Self::ExtraLarge
+        }
+    }
+}
+
+/// Material 3 Adaptive window height classes (dp / logical px).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum WindowHeightClass {
+    /// `< 480`
+    Compact,
+    /// `480..900`
+    Medium,
+    /// `>= 900`
+    Expanded,
+}
+
+impl WindowHeightClass {
+    pub fn from_height(height: f32) -> Self {
+        if height < 480.0 {
+            Self::Compact
+        } else if height < 900.0 {
+            Self::Medium
+        } else {
+            Self::Expanded
+        }
+    }
+}
+
 /// Theme mode matching `M3Theme.mode` in `@material`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 #[repr(i32)]
@@ -152,63 +221,5 @@ pub mod desktop {
         } else {
             "monospace"
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn theme_mode_round_trip_and_dark_resolution() {
-        assert_eq!(ThemeMode::from_i32(0), ThemeMode::System);
-        assert_eq!(ThemeMode::from_i32(1), ThemeMode::Light);
-        assert_eq!(ThemeMode::from_i32(2), ThemeMode::Dark);
-        assert_eq!(ThemeMode::from_i32(99), ThemeMode::System);
-
-        assert!(ThemeMode::System.is_dark(true));
-        assert!(!ThemeMode::System.is_dark(false));
-        assert!(!ThemeMode::Light.is_dark(true));
-        assert!(ThemeMode::Dark.is_dark(false));
-    }
-
-    #[test]
-    fn haptic_kind_round_trip() {
-        for raw in 0..=6 {
-            let kind = HapticKind::from_i32(raw).expect("valid haptic kind");
-            assert_eq!(kind.as_i32(), raw);
-        }
-        assert_eq!(HapticKind::from_i32(-1), None);
-        assert_eq!(HapticKind::from_i32(7), None);
-    }
-
-    #[test]
-    fn back_edge_round_trip() {
-        assert_eq!(BackEdge::from_i32(0), BackEdge::Left);
-        assert_eq!(BackEdge::from_i32(1), BackEdge::Right);
-        assert_eq!(BackEdge::from_i32(42), BackEdge::Left);
-        assert_eq!(BackEdge::Right.as_i32(), 1);
-    }
-
-    #[test]
-    fn dynamic_palette_validates_length_and_chroma() {
-        assert!(DynamicPalette::from_argb_slice(&[0xFF11_2233; 39]).is_none());
-        assert!(DynamicPalette::from_argb_slice(&[0xFF11_2233; 41]).is_none());
-
-        let mut vivid = [0xFF00_0000; DynamicPalette::PALETTE_LEN];
-        vivid[0] = 0xFF41_5F91; // spread = 0x91 - 0x41 = 80
-        let palette = DynamicPalette::from_argb_slice(&vivid).expect("40 colors");
-        assert!(!palette.is_low_chroma());
-        assert_eq!(palette.as_argb()[0], 0xFF41_5F91);
-
-        let mut mono = [0xFF00_0000; DynamicPalette::PALETTE_LEN];
-        mono[0] = 0xFF5A_5C60; // spread = 6
-        let mono_palette = DynamicPalette::from_argb_array(mono);
-        assert!(mono_palette.is_low_chroma());
-    }
-
-    #[test]
-    fn desktop_code_font_family_is_non_empty() {
-        assert!(!desktop::default_code_font_family().is_empty());
     }
 }

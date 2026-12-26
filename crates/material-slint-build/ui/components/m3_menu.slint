@@ -1,0 +1,133 @@
+import { M3Theme, M3Type, M3Shape } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Divider } from "m3_divider.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export struct M3MenuEntry {
+    label: string,
+    symbol: M3Symbol,
+    shortcut: string,
+    enabled: bool,
+    destructive: bool,
+    divider-before: bool,
+}
+
+// Standalone anchored Material 3 popup menu supporting leading icons,
+// trailing keyboard shortcuts, and item dividers.
+export component M3Menu inherits Rectangle {
+    in property <[M3MenuEntry]> entries;
+    in property <length> menu-width: 224px;
+    in property <length> anchor-offset-y: 4px;
+    callback item-clicked(int);
+
+    width: 0px;
+    height: 0px;
+
+    public function show-menu() {
+        if (root.entries.length > 0) {
+            popup.show();
+        }
+    }
+
+    public function close-menu() {
+        popup.close();
+    }
+
+    popup := PopupWindow {
+        x: 0px;
+        y: root.anchor-offset-y;
+        width: root.menu-width;
+        height: list.preferred-height + 8px;
+        close-policy: close-on-click-outside;
+        forward-focus: menu-focus;
+
+        menu-focus := FocusScope {
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    popup.close();
+                    return accept;
+                }
+                return reject;
+            }
+
+            Rectangle {
+                background: M3Theme.surface-container-high;
+                border-color: M3Theme.outline-variant;
+                border-width: 1px;
+                border-radius: M3Shape.radius-sm;
+                clip: true;
+
+                list := VerticalLayout {
+                    x: 4px;
+                    y: 4px;
+                    width: parent.width - 8px;
+                    spacing: 2px;
+
+                    for entry[i] in root.entries: VerticalLayout {
+                        spacing: 2px;
+
+                        if entry.divider-before: VerticalLayout {
+                            padding-top: 2px;
+                            padding-bottom: 2px;
+                            M3Divider { }
+                        }
+
+                        M3Control {
+                            height: 36px;
+                            border-radius: 6px;
+                            enabled: entry.enabled;
+                            hover-layer: M3Theme.secondary-container;
+                            ink: entry.destructive ? M3Theme.error : M3Theme.on-surface;
+                            accessible-label: entry.label;
+                            clicked => {
+                                popup.close();
+                                if (entry.enabled) {
+                                    root.item-clicked(i);
+                                }
+                            }
+
+                            HorizontalLayout {
+                                padding-left: 10px;
+                                padding-right: 10px;
+                                spacing: 10px;
+
+                                if entry.symbol != M3Symbol.none: VerticalLayout {
+                                    alignment: center;
+                                    width: 16px;
+                                    M3Icon {
+                                        width: 16px;
+                                        height: 16px;
+                                        symbol: entry.symbol;
+                                        ink: !entry.enabled ? M3Theme.disabled-label
+                                            : entry.destructive ? M3Theme.error
+                                            : M3Theme.on-surface-variant;
+                                    }
+                                }
+
+                                Text {
+                                    horizontal-stretch: 1;
+                                    text: entry.label;
+                                    color: !entry.enabled ? M3Theme.disabled-label
+                                        : entry.destructive ? M3Theme.error
+                                        : M3Theme.on-surface;
+                                    font-size: M3Type.label-large;
+                                    font-weight: 500;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+
+                                if entry.shortcut != "": Text {
+                                    text: entry.shortcut;
+                                    color: M3Theme.on-surface-variant;
+                                    font-size: M3Type.label-small;
+                                    font-family: M3Type.code-family;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

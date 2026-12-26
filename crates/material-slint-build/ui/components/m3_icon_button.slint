@@ -1,0 +1,105 @@
+import { M3Density, M3Theme, M3Shape, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export enum IconButtonVariant { standard, filled, tonal, outlined }
+// Material 3 Expressive icon button width variants.
+export enum IconButtonWidth { narrow, default-width, wide }
+
+export component M3IconButton inherits M3Control {
+    in property <M3Symbol> icon: M3Symbol.none;
+    in property <image> icon-source;
+    in property <string> label;
+    in property <IconButtonVariant> variant: IconButtonVariant.standard;
+    in property <IconButtonWidth> width-variant: IconButtonWidth.default-width;
+    in property <length> size: M3Density.icon-button-size;
+
+    private property <length> corner: root.is-pressed ? M3Shape.radius-md : root.size / 2;
+
+    accessible-label: root.label;
+    width: root.width-variant == IconButtonWidth.narrow ? root.size * 0.8
+        : root.width-variant == IconButtonWidth.wide ? root.size * 1.35
+        : root.size;
+    height: root.size;
+    border-top-left-radius: root.corner;
+    border-top-right-radius: root.corner;
+    border-bottom-left-radius: root.corner;
+    border-bottom-right-radius: root.corner;
+    animate border-top-left-radius, border-top-right-radius, border-bottom-left-radius, border-bottom-right-radius {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spring;
+    }
+
+    outlined: root.variant == IconButtonVariant.outlined;
+    background: !root.enabled
+        ? (root.variant == IconButtonVariant.standard || root.variant == IconButtonVariant.outlined ? transparent : M3Theme.disabled-container)
+        : root.variant == IconButtonVariant.filled ? M3Theme.primary
+        : root.variant == IconButtonVariant.tonal ? M3Theme.secondary-container
+        : transparent;
+    ink: !root.enabled ? M3Theme.disabled-label
+        : root.variant == IconButtonVariant.filled ? M3Theme.on-primary
+        : root.variant == IconButtonVariant.tonal ? M3Theme.on-secondary-container
+        : M3Theme.on-surface-variant;
+
+    M3Icon {
+        width: min(24px, root.size * 0.55);
+        height: self.width;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        symbol: root.icon;
+        source: root.icon-source;
+        ink: root.ink;
+    }
+}
+
+// Material 3 Expressive toggleable icon button (morphs circle <-> rounded square).
+export component M3IconToggleButton inherits M3Control {
+    in property <M3Symbol> icon: M3Symbol.none;
+    in property <M3Symbol> checked-icon: M3Symbol.none;
+    in property <image> icon-source;
+    in property <string> label;
+    in property <bool> checked: false;
+    in property <IconButtonVariant> variant: IconButtonVariant.tonal;
+    in property <IconButtonWidth> width-variant: IconButtonWidth.default-width;
+    in property <length> size: M3Density.icon-button-size;
+    callback toggled(bool);
+
+    private property <length> target-radius: root.checked ? M3Shape.radius-md : root.size / 2;
+    private property <M3Symbol> active-icon: root.checked && root.checked-icon != M3Symbol.none ? root.checked-icon : root.icon;
+
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    width: root.width-variant == IconButtonWidth.narrow ? root.size * 0.8
+        : root.width-variant == IconButtonWidth.wide ? root.size * 1.35
+        : root.size;
+    height: root.size;
+    border-radius: root.is-pressed ? M3Shape.radius-sm : root.target-radius;
+    animate border-radius {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spatial-easing;
+    }
+
+    outlined: root.variant == IconButtonVariant.outlined && !root.checked;
+    background: !root.enabled ? M3Theme.disabled-container
+        : root.checked ? (root.variant == IconButtonVariant.filled ? M3Theme.primary : M3Theme.secondary-container)
+        : (root.variant == IconButtonVariant.filled ? M3Theme.surface-container-highest
+           : root.variant == IconButtonVariant.tonal ? M3Theme.surface-container-high
+           : transparent);
+    ink: !root.enabled ? M3Theme.disabled-label
+        : root.checked ? (root.variant == IconButtonVariant.filled ? M3Theme.on-primary : M3Theme.on-secondary-container)
+        : M3Theme.on-surface-variant;
+
+    clicked => { root.toggled(!root.checked); }
+
+    M3Icon {
+        width: min(24px, root.size * 0.55);
+        height: self.width;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        symbol: root.active-icon;
+        source: root.icon-source;
+        ink: root.ink;
+    }
+}

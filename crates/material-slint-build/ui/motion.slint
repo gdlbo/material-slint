@@ -1,0 +1,37 @@
+// Material 3 & Material 3 Expressive motion scheme.
+// - Spatial motion animates bounds, position, scale, and shape; under Expressive
+//   motion it may overshoot with a spring, while Standard motion stays tighter.
+// - Effects motion animates color and opacity and is critically damped (no overshoot).
+
+export global M3Motion {
+    in-out property <bool> reduced-motion: false;
+    // true = M3 Expressive (spring spatial easing), false = M3 Standard (emphasized easing).
+    in-out property <bool> expressive-motion: true;
+
+    // Official 6-token M3 Expressive motion scheme durations.
+    out property <duration> effects-fast: 150ms;
+    out property <duration> effects-default: 200ms;
+    out property <duration> effects-slow: 300ms;
+    out property <duration> spatial-fast: 350ms;
+    out property <duration> spatial-default: 500ms;
+    out property <duration> spatial-slow: 650ms;
+
+    // Backwards-compatible aliases.
+    out property <duration> effects: 200ms;
+    out property <duration> standard: 200ms;
+    out property <duration> spatial: 500ms;
+    out property <duration> press: 45ms;
+    out property <duration> release: 150ms;
+
+    // Official cubic-bezier spring equivalents from m3.material.io/styles/motion/overview/specs.
+    out property <easing> spring: cubic-bezier(0.42, 1.67, 0.21, 0.90);
+    out property <easing> spring-soft: cubic-bezier(0.38, 1.21, 0.22, 1.00);
+    out property <easing> spring-slow: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+    out property <easing> emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+    out property <easing> effects-fast-ease: cubic-bezier(0.31, 0.94, 0.34, 1.00);
+    out property <easing> standard-ease: cubic-bezier(0.34, 0.80, 0.34, 1.00);
+    out property <easing> effects-slow-ease: cubic-bezier(0.34, 0.88, 0.34, 1.00);
+
+    out property <easing> spatial-easing: self.expressive-motion ? self.spring : self.emphasized;
+    out property <easing> effects-easing: self.standard-ease;
+}

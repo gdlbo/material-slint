@@ -1,0 +1,163 @@
+import { M3Density, M3Theme, M3Shape, M3Type, M3Motion, M3Haptics, M3Body } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export component M3Checkbox inherits M3Control {
+    in property <string> label;
+    in property <bool> checked;
+    in property <bool> indeterminate: false;
+    callback toggled(bool);
+
+    private property <bool> filled: root.checked || root.indeterminate;
+
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    height: M3Density.touch-mode ? 48px : 32px;
+    min-width: row.preferred-width + 8px;
+    preferred-width: self.min-width;
+    border-radius: 6px;
+    hover-layer: M3Theme.surface-container;
+    clicked => {
+        root.toggled(root.indeterminate ? true : !root.checked);
+    }
+
+    row := HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 4px;
+        spacing: 8px;
+        alignment: start;
+
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 18px;
+                height: 18px;
+                border-radius: 4px;
+                background: !root.enabled ? (root.filled ? M3Theme.disabled-content : transparent)
+                    : root.filled ? M3Theme.primary : transparent;
+                border-width: root.filled ? 0px : 1.5px;
+                border-color: !root.enabled ? M3Theme.disabled-content : M3Theme.outline;
+                animate background {
+                    duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+                    easing: M3Motion.standard-ease;
+                }
+
+                if root.indeterminate: Rectangle {
+                    x: 4px;
+                    y: 8px;
+                    width: 10px;
+                    height: 2px;
+                    border-radius: 1px;
+                    background: root.enabled ? M3Theme.on-primary : M3Theme.disabled-container;
+                }
+
+                if !root.indeterminate && root.checked: M3Icon {
+                    width: 14px;
+                    height: 14px;
+                    x: 2px;
+                    y: 2px;
+                    symbol: M3Symbol.check;
+                    ink: root.enabled ? M3Theme.on-primary : M3Theme.disabled-container;
+                }
+            }
+        }
+
+        if root.label != "": Text {
+            text: root.label;
+            color: root.enabled ? M3Theme.on-surface : M3Theme.disabled-label;
+            font-size: M3Type.body-medium;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+// Full-row interactive checkbox tile matching `M3SwitchRow`.
+export component M3CheckboxTile inherits M3Control {
+    in property <string> label;
+    in property <string> description;
+    in property <bool> checked: false;
+    in property <bool> indeterminate: false;
+    callback toggled(bool);
+
+    private property <bool> filled: root.checked || root.indeterminate;
+
+    min-height: max(M3Density.touch-mode ? 52px : 44px, row.preferred-height);
+    border-radius: M3Shape.radius-md;
+    hover-layer: M3Theme.surface-container;
+    ink: root.enabled ? M3Theme.on-surface : M3Theme.disabled-label;
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-description: root.description;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    clicked => {
+        let next = root.indeterminate ? true : !root.checked;
+        M3Haptics.perform(next ? 3 : 4);
+        root.toggled(next);
+    }
+
+    row := HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        spacing: 12px;
+
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 18px;
+                height: 18px;
+                border-radius: 4px;
+                background: !root.enabled ? (root.filled ? M3Theme.disabled-content : transparent)
+                    : root.filled ? M3Theme.primary : transparent;
+                border-width: root.filled ? 0px : 1.5px;
+                border-color: !root.enabled ? M3Theme.disabled-content : M3Theme.outline;
+                animate background {
+                    duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+                    easing: M3Motion.effects-easing;
+                }
+
+                if root.indeterminate: Rectangle {
+                    x: 4px;
+                    y: 8px;
+                    width: 10px;
+                    height: 2px;
+                    border-radius: 1px;
+                    background: root.enabled ? M3Theme.on-primary : M3Theme.disabled-container;
+                }
+
+                if !root.indeterminate && root.checked: M3Icon {
+                    width: 14px;
+                    height: 14px;
+                    x: 2px;
+                    y: 2px;
+                    symbol: M3Symbol.check;
+                    ink: root.enabled ? M3Theme.on-primary : M3Theme.disabled-container;
+                }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 2px;
+
+            Text {
+                text: root.label;
+                color: root.ink;
+                font-size: M3Type.title-small;
+                font-weight: 500;
+                wrap: word-wrap;
+            }
+
+            if root.description != "": M3Body {
+                text: root.description;
+                wrap: word-wrap;
+            }
+        }
+    }
+}

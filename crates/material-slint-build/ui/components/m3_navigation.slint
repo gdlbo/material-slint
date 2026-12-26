@@ -1,0 +1,360 @@
+import { M3Theme, M3Haptics, M3Shape, M3Type, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Badge } from "m3_badge.slint";
+import { M3Symbol, M3Icon, M3IconTile } from "../icons.slint";
+
+export struct M3NavDestination {
+    label: string,
+    symbol: M3Symbol,
+    custom-icon: image,
+    badge-count: int,
+    badge-dot: bool,
+}
+
+export component M3NavItem inherits M3Control {
+    in property <string> label;
+    in property <M3Symbol> symbol: M3Symbol.none;
+    in property <image> custom-icon;
+    in property <bool> selected;
+    in property <bool> expanded: false;
+    in property <int> badge-count: 0;
+    in property <bool> badge-dot: false;
+
+    background: root.expanded && root.selected ? M3Theme.primary-container : transparent;
+    state-layer-enabled: root.expanded;
+    border-radius: root.expanded ? 18px : 14px;
+    border-width: 0px;
+    hover-layer: root.expanded ? (root.selected ? M3Theme.on-primary-container.with-alpha(0.08) : M3Theme.surface-container-high) : transparent;
+    ink: root.selected ? (root.expanded ? M3Theme.on-primary-container : M3Theme.on-surface) : M3Theme.on-surface-variant;
+    accessible-role: tab;
+    accessible-label: root.label;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+
+    if !root.expanded: Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: 6px;
+        width: min(parent.width - 8px, root.selected ? 56px : 32px);
+        height: 30px;
+        border-radius: 15px;
+        background: root.selected ? M3Theme.secondary-container : transparent;
+        animate width {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+            easing: M3Motion.spatial-easing;
+        }
+        animate background {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-default;
+            easing: M3Motion.effects-easing;
+        }
+    }
+
+    if !root.expanded && root.keyboard-focus: Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: 6px;
+        width: min(parent.width - 8px, 56px);
+        height: 30px;
+        border-radius: 15px;
+        border-width: 2px;
+        border-color: M3Theme.focus-indicator;
+    }
+
+    if !root.expanded: icon-slot := Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: root.selected && !M3Motion.reduced-motion ? 9px : 10px;
+        width: 22px;
+        height: 22px;
+        animate y {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+            easing: M3Motion.spring-soft;
+        }
+
+        M3Icon {
+            width: parent.width;
+            height: parent.height;
+            symbol: root.symbol;
+            source: root.custom-icon;
+            ink: root.selected ? M3Theme.on-secondary-container : M3Theme.on-surface-variant;
+        }
+
+        M3Badge {
+            x: parent.width - (root.badge-count > 0 ? 10px : 4px);
+            y: root.badge-count > 0 ? -5px : -1px;
+            count: root.badge-count;
+            dot: root.badge-dot;
+        }
+    }
+
+    if !root.expanded: Text {
+        x: 2px;
+        y: 39px;
+        width: parent.width - 4px;
+        text: root.label;
+        color: root.ink;
+        font-size: 11px * min(M3Type.font-scale, 1.2);
+        font-weight: root.selected ? 600 : 500;
+        horizontal-alignment: center;
+        overflow: elide;
+    }
+
+    if root.expanded: HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+
+        VerticalLayout {
+            alignment: center;
+            width: 20px;
+
+            M3Icon {
+                width: 18px;
+                height: 18px;
+                symbol: root.symbol;
+                source: root.custom-icon;
+                ink: root.selected ? M3Theme.on-primary-container : M3Theme.on-surface-variant;
+            }
+        }
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.label;
+            color: root.selected ? M3Theme.on-primary-container : M3Theme.on-surface-variant;
+            font-size: M3Type.label-large;
+            font-weight: root.selected ? 600 : 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        if root.badge-dot || root.badge-count > 0: VerticalLayout {
+            alignment: center;
+            M3Badge {
+                count: root.badge-count;
+                dot: root.badge-dot;
+            }
+        }
+    }
+}
+
+export component M3NavigationBar inherits Rectangle {
+    in property <[M3NavDestination]> destinations;
+    in property <int> selected: 0;
+    in property <Edges> insets;
+    in property <string> label: "Sections";
+    callback chosen(int);
+
+    height: 64px + root.insets.bottom;
+    background: M3Theme.surface-container;
+    accessible-role: tab-list;
+    accessible-label: root.label;
+
+    HorizontalLayout {
+        x: root.insets.left;
+        y: 0px;
+        width: max(0px, root.width - root.insets.left - root.insets.right);
+        height: max(0px, root.height - root.insets.bottom);
+
+        for item[i] in root.destinations: M3NavItem {
+            horizontal-stretch: 1;
+            label: item.label;
+            symbol: item.symbol;
+            custom-icon: item.custom-icon;
+            badge-count: item.badge-count;
+            badge-dot: item.badge-dot;
+            selected: i == root.selected;
+            clicked => {
+                if (i != root.selected) {
+                    M3Haptics.perform(0);
+                }
+                root.chosen(i);
+            }
+        }
+    }
+}
+
+// Adaptive navigation rail (84px) or expanded drawer (220px).
+export component M3NavigationRail inherits Rectangle {
+    in property <[M3NavDestination]> destinations;
+    in property <int> selected: 0;
+    in property <bool> expanded: false;
+    in property <string> header-title;
+    in property <M3Symbol> header-symbol: M3Symbol.none;
+    in property <image> header-icon;
+    in property <length> top-inset: 0px;
+    in property <length> left-inset: 0px;
+    in property <length> bottom-inset: 0px;
+    in property <string> label: "Sections";
+    callback chosen(int);
+
+    private property <bool> has-header: root.header-title != "" || root.header-symbol != M3Symbol.none || root.header-icon.width > 0;
+    private property <length> side-pad: root.expanded ? 12px : 6px;
+
+    width: (root.expanded ? 220px : 84px) + root.left-inset;
+    background: M3Theme.surface-container;
+    accessible-role: tab-list;
+    accessible-label: root.label;
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        padding-top: root.top-inset + 12px;
+        padding-left: root.left-inset + root.side-pad;
+        padding-right: root.side-pad;
+        padding-bottom: root.bottom-inset + 12px;
+        spacing: root.expanded ? 4px : 8px;
+        alignment: start;
+
+        if root.has-header && root.expanded: HorizontalLayout {
+            height: 36px;
+            padding-left: 6px;
+            padding-right: 6px;
+            spacing: 10px;
+
+            if root.header-symbol != M3Symbol.none || root.header-icon.width > 0: VerticalLayout {
+                alignment: center;
+                M3IconTile {
+                    symbol: root.header-symbol;
+                    source: root.header-icon;
+                    size: 28px;
+                    container: M3Theme.primary-container;
+                    ink: M3Theme.on-primary-container;
+                }
+            }
+
+            if root.header-title != "": Text {
+                horizontal-stretch: 1;
+                text: root.header-title;
+                color: M3Theme.on-surface;
+                font-size: M3Type.title-small;
+                font-weight: 700;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+
+        if root.has-header && !root.expanded && (root.header-symbol != M3Symbol.none || root.header-icon.width > 0): HorizontalLayout {
+            alignment: center;
+            height: 40px;
+            M3IconTile {
+                symbol: root.header-symbol;
+                source: root.header-icon;
+                size: 32px;
+                container: M3Theme.surface-container-high;
+                ink: M3Theme.primary;
+            }
+        }
+
+        if root.has-header: Rectangle { height: 4px; }
+
+        for item[i] in root.destinations: M3NavItem {
+            height: root.expanded ? 40px : 60px;
+            expanded: root.expanded;
+            label: item.label;
+            symbol: item.symbol;
+            custom-icon: item.custom-icon;
+            badge-count: item.badge-count;
+            badge-dot: item.badge-dot;
+            selected: i == root.selected;
+            clicked => {
+                if (i != root.selected) {
+                    M3Haptics.perform(0);
+                }
+                root.chosen(i);
+            }
+        }
+    }
+
+    Rectangle {
+        x: parent.width - 1px;
+        y: 0px;
+        width: 1px;
+        height: parent.height;
+        background: M3Theme.outline-variant.with-alpha(0.6);
+    }
+}
+
+// Compact horizontal Material 3 Expressive navigation bar for short/landscape windows.
+export component M3ShortNavigationBar inherits Rectangle {
+    in property <[M3NavDestination]> destinations;
+    in property <int> selected: 0;
+    in property <Edges> insets;
+    in property <string> label: "Sections";
+    callback chosen(int);
+
+    height: 52px + root.insets.bottom;
+    background: M3Theme.surface-container;
+    accessible-role: tab-list;
+    accessible-label: root.label;
+
+    HorizontalLayout {
+        x: root.insets.left;
+        y: 0px;
+        width: max(0px, root.width - root.insets.left - root.insets.right);
+        height: max(0px, root.height - root.insets.bottom);
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 4px;
+
+        for item[i] in root.destinations: M3Control {
+            horizontal-stretch: 1;
+            height: parent.height;
+            border-radius: M3Shape.radius-full;
+            state-layer-enabled: false;
+            accessible-role: tab;
+            accessible-label: item.label;
+            accessible-item-selectable: true;
+            accessible-item-selected: i == root.selected;
+            clicked => {
+                if (i != root.selected) {
+                    M3Haptics.perform(0);
+                }
+                root.chosen(i);
+            }
+
+            Rectangle {
+                x: 4px;
+                y: (parent.height - self.height) / 2;
+                width: max(0px, parent.width - 8px);
+                height: 36px;
+                border-radius: 18px;
+                background: i == root.selected ? M3Theme.secondary-container : transparent;
+                animate background {
+                    duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-default;
+                    easing: M3Motion.effects-easing;
+                }
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 6px;
+                    padding-left: 8px;
+                    padding-right: 8px;
+
+                    VerticalLayout {
+                        alignment: center;
+                        width: 18px;
+                        M3Icon {
+                            width: 18px;
+                            height: 18px;
+                            symbol: item.symbol;
+                            source: item.custom-icon;
+                            ink: i == root.selected ? M3Theme.on-secondary-container : M3Theme.on-surface-variant;
+                        }
+                    }
+
+                    Text {
+                        text: item.label;
+                        color: i == root.selected ? M3Theme.on-secondary-container : M3Theme.on-surface-variant;
+                        font-size: M3Type.label-medium;
+                        font-weight: i == root.selected ? 600 : 500;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+            }
+        }
+    }
+}

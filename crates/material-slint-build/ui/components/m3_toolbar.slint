@@ -1,0 +1,49 @@
+import { M3Theme, M3Shape } from "../theme.slint";
+
+// Material 3 Expressive horizontal floating pill toolbar (64px default height).
+export component M3FloatingToolbar inherits Rectangle {
+    in property <bool> vibrant: false;
+
+    width: h-row.preferred-width;
+    height: 64px;
+    border-radius: M3Shape.radius-full;
+    background: root.vibrant ? M3Theme.primary-container : M3Theme.surface-container-high;
+    drop-shadow-blur: 14px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: M3Theme.is-dark ? #00000080 : #00000028;
+
+    h-row := HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        height: parent.height;
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 4px;
+        alignment: center;
+        @children
+    }
+}
+
+// Material 3 Expressive vertical floating pill toolbar (64px default width).
+export component M3VerticalFloatingToolbar inherits Rectangle {
+    in property <bool> vibrant: false;
+
+    width: 64px;
+    height: v-col.preferred-height;
+    border-radius: M3Shape.radius-full;
+    background: root.vibrant ? M3Theme.primary-container : M3Theme.surface-container-high;
+    drop-shadow-blur: 14px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: M3Theme.is-dark ? #00000080 : #00000028;
+
+    v-col := VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        spacing: 4px;
+        alignment: center;
+        @children
+    }
+}

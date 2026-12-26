@@ -1,0 +1,145 @@
+import { M3Theme, M3Shape, M3Type, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3IconButton } from "m3_icon_button.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export struct M3CarouselItem {
+    title: string,
+    subtitle: string,
+    accent: color,
+    symbol: M3Symbol,
+    photo: image,
+}
+
+// Material 3 Expressive horizontal carousel where the active hero item expands
+// while neighboring items compress into smaller rounded tiles.
+export component M3Carousel inherits Rectangle {
+    in property <[M3CarouselItem]> items;
+    in-out property <int> selected: 0;
+    in property <length> item-height: 156px;
+    in property <string> prev-label: "Previous";
+    in property <string> next-label: "Next";
+    callback chosen(int);
+
+    preferred-height: layout.preferred-height;
+
+    layout := VerticalLayout {
+        spacing: 10px;
+
+        HorizontalLayout {
+            height: root.item-height;
+            spacing: 8px;
+
+            for item[i] in root.items: M3Control {
+                horizontal-stretch: i == root.selected ? 3 : 1;
+                height: root.item-height;
+                border-radius: i == root.selected ? M3Shape.radius-xl : M3Shape.radius-lg;
+                background: item.accent.alpha > 0 ? item.accent
+                    : (i == root.selected ? M3Theme.primary-container : M3Theme.surface-container-high);
+                ink: i == root.selected ? M3Theme.on-primary-container : M3Theme.on-surface;
+                clip: true;
+                accessible-label: item.title;
+                clicked => {
+                    root.selected = i;
+                    root.chosen(i);
+                }
+
+                if item.photo.width > 0: Image {
+                    width: parent.width;
+                    height: parent.height;
+                    source: item.photo;
+                    image-fit: cover;
+                }
+
+                if item.photo.width > 0: Rectangle {
+                    x: 0px;
+                    y: parent.height - 68px;
+                    width: parent.width;
+                    height: 68px;
+                    background: #00000088;
+                }
+
+                if item.photo.width == 0 && item.symbol != M3Symbol.none: M3Icon {
+                    x: parent.width - self.width - 16px;
+                    y: 16px;
+                    width: i == root.selected ? 40px : 24px;
+                    height: self.width;
+                    symbol: item.symbol;
+                    ink: i == root.selected
+                        ? M3Theme.on-primary-container.with-alpha(0.35)
+                        : M3Theme.on-surface-variant.with-alpha(0.45);
+                }
+
+                VerticalLayout {
+                    x: 16px;
+                    y: parent.height - self.preferred-height - 14px;
+                    width: max(0px, parent.width - 32px);
+                    spacing: 2px;
+
+                    Text {
+                        text: item.title;
+                        color: i == root.selected ? M3Theme.on-primary-container : M3Theme.on-surface;
+                        font-size: i == root.selected ? M3Type.title-medium : M3Type.label-medium;
+                        font-weight: 600;
+                        overflow: elide;
+                    }
+
+                    if i == root.selected && item.subtitle != "": Text {
+                        text: item.subtitle;
+                        color: M3Theme.on-primary-container.with-alpha(0.85);
+                        font-size: M3Type.body-small;
+                        overflow: elide;
+                    }
+                }
+            }
+        }
+
+        if root.items.length > 1: HorizontalLayout {
+            alignment: center;
+            spacing: 8px;
+
+            M3IconButton {
+                size: 32px;
+                icon: M3Symbol.chevron_left;
+                label: root.prev-label;
+                enabled: root.selected > 0;
+                clicked => {
+                    if (root.selected > 0) {
+                        root.selected -= 1;
+                        root.chosen(root.selected);
+                    }
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+                HorizontalLayout {
+                    spacing: 6px;
+                    for _[i] in root.items: Rectangle {
+                        width: i == root.selected ? 20px : 8px;
+                        height: 8px;
+                        border-radius: 4px;
+                        background: i == root.selected ? M3Theme.primary : M3Theme.outline-variant;
+                        animate width, background {
+                            duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                            easing: M3Motion.spatial-easing;
+                        }
+                    }
+                }
+            }
+
+            M3IconButton {
+                size: 32px;
+                icon: M3Symbol.chevron_right;
+                label: root.next-label;
+                enabled: root.selected < root.items.length - 1;
+                clicked => {
+                    if (root.selected < root.items.length - 1) {
+                        root.selected += 1;
+                        root.chosen(root.selected);
+                    }
+                }
+            }
+        }
+    }
+}

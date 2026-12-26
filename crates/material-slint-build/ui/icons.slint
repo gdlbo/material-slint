@@ -1,0 +1,193 @@
+import { M3Theme } from "theme.slint";
+
+export enum M3Symbol {
+    none,
+    sun,
+    moon,
+    tune,
+    list,
+    refresh,
+    check,
+    warning,
+    save,
+    restore,
+    chevron_left,
+    chevron_right,
+    chevron_down,
+    trash,
+    info,
+    link,
+    settings,
+    copy,
+    swap,
+    arrow_right,
+    add,
+    close,
+    menu,
+    more_vert,
+    search,
+    home,
+    star,
+    edit,
+    share,
+    notifications,
+    visibility,
+    visibility_off,
+    filter_list,
+    calendar,
+    schedule,
+}
+
+// Google Material Symbols Rounded, 24dp (Apache-2.0, unmodified).
+// See assets/material-symbols/README.md. Pass `source` to render a custom app
+// image instead of a bundled symbol.
+export component M3Icon inherits Rectangle {
+    in property <M3Symbol> symbol: M3Symbol.none;
+    in property <image> source;
+    in property <color> ink: M3Theme.on-surface;
+
+    if root.source.width > 0: Image {
+        width: parent.width;
+        height: parent.height;
+        image-fit: contain;
+        colorize: root.ink;
+        source: root.source;
+    }
+
+    if root.source.width == 0 && root.symbol != M3Symbol.none: Image {
+        width: parent.width;
+        height: parent.height;
+        image-fit: contain;
+        colorize: root.ink;
+        source: root.resolve-symbol(root.symbol);
+    }
+
+    pure function resolve-symbol(symbol: M3Symbol) -> image {
+        if (symbol == M3Symbol.sun) {
+            return @image-url("assets/material-symbols/light_mode.svg");
+        }
+        if (symbol == M3Symbol.moon) {
+            return @image-url("assets/material-symbols/dark_mode.svg");
+        }
+        if (symbol == M3Symbol.tune) {
+            return @image-url("assets/material-symbols/tune.svg");
+        }
+        if (symbol == M3Symbol.list) {
+            return @image-url("assets/material-symbols/list_alt.svg");
+        }
+        if (symbol == M3Symbol.refresh) {
+            return @image-url("assets/material-symbols/refresh.svg");
+        }
+        if (symbol == M3Symbol.check) {
+            return @image-url("assets/material-symbols/check.svg");
+        }
+        if (symbol == M3Symbol.warning) {
+            return @image-url("assets/material-symbols/warning.svg");
+        }
+        if (symbol == M3Symbol.save) {
+            return @image-url("assets/material-symbols/save.svg");
+        }
+        if (symbol == M3Symbol.restore) {
+            return @image-url("assets/material-symbols/settings_backup_restore.svg");
+        }
+        if (symbol == M3Symbol.chevron_left) {
+            return @image-url("assets/material-symbols/chevron_left.svg");
+        }
+        if (symbol == M3Symbol.chevron_right) {
+            return @image-url("assets/material-symbols/chevron_right.svg");
+        }
+        if (symbol == M3Symbol.chevron_down) {
+            return @image-url("assets/material-symbols/keyboard_arrow_down.svg");
+        }
+        if (symbol == M3Symbol.trash) {
+            return @image-url("assets/material-symbols/delete.svg");
+        }
+        if (symbol == M3Symbol.info) {
+            return @image-url("assets/material-symbols/info.svg");
+        }
+        if (symbol == M3Symbol.link) {
+            return @image-url("assets/material-symbols/link.svg");
+        }
+        if (symbol == M3Symbol.settings) {
+            return @image-url("assets/material-symbols/settings.svg");
+        }
+        if (symbol == M3Symbol.copy) {
+            return @image-url("assets/material-symbols/content_copy.svg");
+        }
+        if (symbol == M3Symbol.swap) {
+            return @image-url("assets/material-symbols/swap_horiz.svg");
+        }
+        if (symbol == M3Symbol.arrow_right) {
+            return @image-url("assets/material-symbols/arrow_forward.svg");
+        }
+        if (symbol == M3Symbol.add) {
+            return @image-url("assets/material-symbols/add.svg");
+        }
+        if (symbol == M3Symbol.close) {
+            return @image-url("assets/material-symbols/close.svg");
+        }
+        if (symbol == M3Symbol.menu) {
+            return @image-url("assets/material-symbols/menu.svg");
+        }
+        if (symbol == M3Symbol.more_vert) {
+            return @image-url("assets/material-symbols/more_vert.svg");
+        }
+        if (symbol == M3Symbol.search) {
+            return @image-url("assets/material-symbols/search.svg");
+        }
+        if (symbol == M3Symbol.home) {
+            return @image-url("assets/material-symbols/home.svg");
+        }
+        if (symbol == M3Symbol.star) {
+            return @image-url("assets/material-symbols/star.svg");
+        }
+        if (symbol == M3Symbol.edit) {
+            return @image-url("assets/material-symbols/edit.svg");
+        }
+        if (symbol == M3Symbol.share) {
+            return @image-url("assets/material-symbols/share.svg");
+        }
+        if (symbol == M3Symbol.notifications) {
+            return @image-url("assets/material-symbols/notifications.svg");
+        }
+        if (symbol == M3Symbol.visibility) {
+            return @image-url("assets/material-symbols/visibility.svg");
+        }
+        if (symbol == M3Symbol.visibility_off) {
+            return @image-url("assets/material-symbols/visibility_off.svg");
+        }
+        if (symbol == M3Symbol.filter_list) {
+            return @image-url("assets/material-symbols/filter_list.svg");
+        }
+        if (symbol == M3Symbol.calendar) {
+            return @image-url("assets/material-symbols/calendar_today.svg");
+        }
+        if (symbol == M3Symbol.schedule) {
+            return @image-url("assets/material-symbols/schedule.svg");
+        }
+        return @image-url("");
+    }
+}
+
+export component M3IconTile inherits Rectangle {
+    in property <M3Symbol> symbol: M3Symbol.none;
+    in property <image> source;
+    in property <length> size: 36px;
+    in property <color> container: M3Theme.secondary-container;
+    in property <color> ink: M3Theme.on-secondary-container;
+
+    width: root.size;
+    height: root.size;
+    border-radius: root.size * 0.32;
+    background: root.container;
+
+    M3Icon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: root.size * 0.55;
+        height: self.width;
+        symbol: root.symbol;
+        source: root.source;
+        ink: root.ink;
+    }
+}

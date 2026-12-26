@@ -1,0 +1,14 @@
+import { Palette } from "std-widgets.slint";
+import { M3Theme, M3Type } from "../theme.slint";
+
+// Root window preset wired to M3Theme surface, typography, and native Palette sync.
+export component M3Window inherits Window {
+    in-out property <bool> disable-hover: false;
+
+    background: M3Theme.surface;
+    default-font-size: M3Type.body-medium;
+
+    init => {
+        Palette.color-scheme = M3Theme.is-dark ? ColorScheme.dark : ColorScheme.light;
+    }
+}

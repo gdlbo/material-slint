@@ -6,115 +6,69 @@ Guide for AI coding agents working inside `material-slint` **or** integrating `m
 
 | Path | What |
 |---|---|
-| `crates/material-slint/ui/index.slint` | Barrel export for `@material` (import everything from here) |
-| `crates/material-slint/ui/theme.slint` | `M3Theme` (dark/light/system, brand overrides, Material You 40-color dynamic palette), `M3Density`, `M3Shape`, `M3Type`, `M3Haptics`, `M3BackGesture`, typography helpers |
-| `crates/material-slint/ui/motion.slint` | `M3Motion` Expressive timings, easing curves, `reduced-motion` |
-| `crates/material-slint/ui/icons.slint` | `M3Symbol` enum, `M3Icon` (bundled Material Symbols Rounded OR custom `source: image`), `M3IconTile` |
-| `crates/material-slint/ui/components/` | Unified M3 Expressive components (`m3_control`, `m3_button`, `m3_icon_button`, `m3_card`, `m3_list_item`, `m3_switch`, `m3_checkbox`, `m3_slider`, `m3_segmented`, `m3_chip`, `m3_select`, `m3_loading`, `m3_scroll_view`, `m3_collapsible`, `m3_tabs`, `m3_navigation`, `m3_sheet`, `m3_radio_sheet`, `m3_dialog`, `m3_snackbar`, `m3_tooltip`, `m3_overflow_menu`, `m3_status`, `m3_back_host`) |
-| `crates/material-slint/src/lib.rs` | `ThemeMode`, `HapticKind`, `BackEdge`, `DynamicPalette`, `desktop::default_code_font_family()` |
-| `crates/material-slint/src/android.rs` | Optional `android` feature: JNI bridge state & entry points for `dev.materialslint.android.MaterialSlintBridge` |
-| `crates/material-slint-build/src/lib.rs` | `configure(CompilerConfiguration)` registering `@material` and `cargo:rerun-if-changed` |
-| `crates/i-slint-backend-android-activity/` | Patched Slint `1.19.1` Android backend (excluded from default workspace; consumed via `[patch.crates-io]`) |
+| `crates/material-slint-build/` | Self-contained `slint-build` helper bundling `ui/` (all `.slint` files and Material Symbols SVGs) for `@material` — `crates.io`-ready |
+| `crates/material-slint-build/ui/index.slint` | Barrel export for `@material` (import everything from here) |
+| `crates/material-slint-build/ui/theme.slint` | Complete M3 `M3Theme` (light/dark/system, fixed & surface roles, brand overrides, Material You 40-color palette), `M3Density`, `M3Shape` (M3 1.5.0), `M3Elevation` (L0–L5), `M3Type` (15 roles), `M3Haptics`, `M3BackStyle`, `M3BackGesture` |
+| `crates/material-slint-build/ui/motion.slint` | `M3Motion` 6-token M3 motion scheme (`spatial-fast/default/slow`, `effects-fast/default/slow`, `expressive-motion`, `reduced-motion`) |
+| `crates/material-slint-build/ui/adaptive.slint` | `M3WidthClass`, `M3HeightClass`, `M3Adaptive` |
+| `crates/material-slint-build/ui/icons.slint` | `M3Symbol` (34 unmodified Google Material Symbols Rounded 24dp SVGs, Apache-2.0), `M3Icon`, `M3IconTile` |
+| `crates/material-slint-build/ui/components/` | Complete M3 / M3 Expressive component catalog (39 files incl. `m3_dock`, `m3_carousel`, `m3_pickers`, `m3_menu`, `m3_drawer` modal+permanent, `m3_sheet` modal+standard, `m3_side_sheet` modal+standard, `m3_dialog`+`M3FullScreenDialog`, `m3_text_field`+`M3TextArea`+`M3SearchView`, `m3_states`+`M3Banner`+`M3PullToRefresh`) |
+| `crates/material-slint/src/lib.rs` | `ThemeMode`, `HapticKind`, `BackEdge`, `DynamicPalette`, `WindowWidthClass`, `WindowHeightClass`, `desktop::default_code_font_family()` |
+| `crates/material-slint/src/color/` | Feature `scheme` (default): built-in pure-Rust HCT/CAM16 engine (`math`, `cam16`, `hct`, `contrast`, `dislike`, `blend`) |
+| `crates/material-slint/src/scheme.rs` | Feature `scheme` (default): `SchemeVariant`, `ColorSpecVersion` (`Spec2021`/`Spec2025`), `ContrastLevel`, `SchemeConfig`, `MaterialColorScheme`, `DynamicScheme`, `DynamicPalette::from_seed` / `from_config` |
+| `crates/material-slint/src/android.rs` | Feature `android`: JNI bridge state & entry points for `dev.materialslint.android.MaterialSlintBridge` |
+| `crates/i-slint-backend-android-activity/` | Patched Slint Android backend (excluded from workspace; consumed via `[patch.crates-io]`) |
 | `android/` | Android Gradle library module (`dev.materialslint.android.*` + patched `dev.slint.android.SlintAndroidJavaHelper`) |
-| `examples/gallery/` | Desktop showcase app, predictive-back simulator, and headless `i-slint-backend-testing` behavioral tests |
+| `examples/gallery/` | Desktop showcase app, HCT scheme tester, predictive-back simulator, and headless `i-slint-backend-testing` behavioral tests |
+| `docs/` | Integration and reference guides: `getting-started.md`, `android.md`, `components.md`, `predictive-back.md` |
 
 ## Material 3 Expressive Design Contract
 
-When building or modifying UI with `material-slint`:
-
-1. **Semantic color pairs only**: Always pair `primary` / `on-primary`, `primary-container` / `on-primary-container`, `secondary-container` / `on-secondary-container`, `error-container` / `on-error-container`, `surface` / `on-surface`, and `inverse-surface` / `inverse-on-surface`. Do not hardcode light/dark hex colors in app views.
-2. **Tonal hierarchy over shadows**: Group content with surface containers (`surface-container-lowest/low/default/high/highest`), spacing, and alignment. Reserve drop shadows for `CardVariant.elevated` and active predictive-back previews. Do not add glass, blur, glow, or decorative gradients.
-3. **Density modes**: Set `M3Density.touch-mode = true` on Android so interactive targets enforce 48dp touch sizing; keep `false` on desktop for compact controls.
-4. **Reduced motion**: Gate every new animation duration on `M3Motion.reduced-motion ? 0ms : ...` and keep visual state readable when motion is disabled.
-5. **Grouped Expressive lists**: Use `M3ListItem` with `first` / `last` flags so outer rows use `radius-group-outer` (20px) and inner corners use `radius-group-inner` (4px).
-6. **Locale-safe SVG paths**: Whenever building dynamic `Path.commands` strings from floats, append `.replace-all(",", ".")` so comma-decimal locales never break Skia parsing.
-7. **Library strings**: Do not put `@tr(...)` inside `material-slint/ui/` components. Expose `in property <string>` labels with English defaults so consuming apps pass their own translated strings.
-8. **Brand customization**: Override `M3Theme.brand-primary-light`, `brand-primary-dark`, and their matching `on-primary` / container tokens at startup instead of editing `ui/theme.slint`.
+1. **Semantic color pairs only**: Always pair `primary` / `on-primary`, `primary-container` / `on-primary-container`, `secondary-container` / `on-secondary-container`, `tertiary-container` / `on-tertiary-container`, `error-container` / `on-error-container`, `surface` / `on-surface`, and `inverse-surface` / `inverse-on-surface`.
+2. **Tonal hierarchy over shadows**: Group content with surface containers, whitespace, and `M3Divider`. Reserve drop shadows for `CardVariant.elevated`, `ButtonVariant.elevated`, `M3Fab` / `M3ExtendedFab` / `M3FabMenu`, `M3FloatingToolbar`, and active predictive-back previews. Do not add glass, blur, glow, or decorative gradients.
+3. **Motion physics**: Use `M3Motion.spatial-easing` for position/size/shape changes (automatically switches between Expressive spring and Standard emphasized via `M3Motion.expressive-motion`) and `M3Motion.effects-easing` for color/opacity changes (never overshoots). Gate every duration on `M3Motion.reduced-motion ? 0ms : ...`.
+4. **Adaptive layout**: Use `M3Adaptive.width-class(root.width)` (`compact < 600px`, `medium < 840px`, `expanded < 1200px`, `large < 1600px`, `extra-large >= 1600px`) instead of hardcoded device names. Prefer `M3NavigationSuiteScaffold` to switch bar/dock, rail, and permanent drawer automatically, and compose canonical layouts with `M3MasterPane`, `M3DetailPane`, and `M3SupportingPane`.
+5. **Containment & stroke discipline**: Follow the `1:3` containment heuristic (at most 1 nested explicit container per 3 meaningful content units, max 2 nesting levels from region surface to content, no nested cards). Give each stroke one job: `outline` for required interactive boundaries, `outline-variant` for low-emphasis dividers.
+6. **Density modes**: Set `M3Density.touch-mode = true` on Android (48dp touch targets); keep `false` on desktop.
+7. **Layout binding safety**: On inner layouts whose children depend on `root.width` / `parent.width`, set `x: 0px; y: 0px;` so Slint does not form layout size binding loops.
+8. **Locale-safe SVG paths**: Append `.replace-all(",", ".")` on computed `Path.commands` strings.
+9. **Library strings**: Do not hardcode `@tr(...)` inside `crates/material-slint-build/ui/`. Expose `in property <string>` labels with English defaults.
 
 ## Predictive Back Architecture
 
-1. Wrap your root window content in `M3BackHost { can-go-back: ...; back-committed => { ... }; }`.
-2. Forward host back methods to `M3BackHost`:
-   - `start-back-gesture(edge: int)` (`0` = left edge / swipe right, `1` = right edge / swipe left)
-   - `update-back-gesture(progress: float, edge: int)`
-   - `cancel-back-gesture()`
-   - `commit-back()`
-3. Priority order for `back-preview` on overlays and pages:
-   - Only **one** topmost destination sets `back-preview: true` at a time (dialog > sheet > sub-screen > tab page).
-   - Set `M3TabPage.back-tab` to the previous tab index only when no overlay or sub-screen is open.
+1. Wrap root window content in `M3BackHost { can-go-back: ...; back-committed => { ... }; }`.
+2. Forward host back methods to `M3BackHost`: `start-back-gesture(edge)`, `update-back-gesture(progress, edge)`, `cancel-back-gesture()`, `commit-back()`.
+3. Priority order for `back-preview: true` (only the single topmost open layer should set it):
+   - `M3Dialog` / `M3SheetDialog` > `M3RadioSheet` > `M3Sheet` > `M3SideSheet` > `M3NavigationDrawer` > `M3SubScreen` > `M3TabPage.back-tab`.
 4. Below Android 13, `M3BackHost` captures `Key.Back` automatically when `can-go-back` is `true`.
 
-## Desktop Integration Checklist (Windows / Linux)
+## Desktop Integration Checklist
 
 1. `Cargo.toml`:
-   - Depend on `material-slint = { path = "...", features = ["slint-runtime"] }`
-   - Depend on `slint = { version = "1.19.1", features = ["renderer-skia", "unstable-winit-030"] }`
-   - Build-dep on `material-slint-build` and `slint-build = "1.19.1"`
-2. `build.rs`:
-   - Call `material_slint_build::configure(slint_build::CompilerConfiguration::new())` before `compile_with_config`.
-3. `main.rs`:
-   - Select backend `"winit"` and renderer `"skia"`.
-   - Set `ui.global::<M3Type>().set_code_family(material_slint::desktop::default_code_font_family().into());`
-   - Persist and restore `M3Theme.mode` (`0` = system, `1` = light, `2` = dark) via `ThemeMode`.
-4. `app.slint`:
-   - Import from `@material`.
-   - Keep `M3Density.touch-mode` at `false`.
+   - `material-slint = { path = "...", features = ["slint-runtime"] }` (includes default `scheme` feature for `DynamicPalette::from_seed`)
+   - `slint = { version = "<slint-version>", features = ["renderer-skia", "unstable-winit-030"] }` (match `crates/material-slint/Cargo.toml` / `README.md#compatibility`)
+   - `[build-dependencies]`: `material-slint-build = { path = "..." }` and `slint-build = "<slint-version>"`
+2. `build.rs`: call `material_slint_build::configure(slint_build::CompilerConfiguration::new())`.
+3. `main.rs`: select `"winit"` + `"skia"`, set `M3Type.code-family` from `material_slint::desktop::default_code_font_family()`, optionally call `DynamicPalette::from_seed(argb, SchemeVariant::Expressive)` for custom themes.
 
 ## Android Integration Checklist
 
 1. **Rust `Cargo.toml`**:
-   - Depend on `material-slint = { path = "...", features = ["android"] }`.
-   - Depend on `slint = { version = "1.19.1", default-features = false, features = ["std", "accessibility", "compat-1-2"] }`.
-   - Depend on `i-slint-backend-android-activity = { version = "1.19.1", features = ["aa-06", "game-activity"] }`.
-   - Add `[patch.crates-io]`:
-     ```toml
-     i-slint-backend-android-activity = { path = "<path-to>/material-slint/crates/i-slint-backend-android-activity" }
-     ```
-2. **Kotlin module**:
-   - Include `android/` as a Gradle library module (`implementation(project(":material-slint-android"))`) **or** copy both:
-     - `android/src/main/kotlin/dev/slint/android/SlintAndroidJavaHelper.kt`
-     - `android/src/main/kotlin/dev/materialslint/android/*.kt`
-   - Ensure ProGuard/R8 keeps `dev.slint.android.**` and `dev.materialslint.android.MaterialSlintBridge` (included in `android/consumer-rules.pro`).
-3. **`AndroidManifest.xml`**:
-   - Add `android:enableOnBackInvokedCallback="true"` on both `<application>` and `<activity>`.
-   - Add `configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode|locale|layoutDirection|fontScale|density|colorMode"` so theme, font, and locale changes apply live without recreating `android_main`.
-4. **`MainActivity` lifecycle order**:
-   - Load your native `.so` library first.
-   - In `onCreate` **before** `super.onCreate(savedInstanceState)`: create `MaterialSlintBackHandler(this)` and `MaterialSlintHaptics(this)` and call `MaterialSlintBridge.attach(backHandler, haptics)`.
-   - After `super.onCreate`: create `MaterialSlintAppearance(this)` and call `appearance.attach(savedThemeMode)`.
-   - In `onResume`: call `appearance.refresh()` and `backHandler.refresh()`.
-   - In `onConfigurationChanged`: call `appearance.refresh()`.
-   - In `onDestroy`: call `backHandler.detach()` and `MaterialSlintBridge.detach(backHandler, haptics)`.
-5. **Rust `android_main`**:
-   - Call `material_slint::android::register_back_callbacks(...)` forwarding events via `Weak::upgrade_in_event_loop` to `ui.invoke_start_back_gesture`, `ui.invoke_update_back_gesture`, `ui.invoke_cancel_back_gesture`, and `ui.invoke_commit_back`.
-   - Set `ui.global::<M3Density>().set_touch_mode(true);`
-   - Wire `ui.global::<M3Haptics>().on_perform(material_slint::android::perform_haptic);`
-   - On a ~33 ms `slint::Timer`, call:
-     - `material_slint::android::push_back_enabled(ui.get_can_go_back());`
-     - `material_slint::android::system_dark()` -> `M3Theme.system-dark`
-     - `material_slint::android::font_scale()` -> `M3Type.font-scale`
-     - `material_slint::android::take_dirty_palette()` -> `M3Theme.dynamic-low-chroma` + `M3Theme.system-accents`
-6. **Hardware truth**: Always state plainly when Android APK compilation or on-device Material You / predictive-back behavior has not been tested on real hardware.
-
-## JNI Signatures (`dev.materialslint.android.MaterialSlintBridge`)
-
-- `private external fun initNativeBridge()`
-- `external fun setSystemDark(dark: Boolean)`
-- `external fun setFontScale(scale: Float)`
-- `external fun setSystemAccents(colors: IntArray)` (must have length 40)
-- `external fun backGestureStart(edge: Int)`
-- `external fun backGestureProgress(progress: Float, edge: Int)`
-- `external fun backGestureCancel()`
-- `external fun backPressed()`
-- `@JvmStatic fun setBackEnabled(enabled: Int)` (called from Rust)
-- `@JvmStatic fun haptic(kind: Int)` (called from Rust)
+   - `material-slint = { path = "...", features = ["android"] }`
+   - `slint = { version = "<slint-version>", default-features = false, features = ["std", "accessibility", "compat-1-2", "compat-1-18"] }` (match `crates/material-slint/Cargo.toml` / `README.md#compatibility`)
+   - `i-slint-backend-android-activity = { version = "<slint-version>", features = ["aa-06", "game-activity"] }`
+   - `[patch.crates-io]`: `i-slint-backend-android-activity = { path = "<path-to>/material-slint/crates/i-slint-backend-android-activity" }`
+2. **Kotlin module**: include `android/` as a Gradle module or copy `android/src/main/kotlin/` (`dev.slint.android.SlintAndroidJavaHelper` + `dev.materialslint.android.*`), preserving `android/consumer-rules.pro`.
+3. **`AndroidManifest.xml`**: set `android:enableOnBackInvokedCallback="true"` on both `<application>` and `<activity>`, and configure `configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode|locale|layoutDirection|fontScale|density|colorMode"`.
+4. **`MainActivity` lifecycle**: load `.so` first; before `super.onCreate`, create `MaterialSlintBackHandler` & `MaterialSlintHaptics` and call `MaterialSlintBridge.attach(...)`; after `super.onCreate`, attach `MaterialSlintAppearance`; refresh in `onResume`/`onConfigurationChanged`; detach in `onDestroy`.
+5. **Rust `android_main`**: register `material_slint::android::register_back_callbacks(...)`, set `M3Density.touch-mode = true`, wire `M3Haptics.on_perform(perform_haptic)`, and poll `push_back_enabled`, `system_dark`, `font_scale`, and `take_dirty_palette` on a ~33 ms timer.
 
 ## Verification Commands
-
-Run from `Z:\GitHub\material-slint`:
 
 ```sh
 cargo test --workspace
 cargo build --workspace
 cargo check --manifest-path crates/material-slint/Cargo.toml --features android
+cargo check --manifest-path crates/material-slint/Cargo.toml --no-default-features
+cargo package --list --allow-dirty --manifest-path crates/material-slint-build/Cargo.toml
 ```

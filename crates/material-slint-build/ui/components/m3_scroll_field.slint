@@ -1,0 +1,192 @@
+import { M3Theme, M3Shape, M3Type, M3Haptics, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+// Material 3 Expressive scroll field sizes (1-2, 3, or 4 digits).
+export enum ScrollFieldSize { small, medium, large }
+
+// Material 3 Expressive numeric scroll field supporting wheel scroll, chevron
+// steppers, looping/finite bounds, and keyboard arrow navigation.
+export component M3ScrollField inherits Rectangle {
+    in property <string> label;
+    in property <string> unit;
+    in property <int> minimum: 0;
+    in property <int> maximum: 99;
+    in-out property <int> value: 0;
+    in property <int> step: 1;
+    in property <bool> looping: false;
+    in property <ScrollFieldSize> size: ScrollFieldSize.small;
+    in property <bool> enabled: true;
+    callback changed(int);
+
+    private property <int> span: max(1, root.maximum - root.minimum + 1);
+    private property <int> prev-value: root.looping
+        ? root.minimum + mod(mod(root.value - root.step - root.minimum, root.span) + root.span, root.span)
+        : root.value - root.step;
+    private property <int> next-value: root.looping
+        ? root.minimum + mod(mod(root.value + root.step - root.minimum, root.span) + root.span, root.span)
+        : root.value + root.step;
+    private property <bool> has-prev: root.looping || root.value - root.step >= root.minimum;
+    private property <bool> has-next: root.looping || root.value + root.step <= root.maximum;
+    private property <length> box-width: root.size == ScrollFieldSize.large ? 112px
+        : root.size == ScrollFieldSize.medium ? 92px
+        : 72px;
+
+    function apply-step(delta: int) {
+        if (!root.enabled) { return; }
+        let raw = root.value + delta;
+        let next = root.looping
+            ? root.minimum + mod(mod(raw - root.minimum, root.span) + root.span, root.span)
+            : clamp(raw, root.minimum, root.maximum);
+        if (next != root.value) {
+            root.value = next;
+            M3Haptics.perform(0);
+            root.changed(next);
+        }
+    }
+
+    preferred-width: col.preferred-width;
+    preferred-height: col.preferred-height;
+    forward-focus: scope;
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: root.value;
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-enabled: root.enabled;
+
+    col := VerticalLayout {
+        spacing: 6px;
+        alignment: center;
+
+        if root.label != "": Text {
+            text: root.label;
+            color: root.enabled ? M3Theme.on-surface-variant : M3Theme.disabled-label;
+            font-size: M3Type.label-medium;
+            font-weight: M3Type.label-medium-weight;
+            horizontal-alignment: center;
+        }
+
+        frame := Rectangle {
+            width: root.box-width;
+            height: 112px;
+            border-radius: M3Shape.radius-lg;
+            background: M3Theme.surface-container-lowest;
+            border-width: scope.has-focus ? 2px : 1px;
+            border-color: !root.enabled ? M3Theme.disabled-content
+                : scope.has-focus ? M3Theme.primary
+                : M3Theme.outline;
+            clip: true;
+
+            TouchArea {
+                enabled: root.enabled;
+                scroll-event(event) => {
+                    if (event.delta-y > 0px) {
+                        root.apply-step(root.step);
+                        return accept;
+                    } else if (event.delta-y < 0px) {
+                        root.apply-step(-root.step);
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+
+            // Active value pill highlight
+            Rectangle {
+                x: 6px;
+                y: (parent.height - self.height) / 2;
+                width: parent.width - 12px;
+                height: 36px;
+                border-radius: M3Shape.radius-md;
+                background: root.enabled ? M3Theme.primary-container : M3Theme.disabled-container;
+            }
+
+            VerticalLayout {
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+                padding: 4px;
+                spacing: 0px;
+
+                M3Control {
+                    height: 34px;
+                    border-radius: M3Shape.radius-sm;
+                    enabled: root.enabled && root.has-prev;
+                    ink: M3Theme.on-surface-variant;
+                    accessible-label: "Decrease";
+                    clicked => { root.apply-step(-root.step); }
+
+                    Text {
+                        text: root.has-prev ? "\{root.prev-value}" : "";
+                        color: M3Theme.on-surface-variant.with-alpha(0.6);
+                        font-size: M3Type.title-small;
+                        font-family: M3Type.code-family;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Rectangle {
+                    height: 36px;
+                    Text {
+                        text: "\{root.value}" + root.unit;
+                        color: root.enabled ? M3Theme.on-primary-container : M3Theme.disabled-label;
+                        font-size: M3Type.title-large;
+                        font-weight: M3Type.title-large-emphasized-weight;
+                        font-family: M3Type.code-family;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                M3Control {
+                    height: 34px;
+                    border-radius: M3Shape.radius-sm;
+                    enabled: root.enabled && root.has-next;
+                    ink: M3Theme.on-surface-variant;
+                    accessible-label: "Increase";
+                    clicked => { root.apply-step(root.step); }
+
+                    Text {
+                        text: root.has-next ? "\{root.next-value}" : "";
+                        color: M3Theme.on-surface-variant.with-alpha(0.6);
+                        font-size: M3Type.title-small;
+                        font-family: M3Type.code-family;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+
+    scope := FocusScope {
+        width: 0px;
+        height: 0px;
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.UpArrow || event.text == Key.RightArrow) {
+                root.apply-step(root.step);
+                return accept;
+            } else if (event.text == Key.DownArrow || event.text == Key.LeftArrow) {
+                root.apply-step(-root.step);
+                return accept;
+            } else if (event.text == Key.PageUp) {
+                root.apply-step(root.step * 5);
+                return accept;
+            } else if (event.text == Key.PageDown) {
+                root.apply-step(-root.step * 5);
+                return accept;
+            } else if (event.text == Key.Home) {
+                root.apply-step(root.minimum - root.value);
+                return accept;
+            } else if (event.text == Key.End) {
+                root.apply-step(root.maximum - root.value);
+                return accept;
+            }
+            return reject;
+        }
+    }
+}

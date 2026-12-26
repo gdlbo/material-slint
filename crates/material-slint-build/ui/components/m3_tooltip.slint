@@ -1,0 +1,108 @@
+import { M3Theme, M3Shape, M3Type, M3Motion } from "../theme.slint";
+import { M3Button, ButtonVariant } from "m3_button.slint";
+
+export component M3Tooltip inherits Rectangle {
+    in property <string> text;
+    in property <bool> anchor-hovered;
+    in property <bool> below: true;
+    private property <bool> open;
+
+    delay-timer := Timer {
+        interval: 450ms;
+        running: root.anchor-hovered && !root.open && root.text != "";
+        triggered => { root.open = true; }
+    }
+
+    changed anchor-hovered => {
+        if (!root.anchor-hovered) {
+            root.open = false;
+        }
+    }
+
+    visible: self.opacity > 0.01;
+    opacity: root.open ? 1 : 0;
+    animate opacity {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+    }
+
+    bubble := Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: root.below ? parent.height + 6px : -self.height - 6px;
+        width: label.preferred-width + 16px;
+        height: 26px;
+        border-radius: 6px;
+        background: M3Theme.inverse-surface;
+
+        label := Text {
+            x: 8px;
+            width: parent.width - 16px;
+            height: parent.height;
+            text: root.text;
+            color: M3Theme.inverse-on-surface;
+            font-size: M3Type.label-small;
+            font-weight: 500;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// Material 3 rich tooltip card with optional heading and action button.
+export component M3RichTooltip inherits Rectangle {
+    in property <string> heading;
+    in property <string> text;
+    in property <string> action-label;
+    in property <bool> open: false;
+    in property <bool> below: true;
+    callback action-clicked();
+
+    visible: self.opacity > 0.01;
+    opacity: root.open ? 1 : 0;
+    animate opacity {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+        easing: M3Motion.effects-easing;
+    }
+
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: root.below ? parent.height + 8px : -self.height - 8px;
+        width: min(300px, max(200px, content.preferred-width));
+        height: content.preferred-height;
+        border-radius: M3Shape.radius-md;
+        background: M3Theme.surface-container;
+        drop-shadow-blur: 10px;
+        drop-shadow-offset-y: 3px;
+        drop-shadow-color: M3Theme.is-dark ? #00000075 : #00000024;
+
+        content := VerticalLayout {
+            padding: 14px;
+            spacing: 6px;
+
+            if root.heading != "": Text {
+                text: root.heading;
+                color: M3Theme.on-surface;
+                font-size: M3Type.title-small;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+
+            if root.text != "": Text {
+                text: root.text;
+                color: M3Theme.on-surface-variant;
+                font-size: M3Type.body-small;
+                wrap: word-wrap;
+            }
+
+            if root.action-label != "": HorizontalLayout {
+                alignment: start;
+                padding-top: 2px;
+                M3Button {
+                    label: root.action-label;
+                    variant: ButtonVariant.text;
+                    control-height: 30px;
+                    clicked => { root.action-clicked(); }
+                }
+            }
+        }
+    }
+}

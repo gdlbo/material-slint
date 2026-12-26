@@ -1,0 +1,274 @@
+import { M3Theme, M3Shape, M3Type, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+// M3 Expressive FAB sizes (40px small, 56px standard, 80px medium, 96px large).
+export enum FabSize { small, standard, medium, large }
+export enum FabTone { surface, primary, secondary, tertiary }
+
+export struct M3FabMenuItem {
+    label: string,
+    symbol: M3Symbol,
+}
+
+export component M3Fab inherits M3Control {
+    in property <M3Symbol> icon: M3Symbol.add;
+    in property <image> icon-source;
+    in property <string> label: "Action";
+    in property <FabSize> size: FabSize.standard;
+    in property <FabTone> tone: FabTone.primary;
+
+    private property <length> dim: root.size == FabSize.small ? 40px
+        : root.size == FabSize.medium ? 80px
+        : root.size == FabSize.large ? 96px
+        : 56px;
+    private property <length> base-radius: root.size == FabSize.small ? M3Shape.radius-md
+        : root.size == FabSize.medium ? M3Shape.radius-lg-increased
+        : root.size == FabSize.large ? M3Shape.radius-xl
+        : M3Shape.radius-lg;
+    private property <length> icon-dim: root.size == FabSize.small ? 20px
+        : root.size == FabSize.medium ? 28px
+        : root.size == FabSize.large ? 36px
+        : 24px;
+
+    width: root.dim;
+    height: root.dim;
+    border-top-left-radius: root.is-pressed ? M3Shape.radius-full : root.base-radius;
+    border-top-right-radius: root.is-pressed ? M3Shape.radius-full : root.base-radius;
+    border-bottom-left-radius: root.is-pressed ? M3Shape.radius-full : root.base-radius;
+    border-bottom-right-radius: root.is-pressed ? M3Shape.radius-full : root.base-radius;
+    animate border-top-left-radius, border-top-right-radius, border-bottom-left-radius, border-bottom-right-radius {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spatial-easing;
+    }
+
+    background: !root.enabled ? M3Theme.disabled-container
+        : root.tone == FabTone.surface ? M3Theme.surface-container-high
+        : root.tone == FabTone.secondary ? M3Theme.secondary-container
+        : root.tone == FabTone.tertiary ? M3Theme.tertiary-container
+        : M3Theme.primary-container;
+    ink: !root.enabled ? M3Theme.disabled-label
+        : root.tone == FabTone.surface ? M3Theme.primary
+        : root.tone == FabTone.secondary ? M3Theme.on-secondary-container
+        : root.tone == FabTone.tertiary ? M3Theme.on-tertiary-container
+        : M3Theme.on-primary-container;
+    drop-shadow-blur: root.enabled ? (root.is-pressed ? 4px : 12px) : 0px;
+    drop-shadow-offset-y: root.enabled ? (root.is-pressed ? 2px : 4px) : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000075 : #00000028;
+    accessible-label: root.label;
+
+    M3Icon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: root.icon-dim;
+        height: root.icon-dim;
+        symbol: root.icon;
+        source: root.icon-source;
+        ink: root.ink;
+    }
+}
+
+export component M3ExtendedFab inherits M3Control {
+    in property <M3Symbol> icon: M3Symbol.add;
+    in property <image> icon-source;
+    in property <string> label;
+    in property <bool> expanded: true;
+    in property <FabSize> size: FabSize.standard;
+    in property <FabTone> tone: FabTone.primary;
+
+    private property <length> dim: root.size == FabSize.medium ? 80px
+        : root.size == FabSize.large ? 96px
+        : 56px;
+
+    height: root.dim;
+    width: root.expanded ? max(root.dim, content.preferred-width) : root.dim;
+    animate width {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spatial-easing;
+    }
+    border-top-left-radius: root.is-pressed ? M3Shape.radius-full : (root.size == FabSize.large ? M3Shape.radius-xl : M3Shape.radius-lg);
+    border-top-right-radius: root.is-pressed ? M3Shape.radius-full : (root.size == FabSize.large ? M3Shape.radius-xl : M3Shape.radius-lg);
+    border-bottom-left-radius: root.is-pressed ? M3Shape.radius-full : (root.size == FabSize.large ? M3Shape.radius-xl : M3Shape.radius-lg);
+    border-bottom-right-radius: root.is-pressed ? M3Shape.radius-full : (root.size == FabSize.large ? M3Shape.radius-xl : M3Shape.radius-lg);
+    animate border-top-left-radius, border-top-right-radius, border-bottom-left-radius, border-bottom-right-radius {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spatial-easing;
+    }
+    clip: true;
+
+    background: !root.enabled ? M3Theme.disabled-container
+        : root.tone == FabTone.surface ? M3Theme.surface-container-high
+        : root.tone == FabTone.secondary ? M3Theme.secondary-container
+        : root.tone == FabTone.tertiary ? M3Theme.tertiary-container
+        : M3Theme.primary-container;
+    ink: !root.enabled ? M3Theme.disabled-label
+        : root.tone == FabTone.surface ? M3Theme.primary
+        : root.tone == FabTone.secondary ? M3Theme.on-secondary-container
+        : root.tone == FabTone.tertiary ? M3Theme.on-tertiary-container
+        : M3Theme.on-primary-container;
+    drop-shadow-blur: root.enabled ? (root.is-pressed ? 4px : 12px) : 0px;
+    drop-shadow-offset-y: root.enabled ? (root.is-pressed ? 2px : 4px) : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000075 : #00000028;
+    accessible-label: root.label;
+
+    content := HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        height: parent.height;
+        padding-left: 16px;
+        padding-right: root.expanded ? 20px : 16px;
+        spacing: root.expanded ? 12px : 0px;
+        alignment: center;
+
+        VerticalLayout {
+            alignment: center;
+            M3Icon {
+                width: 24px;
+                height: 24px;
+                symbol: root.icon;
+                source: root.icon-source;
+                ink: root.ink;
+            }
+        }
+
+        if root.expanded: Text {
+            text: root.label;
+            color: root.ink;
+            font-size: M3Type.label-large;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+// Material 3 Expressive FAB menu expanding 2-6 pill action items above a toggle FAB.
+export component M3FabMenu inherits Rectangle {
+    in-out property <bool> open: false;
+    in property <bool> enabled: true;
+    in property <[M3FabMenuItem]> items;
+    in property <M3Symbol> icon: M3Symbol.add;
+    in property <string> label: "Create";
+    in property <FabTone> tone: FabTone.primary;
+    callback item-clicked(int);
+
+    width: 220px;
+    height: 56px + (root.open ? root.items.length * 52px + 12px : 0px);
+    background: transparent;
+
+    FocusScope {
+        width: 0px;
+        height: 0px;
+        enabled: root.open;
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.open = false;
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if root.open: VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: root.items.length * 52px;
+        spacing: 8px;
+        alignment: end;
+
+        for item[i] in root.items: HorizontalLayout {
+            alignment: end;
+            height: 44px;
+
+            M3Control {
+                height: 44px;
+                min-width: 120px;
+                preferred-width: pill-row.preferred-width;
+                border-radius: 22px;
+                background: M3Theme.primary-container;
+                ink: M3Theme.on-primary-container;
+                drop-shadow-blur: 8px;
+                drop-shadow-offset-y: 2px;
+                drop-shadow-color: M3Theme.is-dark ? #00000070 : #00000024;
+                accessible-label: item.label;
+                clicked => {
+                    root.open = false;
+                    root.item-clicked(i);
+                }
+
+                pill-row := HorizontalLayout {
+                    x: 0px;
+                    y: 0px;
+                    height: parent.height;
+                    padding-left: 16px;
+                    padding-right: 18px;
+                    spacing: 10px;
+                    alignment: center;
+
+                    VerticalLayout {
+                        alignment: center;
+                        M3Icon {
+                            width: 18px;
+                            height: 18px;
+                            symbol: item.symbol;
+                            ink: M3Theme.on-primary-container;
+                        }
+                    }
+
+                    Text {
+                        text: item.label;
+                        color: M3Theme.on-primary-container;
+                        font-size: M3Type.label-large;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+
+    M3Control {
+        x: parent.width - 56px;
+        y: parent.height - 56px;
+        width: 56px;
+        height: 56px;
+        enabled: root.enabled;
+        border-radius: root.open ? 28px : M3Shape.radius-lg;
+        animate border-radius {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+            easing: M3Motion.spatial-easing;
+        }
+        background: root.open ? M3Theme.primary
+            : root.tone == FabTone.surface ? M3Theme.surface-container-high
+            : root.tone == FabTone.secondary ? M3Theme.secondary-container
+            : root.tone == FabTone.tertiary ? M3Theme.tertiary-container
+            : M3Theme.primary-container;
+        ink: root.open ? M3Theme.on-primary
+            : root.tone == FabTone.surface ? M3Theme.primary
+            : root.tone == FabTone.secondary ? M3Theme.on-secondary-container
+            : root.tone == FabTone.tertiary ? M3Theme.on-tertiary-container
+            : M3Theme.on-primary-container;
+        drop-shadow-blur: 12px;
+        drop-shadow-offset-y: 4px;
+        drop-shadow-color: M3Theme.is-dark ? #00000075 : #00000028;
+        accessible-label: root.label;
+        accessible-expandable: true;
+        accessible-expanded: root.open;
+        clicked => { root.open = !root.open; }
+
+        M3Icon {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 24px;
+            height: 24px;
+            symbol: root.icon;
+            ink: parent.ink;
+            transform-rotation: root.open ? 45deg : 0deg;
+            animate transform-rotation {
+                duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                easing: M3Motion.spatial-easing;
+            }
+        }
+    }
+}

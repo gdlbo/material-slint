@@ -1,0 +1,23 @@
+import { M3Theme } from "../theme.slint";
+
+export component M3Divider inherits Rectangle {
+    in property <bool> vertical: false;
+    in property <length> inset-start: 0px;
+    in property <length> inset-end: 0px;
+
+    min-width: root.vertical ? 1px : 0px;
+    min-height: root.vertical ? 0px : 1px;
+    max-width: root.vertical ? 1px : 99999px;
+    max-height: root.vertical ? 99999px : 1px;
+    horizontal-stretch: root.vertical ? 0 : 1;
+    vertical-stretch: root.vertical ? 1 : 0;
+    background: transparent;
+
+    Rectangle {
+        x: root.vertical ? 0px : root.inset-start;
+        y: root.vertical ? root.inset-start : 0px;
+        width: root.vertical ? 1px : max(0px, parent.width - root.inset-start - root.inset-end);
+        height: root.vertical ? max(0px, parent.height - root.inset-start - root.inset-end) : 1px;
+        background: M3Theme.outline-variant;
+    }
+}

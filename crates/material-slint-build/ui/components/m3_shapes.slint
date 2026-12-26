@@ -1,0 +1,102 @@
+import { M3Theme } from "../theme.slint";
+
+// Material 3 Expressive silhouette catalog inspired by `MaterialShapes`.
+export enum M3ShapeKind {
+    circle,
+    square,
+    pill,
+    oval,
+    diamond,
+    pentagon,
+    gem,
+    sunny,
+    soft-burst,
+    cookie-4,
+    cookie-6,
+    cookie-7,
+    cookie-9,
+    cookie-12,
+    flower,
+    arch,
+}
+
+// Expressive geometric silhouette container (ideal for avatars, badges, and hero icons).
+export component M3ExpressiveShape inherits Rectangle {
+    in property <M3ShapeKind> kind: M3ShapeKind.soft-burst;
+    in property <color> fill: M3Theme.primary-container;
+    in property <color> stroke: transparent;
+    in property <length> stroke-width: 0px;
+
+    private property <length> size: min(root.width, root.height);
+
+    pure function radius(angle: float) -> float {
+        if (root.kind == M3ShapeKind.circle) {
+            return 1.0;
+        } else if (root.kind == M3ShapeKind.square) {
+            return 0.96 / pow(pow(abs(cos(angle * 1deg)), 5.0) + pow(abs(sin(angle * 1deg)), 5.0), 1.0 / 5.0);
+        } else if (root.kind == M3ShapeKind.pill) {
+            return 1.0 / pow(pow(abs(cos(angle * 1deg)), 3.5) + pow(abs(sin(angle * 1deg)) / 0.62, 3.5), 1.0 / 3.5);
+        } else if (root.kind == M3ShapeKind.oval) {
+            return 1.0 / sqrt(pow(cos(angle * 1deg), 2) + pow(sin(angle * 1deg) / 0.72, 2));
+        } else if (root.kind == M3ShapeKind.diamond) {
+            return 0.96 / pow(pow(abs(cos(angle * 1deg)), 1.35) + pow(abs(sin(angle * 1deg)), 1.35), 1.0 / 1.35);
+        } else if (root.kind == M3ShapeKind.pentagon) {
+            return 0.809 / cos((mod(mod(angle + 90, 72) + 72, 72) - 36) * 1deg);
+        } else if (root.kind == M3ShapeKind.gem) {
+            return 0.855 / cos((mod(mod(angle + 90, 60) + 60, 60) - 30) * 1deg);
+        } else if (root.kind == M3ShapeKind.sunny) {
+            return 0.82 + 0.18 * pow(abs(cos(angle * 4deg)), 1.5);
+        } else if (root.kind == M3ShapeKind.soft-burst) {
+            return 0.89 + 0.11 * cos(angle * 12deg);
+        } else if (root.kind == M3ShapeKind.cookie-4) {
+            return 0.90 + 0.10 * cos(angle * 4deg);
+        } else if (root.kind == M3ShapeKind.cookie-6) {
+            return 0.91 + 0.09 * cos(angle * 6deg);
+        } else if (root.kind == M3ShapeKind.cookie-7) {
+            return 0.92 + 0.08 * cos(angle * 7deg);
+        } else if (root.kind == M3ShapeKind.cookie-9) {
+            return 0.93 + 0.07 * cos(angle * 9deg);
+        } else if (root.kind == M3ShapeKind.cookie-12) {
+            return 0.94 + 0.06 * cos(angle * 12deg);
+        } else if (root.kind == M3ShapeKind.flower) {
+            return 0.78 + 0.22 * pow(abs(cos(angle * 4deg)), 0.75);
+        }
+        // Arch: dome top + flat squircle bottom.
+        let s = sin(angle * 1deg);
+        return s < 0 ? 1.0 : min(1.05, 0.94 / max(0.35, s));
+    }
+
+    pure function pt(angle: float) -> string {
+        let r = root.radius(angle) * 20;
+        let x = 24 + cos(angle * 1deg) * r;
+        let y = 24 + sin(angle * 1deg) * r;
+        return "\{x} \{y} ";
+    }
+
+    pure function pts(start: float) -> string {
+        return root.pt(start) + root.pt(start + 5) + root.pt(start + 10)
+            + root.pt(start + 15) + root.pt(start + 20) + root.pt(start + 25);
+    }
+
+    width: 48px;
+    height: 48px;
+    accessible-role: none;
+
+    Path {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: root.size;
+        height: root.size;
+        viewbox-width: 48;
+        viewbox-height: 48;
+        fill: root.fill;
+        stroke: root.stroke;
+        stroke-width: root.stroke-width;
+        commands: ("M " + root.pts(0) + root.pts(30) + root.pts(60)
+            + root.pts(90) + root.pts(120) + root.pts(150) + root.pts(180)
+            + root.pts(210) + root.pts(240) + root.pts(270) + root.pts(300)
+            + root.pts(330) + "Z").replace-all(",", ".");
+    }
+
+    @children
+}

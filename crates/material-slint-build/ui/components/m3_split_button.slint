@@ -1,0 +1,176 @@
+import { M3Density, M3Theme, M3Shape, M3Type, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Button, ButtonShape, ButtonVariant } from "m3_button.slint";
+import { M3MenuItem } from "m3_overflow_menu.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+// Material 3 Expressive split button combining a default primary action with a
+// connected trailing menu trigger that morphs and rotates when opened.
+export component M3SplitButton inherits Rectangle {
+    in property <string> label;
+    in property <M3Symbol> icon: M3Symbol.none;
+    in property <[M3MenuItem]> items;
+    in property <ButtonVariant> variant: ButtonVariant.filled;
+    in property <bool> enabled: true;
+    in property <length> control-height: M3Density.control-height;
+    in property <length> menu-width: 200px;
+    in property <string> menu-label: "More options";
+    callback primary-clicked();
+    callback item-clicked(int);
+
+    private property <bool> menu-open: false;
+    private property <color> bg: !root.enabled ? M3Theme.disabled-container
+        : root.variant == ButtonVariant.filled ? M3Theme.primary
+        : root.variant == ButtonVariant.tonal ? M3Theme.secondary-container
+        : root.variant == ButtonVariant.elevated ? M3Theme.surface-container-low
+        : root.variant == ButtonVariant.danger ? M3Theme.error-container
+        : transparent;
+    private property <color> fg: !root.enabled ? M3Theme.disabled-label
+        : root.variant == ButtonVariant.filled ? M3Theme.on-primary
+        : root.variant == ButtonVariant.tonal ? M3Theme.on-secondary-container
+        : root.variant == ButtonVariant.elevated ? M3Theme.primary
+        : root.variant == ButtonVariant.danger ? M3Theme.on-error-container
+        : M3Theme.on-surface;
+
+    height: root.control-height;
+    preferred-width: row.preferred-width;
+
+    row := HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        spacing: 2px;
+
+        M3Button {
+            label: root.label;
+            icon: root.icon;
+            variant: root.variant;
+            shape: ButtonShape.leading;
+            control-height: root.control-height;
+            enabled: root.enabled;
+            clicked => { root.primary-clicked(); }
+        }
+
+        M3Control {
+            width: max(36px, root.control-height);
+            height: root.control-height;
+            enabled: root.enabled && root.items.length > 0;
+            background: root.bg;
+            ink: root.fg;
+            outlined: root.variant == ButtonVariant.outlined;
+            border-top-left-radius: root.menu-open ? root.control-height / 2 : M3Shape.radius-xs;
+            border-bottom-left-radius: root.menu-open ? root.control-height / 2 : M3Shape.radius-xs;
+            border-top-right-radius: root.control-height / 2;
+            border-bottom-right-radius: root.control-height / 2;
+            animate border-top-left-radius, border-bottom-left-radius {
+                duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                easing: M3Motion.spatial-easing;
+            }
+            accessible-label: root.menu-label;
+            accessible-expandable: true;
+            accessible-expanded: root.menu-open;
+            clicked => {
+                if (root.enabled && root.items.length > 0) {
+                    root.menu-open = true;
+                    popup.show();
+                }
+            }
+
+            M3Icon {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 18px;
+                height: 18px;
+                symbol: M3Symbol.chevron_down;
+                ink: root.fg;
+                transform-rotation: root.menu-open ? 180deg : 0deg;
+                animate transform-rotation {
+                    duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                    easing: M3Motion.spatial-easing;
+                }
+            }
+        }
+    }
+
+    popup := PopupWindow {
+        x: root.width - root.menu-width;
+        y: root.height + 4px;
+        width: root.menu-width;
+        height: root.items.length * 36px + 8px;
+        close-policy: close-on-click-outside;
+        forward-focus: menu-focus;
+
+        menu-focus := FocusScope {
+            focus-changed-event => {
+                if (!self.has-focus) {
+                    root.menu-open = false;
+                }
+            }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    root.menu-open = false;
+                    popup.close();
+                    return accept;
+                }
+                return reject;
+            }
+
+            Rectangle {
+                background: M3Theme.surface-container-high;
+                border-color: M3Theme.outline-variant;
+                border-width: 1px;
+                border-radius: M3Shape.radius-sm;
+                clip: true;
+
+                VerticalLayout {
+                    x: 4px;
+                    y: 4px;
+                    width: parent.width - 8px;
+                    height: parent.height - 8px;
+
+                    for item[i] in root.items: M3Control {
+                        height: 36px;
+                        border-radius: 6px;
+                        enabled: item.enabled;
+                        hover-layer: M3Theme.secondary-container;
+                        ink: item.destructive ? M3Theme.error : M3Theme.on-surface;
+                        accessible-label: item.label;
+                        clicked => {
+                            root.menu-open = false;
+                            popup.close();
+                            if (item.enabled) {
+                                root.item-clicked(i);
+                            }
+                        }
+
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-right: 10px;
+                            spacing: 10px;
+
+                            if item.symbol != M3Symbol.none: VerticalLayout {
+                                alignment: center;
+                                width: 16px;
+                                M3Icon {
+                                    width: 16px;
+                                    height: 16px;
+                                    symbol: item.symbol;
+                                    ink: !item.enabled ? M3Theme.disabled-label : item.destructive ? M3Theme.error : M3Theme.on-surface-variant;
+                                }
+                            }
+
+                            Text {
+                                horizontal-stretch: 1;
+                                text: item.label;
+                                color: !item.enabled ? M3Theme.disabled-label : item.destructive ? M3Theme.error : M3Theme.on-surface;
+                                font-size: M3Type.label-large;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

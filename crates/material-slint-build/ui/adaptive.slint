@@ -1,0 +1,28 @@
+// Material 3 Adaptive window size classes.
+
+export enum M3WidthClass { compact, medium, expanded, large, extra-large }
+export enum M3HeightClass { compact, medium, expanded }
+
+export global M3Adaptive {
+    pure public function width-class(width: length) -> M3WidthClass {
+        return width < 600px ? M3WidthClass.compact
+            : width < 840px ? M3WidthClass.medium
+            : width < 1200px ? M3WidthClass.expanded
+            : width < 1600px ? M3WidthClass.large
+            : M3WidthClass.extra-large;
+    }
+
+    pure public function height-class(height: length) -> M3HeightClass {
+        return height < 480px ? M3HeightClass.compact
+            : height < 900px ? M3HeightClass.medium
+            : M3HeightClass.expanded;
+    }
+
+    pure public function is-compact(width: length) -> bool {
+        return width < 600px;
+    }
+
+    pure public function is-expanded(width: length) -> bool {
+        return width >= 840px;
+    }
+}

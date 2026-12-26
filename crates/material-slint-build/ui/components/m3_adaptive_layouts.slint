@@ -1,0 +1,161 @@
+import { M3Theme, M3BackGesture, M3Motion } from "../theme.slint";
+import { M3Adaptive, M3WidthClass } from "../adaptive.slint";
+import { M3NavDestination, M3NavigationBar, M3NavigationRail } from "m3_navigation.slint";
+import { M3PermanentDrawer } from "m3_drawer.slint";
+import { M3Dock } from "m3_dock.slint";
+import { M3Symbol } from "../icons.slint";
+
+// Adaptive navigation shell inspired by Material 3 NavigationSuiteScaffold.
+// Switches automatically between bottom bar/dock (compact), collapsed rail
+// (medium), expanded rail (expanded), and permanent drawer (large / extra-large).
+export component M3NavigationSuiteScaffold inherits Rectangle {
+    in property <[M3NavDestination]> destinations;
+    in property <int> selected: 0;
+    in property <bool> prefer-dock: false;
+    in property <string> header-title;
+    in property <M3Symbol> header-symbol: M3Symbol.star;
+    in property <string> drawer-section-label;
+    in property <Edges> insets;
+    callback chosen(int);
+
+    out property <M3WidthClass> width-class: M3Adaptive.width-class(root.width);
+    private property <bool> is-compact: root.width-class == M3WidthClass.compact;
+    private property <bool> is-large: root.width-class == M3WidthClass.large || root.width-class == M3WidthClass.extra-large;
+    private property <bool> is-expanded-rail: root.width-class == M3WidthClass.expanded;
+
+    background: M3Theme.surface;
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+
+        HorizontalLayout {
+            vertical-stretch: 1;
+
+            if !root.is-compact && !root.is-large: M3NavigationRail {
+                destinations: root.destinations;
+                selected: root.selected;
+                expanded: root.is-expanded-rail;
+                header-title: root.header-title;
+                header-symbol: root.header-symbol;
+                top-inset: root.insets.top;
+                left-inset: root.insets.left;
+                bottom-inset: root.insets.bottom;
+                chosen(i) => { root.chosen(i); }
+            }
+
+            if root.is-large: M3PermanentDrawer {
+                heading: root.header-title;
+                section-label: root.drawer-section-label;
+                destinations: root.destinations;
+                selected: root.selected;
+                insets: root.insets;
+                chosen(i) => { root.chosen(i); }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                clip: true;
+
+                @children
+
+                if root.is-compact && root.prefer-dock: M3Dock {
+                    x: 0px;
+                    y: parent.height - self.height - 6px;
+                    width: parent.width;
+                    destinations: root.destinations;
+                    selected: root.selected;
+                    floating: true;
+                    insets: root.insets;
+                    chosen(i) => { root.chosen(i); }
+                }
+            }
+        }
+
+        if root.is-compact && !root.prefer-dock: M3NavigationBar {
+            destinations: root.destinations;
+            selected: root.selected;
+            insets: root.insets;
+            chosen(i) => { root.chosen(i); }
+        }
+    }
+}
+
+// Primary list pane for canonical list-detail layouts. Always visible when
+// `two-pane` is true, or on compact screens while `detail-open` is false.
+export component M3MasterPane inherits Rectangle {
+    in property <bool> two-pane: true;
+    in property <bool> detail-open: false;
+    in property <length> pane-width: 320px;
+
+    visible: root.two-pane || !root.detail-open;
+    horizontal-stretch: root.two-pane ? 0 : 1;
+    preferred-width: root.two-pane ? root.pane-width : 0px;
+    min-width: root.two-pane ? root.pane-width : 0px;
+    max-width: root.two-pane ? root.pane-width : 100000px;
+    background: M3Theme.surface;
+    clip: true;
+
+    @children
+}
+
+// Detail pane for canonical list-detail layouts with live predictive-back
+// preview when displayed full-screen on compact windows.
+export component M3DetailPane inherits Rectangle {
+    in property <bool> two-pane: true;
+    in property <bool> detail-open: false;
+    in property <bool> back-preview: false;
+
+    private property <bool> preview-active: !root.two-pane && root.detail-open && root.back-preview && M3BackGesture.active;
+
+    visible: root.two-pane || root.detail-open;
+    horizontal-stretch: 1;
+    background: M3Theme.surface;
+    x: root.preview-active
+        ? M3BackGesture.dir * (min(120px, root.width * 0.28) * M3BackGesture.eased + min(180px, root.width * 0.35) * M3BackGesture.exit-progress)
+        : 0px;
+    y: root.preview-active ? M3BackGesture.vertical-shift : 0px;
+    border-radius: root.preview-active ? M3BackGesture.corner-radius : 0px;
+    drop-shadow-blur: root.preview-active ? 28px * M3BackGesture.eased : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000090 : #00000030;
+    clip: root.preview-active;
+
+    @children
+}
+
+// Secondary supporting pane for wide windows (hidden smoothly when closed or narrow).
+export component M3SupportingPane inherits Rectangle {
+    in property <bool> open: false;
+    in property <length> pane-width: 320px;
+
+    visible: root.open;
+    width: root.open ? root.pane-width : 0px;
+    min-width: root.open ? root.pane-width : 0px;
+    background: M3Theme.surface-container-low;
+    clip: true;
+
+    animate width {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spatial-easing;
+    }
+
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: 1px;
+        height: parent.height;
+        background: M3Theme.outline-variant.with-alpha(0.6);
+    }
+
+    VerticalLayout {
+        x: 1px;
+        y: 0px;
+        width: max(0px, parent.width - 1px);
+        height: parent.height;
+        padding: 16px;
+        spacing: 12px;
+        @children
+    }
+}

@@ -1,0 +1,115 @@
+import { M3Theme, M3Type, M3Shape } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export struct M3MenuItem {
+    label: string,
+    symbol: M3Symbol,
+    enabled: bool,
+    destructive: bool,
+}
+
+export component M3OverflowMenu inherits M3Control {
+    in property <string> label: "More actions";
+    in property <[M3MenuItem]> items;
+    in property <length> menu-width: 210px;
+    callback item-clicked(int);
+
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    hover-layer: M3Theme.surface-container-high;
+    ink: M3Theme.on-surface;
+    accessible-label: root.label;
+    accessible-expandable: true;
+    clicked => {
+        if (root.enabled && root.items.length > 0) {
+            popup.show();
+        }
+    }
+
+    M3Icon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 20px;
+        height: 20px;
+        symbol: M3Symbol.more_vert;
+        ink: root.enabled ? M3Theme.on-surface : M3Theme.disabled-label;
+    }
+
+    popup := PopupWindow {
+        x: root.width - root.menu-width;
+        y: root.height + 4px;
+        width: root.menu-width;
+        height: root.items.length * 36px + 8px;
+        close-policy: close-on-click-outside;
+        forward-focus: menu-focus;
+
+        menu-focus := FocusScope {
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    popup.close();
+                    return accept;
+                }
+                return reject;
+            }
+
+            Rectangle {
+                background: M3Theme.surface-container-high;
+                border-color: M3Theme.outline-variant;
+                border-width: 1px;
+                border-radius: M3Shape.radius-sm;
+                clip: true;
+
+                VerticalLayout {
+                    x: 4px;
+                    y: 4px;
+                    width: parent.width - 8px;
+                    height: parent.height - 8px;
+
+                    for item[i] in root.items: M3Control {
+                        height: 36px;
+                        border-radius: 6px;
+                        enabled: item.enabled;
+                        hover-layer: M3Theme.secondary-container;
+                        ink: item.destructive ? M3Theme.error : M3Theme.on-surface;
+                        accessible-label: item.label;
+                        clicked => {
+                            popup.close();
+                            if (item.enabled) {
+                                root.item-clicked(i);
+                            }
+                        }
+
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-right: 10px;
+                            spacing: 10px;
+
+                            if item.symbol != M3Symbol.none: VerticalLayout {
+                                alignment: center;
+                                width: 16px;
+                                M3Icon {
+                                    width: 16px;
+                                    height: 16px;
+                                    symbol: item.symbol;
+                                    ink: !item.enabled ? M3Theme.disabled-label : item.destructive ? M3Theme.error : M3Theme.on-surface-variant;
+                                }
+                            }
+
+                            Text {
+                                horizontal-stretch: 1;
+                                text: item.label;
+                                color: !item.enabled ? M3Theme.disabled-label : item.destructive ? M3Theme.error : M3Theme.on-surface;
+                                font-size: M3Type.label-large;
+                                font-weight: 500;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

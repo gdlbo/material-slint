@@ -1,0 +1,224 @@
+import { M3Density, M3Shape, M3Theme, M3Type, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export enum ButtonVariant { filled, tonal, elevated, outlined, text, danger }
+export enum ButtonShape { standalone, leading, middle, trailing }
+// Material 3 Expressive 5-size scale (auto uses M3Density.control-height).
+export enum ButtonSize { auto, xs, sm, md, lg, xl }
+
+export component M3Button inherits M3Control {
+    in property <string> label;
+    in property <M3Symbol> icon: M3Symbol.none;
+    in property <image> icon-source;
+    in property <ButtonVariant> variant: ButtonVariant.filled;
+    in property <ButtonShape> shape: ButtonShape.standalone;
+    in property <ButtonSize> size: ButtonSize.auto;
+    // M3 Expressive square default silhouette (morphs softer when pressed).
+    in property <bool> square: false;
+    in property <length> control-height: root.size == ButtonSize.xs ? 32px
+        : root.size == ButtonSize.sm ? 40px
+        : root.size == ButtonSize.md ? 56px
+        : root.size == ButtonSize.lg ? 96px
+        : root.size == ButtonSize.xl ? 136px
+        : M3Density.control-height;
+    in property <bool> fill: false;
+
+    private property <bool> has-icon: root.icon != M3Symbol.none || root.icon-source.width > 0;
+    private property <length> base-radius: root.square
+        ? (root.control-height < 40px ? M3Shape.radius-sm : root.control-height < 64px ? M3Shape.radius-md : M3Shape.radius-lg-increased)
+        : root.control-height / 2;
+    private property <length> pressed-radius: root.control-height < 40px ? M3Shape.radius-sm : root.control-height < 64px ? M3Shape.radius-md : M3Shape.radius-lg;
+    private property <length> outer-radius: root.is-pressed ? root.pressed-radius : root.base-radius;
+    private property <length> inner-radius: root.is-pressed ? M3Shape.radius-sm : M3Shape.radius-xs;
+    private property <length> left-radius: root.shape == ButtonShape.standalone || root.shape == ButtonShape.leading ? root.outer-radius : root.inner-radius;
+    private property <length> right-radius: root.shape == ButtonShape.standalone || root.shape == ButtonShape.trailing ? root.outer-radius : root.inner-radius;
+    private property <length> icon-size: root.control-height >= 96px ? 32px
+        : root.control-height >= 56px ? 24px
+        : M3Density.touch-mode ? 20px : 16px;
+    private property <length> pad-h: root.control-height >= 96px ? 32px
+        : root.control-height >= 56px ? 24px
+        : M3Density.touch-mode ? 16px : 12px;
+    private property <length> icon-slot: root.has-icon ? self.icon-size + 8px : 0px;
+
+    accessible-label: root.label;
+    min-height: max(root.control-height, content.preferred-height);
+    min-width: root.fill ? 40px : caption.preferred-width + root.icon-slot + root.pad-h * 2;
+    preferred-width: root.fill ? 0px : self.min-width;
+
+    border-top-left-radius: root.left-radius;
+    border-bottom-left-radius: root.left-radius;
+    border-top-right-radius: root.right-radius;
+    border-bottom-right-radius: root.right-radius;
+    animate border-top-left-radius, border-bottom-left-radius, border-top-right-radius, border-bottom-right-radius {
+        duration: M3Motion.reduced-motion ? 0ms : root.is-pressed ? M3Motion.effects-fast : M3Motion.spatial-fast;
+        easing: M3Motion.spatial-easing;
+    }
+
+    drop-shadow-blur: root.enabled && root.variant == ButtonVariant.elevated ? (root.is-pressed ? 2px : 6px) : 0px;
+    drop-shadow-offset-y: root.enabled && root.variant == ButtonVariant.elevated ? (root.is-pressed ? 1px : 2px) : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000070 : #00000024;
+
+    background: !root.enabled
+        ? (root.variant == ButtonVariant.text || root.variant == ButtonVariant.outlined ? transparent : M3Theme.disabled-container)
+        : root.variant == ButtonVariant.filled ? M3Theme.primary
+        : root.variant == ButtonVariant.tonal ? M3Theme.secondary-container
+        : root.variant == ButtonVariant.elevated ? M3Theme.surface-container-low
+        : root.variant == ButtonVariant.danger ? M3Theme.error-container
+        : transparent;
+    ink: !root.enabled ? M3Theme.disabled-label
+        : root.variant == ButtonVariant.filled ? M3Theme.on-primary
+        : root.variant == ButtonVariant.tonal ? M3Theme.on-secondary-container
+        : root.variant == ButtonVariant.elevated ? M3Theme.primary
+        : root.variant == ButtonVariant.danger ? M3Theme.on-error-container
+        : root.variant == ButtonVariant.outlined ? M3Theme.on-surface
+        : M3Theme.primary;
+    outlined: root.variant == ButtonVariant.outlined;
+
+    content := HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        alignment: center;
+        spacing: 8px;
+        padding-left: root.pad-h;
+        padding-right: root.pad-h;
+        padding-top: 6px;
+        padding-bottom: 6px;
+
+        if root.has-icon: VerticalLayout {
+            alignment: center;
+            M3Icon {
+                width: root.icon-size;
+                height: root.icon-size;
+                symbol: root.icon;
+                source: root.icon-source;
+                ink: root.ink;
+            }
+        }
+
+        caption := Text {
+            horizontal-stretch: root.fill ? 1 : 0;
+            text: root.label;
+            color: root.ink;
+            font-size: root.control-height >= 96px ? M3Type.headline-small
+                : root.control-height >= 56px ? M3Type.title-medium
+                : M3Type.label-large;
+            font-weight: M3Type.label-large-weight;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// Material 3 Expressive connected button group with automatic leading/middle/trailing shapes.
+export component M3ButtonGroup inherits Rectangle {
+    in property <[string]> options;
+    in property <int> selected: -1;
+    in property <ButtonVariant> selected-variant: ButtonVariant.filled;
+    in property <ButtonVariant> unselected-variant: ButtonVariant.tonal;
+    in property <ButtonSize> size: ButtonSize.auto;
+    in property <bool> enabled: true;
+    callback chosen(int);
+
+    preferred-height: row.preferred-height;
+
+    row := HorizontalLayout {
+        spacing: 3px;
+        for option[i] in root.options: M3Button {
+            horizontal-stretch: 1;
+            fill: true;
+            label: option;
+            size: root.size;
+            enabled: root.enabled;
+            variant: i == root.selected ? root.selected-variant : root.unselected-variant;
+            shape: root.options.length <= 1 ? ButtonShape.standalone
+                : i == 0 ? ButtonShape.leading
+                : i == root.options.length - 1 ? ButtonShape.trailing
+                : ButtonShape.middle;
+            clicked => { root.chosen(i); }
+        }
+    }
+}
+
+// Material 3 Expressive stateful toggle button that morphs between rounded-square
+// (unchecked) and full pill (checked) shapes.
+export component M3ToggleButton inherits M3Control {
+    in property <string> label;
+    in property <M3Symbol> icon: M3Symbol.none;
+    in property <image> icon-source;
+    in property <bool> checked: false;
+    in property <ButtonVariant> variant: ButtonVariant.tonal;
+    in property <ButtonSize> size: ButtonSize.auto;
+    in property <length> control-height: root.size == ButtonSize.xs ? 32px
+        : root.size == ButtonSize.sm ? 40px
+        : root.size == ButtonSize.md ? 56px
+        : root.size == ButtonSize.lg ? 96px
+        : root.size == ButtonSize.xl ? 136px
+        : M3Density.control-height;
+    callback toggled(bool);
+
+    private property <bool> has-icon: root.icon != M3Symbol.none || root.icon-source.width > 0;
+    private property <length> target-radius: root.checked ? root.control-height / 2 : (root.control-height < 40px ? M3Shape.radius-sm : M3Shape.radius-md);
+    private property <length> pad-h: M3Density.touch-mode ? 16px : 12px;
+    private property <length> icon-size: M3Density.touch-mode ? 20px : 16px;
+    private property <length> icon-slot: root.has-icon ? self.icon-size + 8px : 0px;
+
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    min-height: max(root.control-height, row.preferred-height);
+    min-width: caption.preferred-width + root.icon-slot + root.pad-h * 2;
+    preferred-width: self.min-width;
+
+    border-radius: root.is-pressed ? M3Shape.radius-sm : root.target-radius;
+    animate border-radius {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spatial-easing;
+    }
+
+    outlined: root.variant == ButtonVariant.outlined && !root.checked;
+    background: !root.enabled ? M3Theme.disabled-container
+        : root.checked ? M3Theme.primary
+        : root.variant == ButtonVariant.elevated ? M3Theme.surface-container-low
+        : root.variant == ButtonVariant.outlined || root.variant == ButtonVariant.text ? transparent
+        : M3Theme.surface-container-highest;
+    ink: !root.enabled ? M3Theme.disabled-label
+        : root.checked ? M3Theme.on-primary
+        : M3Theme.on-surface-variant;
+
+    clicked => { root.toggled(!root.checked); }
+
+    row := HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        alignment: center;
+        spacing: 8px;
+        padding-left: root.pad-h;
+        padding-right: root.pad-h;
+
+        if root.has-icon: VerticalLayout {
+            alignment: center;
+            M3Icon {
+                width: root.icon-size;
+                height: root.icon-size;
+                symbol: root.icon;
+                source: root.icon-source;
+                ink: root.ink;
+            }
+        }
+
+        caption := Text {
+            text: root.label;
+            color: root.ink;
+            font-size: M3Type.label-large;
+            font-weight: root.checked ? M3Type.label-large-emphasized-weight : M3Type.label-large-weight;
+            vertical-alignment: center;
+        }
+    }
+}

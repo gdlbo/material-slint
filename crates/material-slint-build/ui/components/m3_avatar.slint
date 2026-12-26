@@ -1,0 +1,83 @@
+import { M3Theme, M3Type } from "../theme.slint";
+import { M3ShapeKind, M3ExpressiveShape } from "m3_shapes.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+// Material 3 & Expressive avatar supporting photo, icon, or initials monogram
+// inside either a circle or any `M3ShapeKind` silhouette.
+export component M3Avatar inherits Rectangle {
+    in property <image> photo;
+    in property <M3Symbol> symbol: M3Symbol.none;
+    in property <string> initials;
+    in property <length> size: 40px;
+    in property <color> container: M3Theme.primary-container;
+    in property <color> ink: M3Theme.on-primary-container;
+    in property <M3ShapeKind> shape: M3ShapeKind.circle;
+    in property <string> label;
+
+    width: root.size;
+    height: root.size;
+    accessible-role: image;
+    accessible-label: root.label;
+
+    if root.shape == M3ShapeKind.circle: Rectangle {
+        width: parent.width;
+        height: parent.height;
+        border-radius: root.size / 2;
+        background: root.container;
+        clip: true;
+
+        if root.photo.width > 0: Image {
+            width: parent.width;
+            height: parent.height;
+            source: root.photo;
+            image-fit: cover;
+        }
+
+        if root.photo.width == 0 && root.symbol != M3Symbol.none: M3Icon {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: root.size * 0.55;
+            height: self.width;
+            symbol: root.symbol;
+            ink: root.ink;
+        }
+
+        if root.photo.width == 0 && root.symbol == M3Symbol.none && root.initials != "": Text {
+            width: parent.width;
+            height: parent.height;
+            text: root.initials;
+            color: root.ink;
+            font-size: max(11px, root.size * 0.38);
+            font-weight: M3Type.title-medium-weight;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    if root.shape != M3ShapeKind.circle: M3ExpressiveShape {
+        width: parent.width;
+        height: parent.height;
+        kind: root.shape;
+        fill: root.container;
+
+        if root.symbol != M3Symbol.none: M3Icon {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: root.size * 0.48;
+            height: self.width;
+            symbol: root.symbol;
+            ink: root.ink;
+        }
+
+        if root.symbol == M3Symbol.none && root.initials != "": Text {
+            width: parent.width;
+            height: parent.height;
+            text: root.initials;
+            color: root.ink;
+            font-size: max(11px, root.size * 0.34);
+            font-weight: M3Type.title-medium-weight;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}

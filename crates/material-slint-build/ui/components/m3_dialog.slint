@@ -1,0 +1,379 @@
+import { M3Theme, M3Shape, M3Type, M3Motion, M3BackGesture, M3Title, M3Body } from "../theme.slint";
+import { M3Button, ButtonVariant } from "m3_button.slint";
+import { M3IconButton } from "m3_icon_button.slint";
+import { M3ScrollView } from "m3_scroll_view.slint";
+import { M3Sheet } from "m3_sheet.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+// Centered confirmation dialog (desktop convention) with focus trap.
+export component M3Dialog inherits Rectangle {
+    in property <string> heading;
+    in property <string> detail;
+    in property <string> confirm-label: "Confirm";
+    in property <string> cancel-label: "Cancel";
+    in property <M3Symbol> icon: M3Symbol.warning;
+    in property <bool> destructive: false;
+    in property <bool> ready: true;
+    in property <bool> dismissible: true;
+
+    private property <bool> entered;
+
+    callback cancelled();
+    callback confirmed();
+
+    background: M3Theme.scrim;
+    accessible-role: region;
+    accessible-label: root.heading;
+    accessible-description: root.detail;
+    forward-focus: cancel;
+
+    Timer {
+        running: !root.entered;
+        interval: 16ms;
+        triggered => {
+            root.entered = true;
+        }
+    }
+
+    FocusScope {
+        width: parent.width;
+        height: parent.height;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+
+        TouchArea {
+            clicked => {
+                if (root.dismissible) {
+                    root.cancelled();
+                }
+            }
+        }
+
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.cancelled();
+                return accept;
+            }
+            if (event.text == Key.Tab || event.text == Key.Backtab) {
+                if (confirm.has-focus || !root.ready) {
+                    cancel.focus();
+                } else {
+                    confirm.focus();
+                }
+                return accept;
+            }
+            return reject;
+        }
+
+        Rectangle {
+            width: min(416px, parent.width - 32px);
+            height: dialog-content.preferred-height;
+            border-radius: M3Shape.radius-xl;
+            background: M3Theme.surface-container-high;
+            opacity: root.entered ? 1 : 0;
+            y: (parent.height - self.height) / 2 + (root.entered ? 0px : 14px);
+            animate opacity {
+                duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects;
+                easing: M3Motion.standard-ease;
+            }
+            animate y {
+                duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                easing: M3Motion.emphasized;
+            }
+
+            dialog-content := VerticalLayout {
+                padding: 24px;
+                spacing: 12px;
+
+                if root.icon != M3Symbol.none: HorizontalLayout {
+                    alignment: center;
+
+                    Rectangle {
+                        width: 44px;
+                        height: 44px;
+                        border-radius: 14px;
+                        background: root.destructive ? M3Theme.error-container : M3Theme.primary-container;
+
+                        M3Icon {
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            width: 22px;
+                            height: 22px;
+                            symbol: root.icon;
+                            ink: root.destructive ? M3Theme.on-error-container : M3Theme.on-primary-container;
+                        }
+                    }
+                }
+
+                M3Title {
+                    text: root.heading;
+                    font-size: M3Type.title-medium;
+                    horizontal-alignment: center;
+                }
+
+                M3Body {
+                    text: root.detail;
+                    wrap: word-wrap;
+                    horizontal-alignment: center;
+                }
+
+                HorizontalLayout {
+                    alignment: end;
+                    padding-top: 4px;
+                    spacing: 8px;
+
+                    cancel := M3Button {
+                        label: root.cancel-label;
+                        variant: ButtonVariant.text;
+                        clicked => {
+                            root.cancelled();
+                        }
+                    }
+
+                    confirm := M3Button {
+                        label: root.confirm-label;
+                        variant: ButtonVariant.filled;
+                        background: !root.ready ? M3Theme.disabled-container : root.destructive ? M3Theme.error : M3Theme.primary;
+                        ink: !root.ready ? M3Theme.disabled-label : root.destructive ? M3Theme.on-error : M3Theme.on-primary;
+                        enabled: root.ready;
+                        clicked => {
+                            root.confirmed();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Confirmation presented as a predictive-back-aware modal bottom sheet.
+export component M3SheetDialog inherits Rectangle {
+    in property <bool> open;
+    in property <bool> back-preview: false;
+    in property <Edges> insets;
+    in property <string> heading;
+    in property <string> detail;
+    in property <string> confirm-label: "Confirm";
+    in property <string> cancel-label: "Cancel";
+    in property <M3Symbol> icon: M3Symbol.warning;
+    in property <bool> destructive: false;
+    in property <bool> ready: true;
+    in property <bool> dismissible: true;
+
+    callback cancelled();
+    callback confirmed();
+
+    FocusScope {
+        width: parent.width;
+        height: parent.height;
+        enabled: root.open;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+
+        key-pressed(event) => {
+            if (event.text == Key.Tab || event.text == Key.Backtab) {
+                if (cancel.has-focus && root.ready) {
+                    confirm.focus();
+                } else {
+                    cancel.focus();
+                }
+                return accept;
+            }
+            return reject;
+        }
+
+        M3Sheet {
+            width: parent.width;
+            height: parent.height;
+            open: root.open;
+            back-preview: root.back-preview;
+            insets: root.insets;
+            label: root.heading;
+            closed => {
+                root.cancelled();
+            }
+
+            VerticalLayout {
+                spacing: 12px;
+                alignment: center;
+
+                if root.icon != M3Symbol.none: HorizontalLayout {
+                    alignment: center;
+
+                    Rectangle {
+                        width: 56px;
+                        height: 56px;
+                        border-radius: 28px;
+                        background: root.destructive ? M3Theme.error-container : M3Theme.secondary-container;
+
+                        M3Icon {
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            width: 28px;
+                            height: 28px;
+                            symbol: root.icon;
+                            ink: root.destructive ? M3Theme.on-error-container : M3Theme.on-secondary-container;
+                        }
+                    }
+                }
+
+                Text {
+                    text: root.heading;
+                    color: M3Theme.on-surface;
+                    font-size: M3Type.headline-small;
+                    font-weight: 600;
+                    wrap: word-wrap;
+                    horizontal-alignment: center;
+                }
+
+                Text {
+                    text: root.detail;
+                    color: M3Theme.on-surface-variant;
+                    font-size: M3Type.body-medium;
+                    wrap: word-wrap;
+                    horizontal-alignment: center;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                padding-top: 12px;
+                padding-bottom: 8px;
+
+                cancel := M3Button {
+                    horizontal-stretch: 1;
+                    fill: true;
+                    control-height: 52px;
+                    label: root.cancel-label;
+                    variant: ButtonVariant.tonal;
+                    enabled: root.open;
+                    clicked => {
+                        root.cancelled();
+                    }
+                }
+
+                confirm := M3Button {
+                    horizontal-stretch: 1;
+                    fill: true;
+                    control-height: 52px;
+                    label: root.confirm-label;
+                    variant: ButtonVariant.filled;
+                    background: !root.ready ? M3Theme.disabled-container : root.destructive ? M3Theme.error : M3Theme.primary;
+                    ink: !root.ready ? M3Theme.disabled-label : root.destructive ? M3Theme.on-error : M3Theme.on-primary;
+                    enabled: root.ready && root.open;
+                    clicked => {
+                        root.confirmed();
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Material 3 full-screen dialog with top header bar, save/action button,
+// scrollable body, Escape/Back dismissal, and predictive-back preview.
+export component M3FullScreenDialog inherits Rectangle {
+    in property <bool> open: false;
+    in property <bool> back-preview: false;
+    in property <Edges> insets;
+    in property <string> heading;
+    in property <string> action-label: "Save";
+    in property <bool> action-enabled: true;
+    in property <string> close-label: "Close";
+    callback cancelled();
+    callback confirmed();
+
+    private property <bool> back-active: root.open && root.back-preview && M3BackGesture.active;
+
+    visible: root.open;
+    background: M3Theme.surface;
+    x: root.back-active
+        ? M3BackGesture.dir * (min(120px, root.width * 0.28) * M3BackGesture.eased + min(180px, root.width * 0.35) * M3BackGesture.exit-progress)
+        : 0px;
+    opacity: root.back-active ? 1 - M3BackGesture.exit-progress : 1;
+    border-radius: root.back-active ? M3Shape.radius-xl-increased * M3BackGesture.eased : 0px;
+    drop-shadow-blur: root.back-active ? 28px * M3BackGesture.eased : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000090 : #00000030;
+    clip: root.back-active;
+    accessible-role: region;
+    accessible-label: root.heading;
+
+    changed open => {
+        if (root.open) {
+            dialog-focus.focus();
+        }
+    }
+
+    dialog-focus := FocusScope {
+        width: parent.width;
+        height: parent.height;
+        enabled: root.open;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.cancelled();
+                return accept;
+            }
+            return reject;
+        }
+
+        VerticalLayout {
+            x: root.insets.left;
+            y: root.insets.top;
+            width: max(0px, parent.width - root.insets.left - root.insets.right);
+            height: max(0px, parent.height - root.insets.top - root.insets.bottom);
+
+            HorizontalLayout {
+                height: 56px;
+                padding-left: 8px;
+                padding-right: 12px;
+                spacing: 8px;
+
+                VerticalLayout {
+                    alignment: center;
+                    M3IconButton {
+                        icon: M3Symbol.close;
+                        label: root.close-label;
+                        clicked => { root.cancelled(); }
+                    }
+                }
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.heading;
+                    color: M3Theme.on-surface;
+                    font-size: M3Type.title-large;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    M3Button {
+                        label: root.action-label;
+                        variant: ButtonVariant.text;
+                        enabled: root.action-enabled;
+                        clicked => { root.confirmed(); }
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: M3Theme.outline-variant.with-alpha(0.6);
+            }
+
+            M3ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 14px;
+                    @children
+                }
+            }
+        }
+    }
+}

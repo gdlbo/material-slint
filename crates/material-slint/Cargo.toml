@@ -3,10 +3,13 @@ name = "material-slint"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Material 3 Expressive components, Material You dynamic color, and predictive back gesture support for Slint"
+description = "Material 3 Expressive runtime helpers, HCT color schemes, and predictive back support for Slint"
+keywords = ["slint", "material", "material3", "android", "gui"]
+categories = ["gui", "os::android-apis"]
 
 [features]
-default = []
+default = ["scheme"]
+scheme = []
 slint-runtime = ["dep:slint"]
 android = ["dep:jni", "dep:ndk-context", "slint-runtime"]
 

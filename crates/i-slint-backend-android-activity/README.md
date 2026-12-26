@@ -1,14 +1,14 @@
-# Patched `i-slint-backend-android-activity` (Slint 1.19.1)
+# Patched `i-slint-backend-android-activity`
 
 This crate is a patched fork of Slint's internal
-`i-slint-backend-android-activity` crate (`1.19.1`) intended to be wired into
+`i-slint-backend-android-activity` crate intended to be wired into
 Android consumer apps via `[patch.crates-io]`.
 
 It retains Slint's original license (`GPL-3.0-only OR
 LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0`); see
 [`LICENSES/`](LICENSES/).
 
-## Patches over upstream `1.19.1`
+## Patches over upstream
 
 1. **Kotlin helper compiled from app/library sources**:
    `javahelper.rs` resolves `dev.slint.android.SlintAndroidJavaHelper` directly
@@ -36,8 +36,8 @@ In your Android Rust crate's `Cargo.toml`:
 
 ```toml
 [dependencies]
-slint = { version = "1.19.1", default-features = false, features = ["std", "accessibility", "compat-1-2"] }
-i-slint-backend-android-activity = { version = "1.19.1", features = ["aa-06", "game-activity"] }
+slint = { version = "<slint-version>", default-features = false, features = ["std", "accessibility", "compat-1-2"] } # match Cargo.toml in this directory
+i-slint-backend-android-activity = { version = "<slint-version>", features = ["aa-06", "game-activity"] }
 
 [patch.crates-io]
 i-slint-backend-android-activity = { path = "../material-slint/crates/i-slint-backend-android-activity" }

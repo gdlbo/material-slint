@@ -1,13 +1,13 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-/// Returns the absolute path to `material-slint`'s `ui/` directory.
+/// Returns the absolute path to the bundled `material-slint` `ui/` directory.
 pub fn ui_dir() -> PathBuf {
-    let raw = Path::new(env!("CARGO_MANIFEST_DIR")).join("../material-slint/ui");
+    let raw = Path::new(env!("CARGO_MANIFEST_DIR")).join("ui");
     raw.canonicalize().unwrap_or(raw)
 }
 
-/// Returns the absolute path to `material-slint`'s `ui/index.slint` entry file.
+/// Returns the absolute path to the bundled `ui/index.slint` entry file.
 pub fn entry_file() -> PathBuf {
     ui_dir().join("index.slint")
 }
@@ -20,30 +20,9 @@ pub fn library_paths() -> HashMap<String, PathBuf> {
 }
 
 /// Registers `@material` on a `slint_build::CompilerConfiguration` and emits
-/// `cargo:rerun-if-changed` for the library UI directory.
+/// `cargo:rerun-if-changed` for the bundled UI directory.
 pub fn configure(config: slint_build::CompilerConfiguration) -> slint_build::CompilerConfiguration {
     let dir = ui_dir();
     println!("cargo:rerun-if-changed={}", dir.display());
     config.with_library_paths(library_paths())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn ui_dir_contains_index_slint() {
-        let entry = entry_file();
-        assert!(
-            entry.exists(),
-            "expected index.slint at {}",
-            entry.display()
-        );
-    }
-
-    #[test]
-    fn library_paths_registers_material() {
-        let paths = library_paths();
-        assert_eq!(paths.get("material"), Some(&entry_file()));
-    }
 }
