@@ -20,7 +20,7 @@ Guide for AI coding agents working inside `material-slint` **or** integrating `m
 | `crates/i-slint-backend-android-activity/` | Patched Slint Android backend (excluded from workspace; consumed via `[patch.crates-io]`) |
 | `android/` | Android Gradle library module (`dev.materialslint.android.*` + patched `dev.slint.android.SlintAndroidJavaHelper`) |
 | `examples/gallery/` | Desktop showcase app, HCT scheme tester, predictive-back simulator, and headless `i-slint-backend-testing` behavioral tests |
-| `docs/` | Integration and reference guides: `getting-started.md`, `android.md`, `components.md`, `predictive-back.md` |
+| `web/` | [Material Slint documentation](https://gdlbo.github.io/material-slint/) source: integration guides in `guide/`, design tokens in `foundations/`, component reference in `components/` |
 
 ## Material 3 Expressive Design Contract
 

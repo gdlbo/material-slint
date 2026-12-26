@@ -1,0 +1,721 @@
+:root {
+  --vp-c-brand-1: #415f91;
+  --vp-c-brand-2: #344f7d;
+  --vp-c-brand-3: #284777;
+  --vp-c-brand-soft: rgba(65, 95, 145, 0.12);
+  --vp-c-divider: #cdd3df;
+  --vp-c-gutter: #cdd3df;
+
+  --m3-surface-low: #ffffff;
+  --m3-surface-high: #e2e6ef;
+  --m3-surface-highest: #d8dde8;
+  --m3-primary-container: #d6e3ff;
+  --m3-on-primary-container: #001b3e;
+  --m3-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --vp-home-hero-name-color: var(--vp-c-text-1);
+  --vp-home-hero-name-background: none;
+  --vp-home-hero-image-background-image: none;
+  --vp-home-hero-image-filter: none;
+
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: var(--vp-c-brand-1);
+  --vp-button-brand-hover-bg: var(--vp-c-brand-2);
+  --vp-button-brand-active-bg: var(--vp-c-brand-3);
+}
+
+.dark {
+  --vp-c-bg: #111318;
+  --vp-c-bg-alt: #181b22;
+  --vp-c-bg-soft: #1f232c;
+  --vp-c-bg-elv: #272c37;
+  --vp-c-divider: #323846;
+  --vp-c-gutter: #323846;
+
+  --m3-surface-low: #181b22;
+  --m3-surface-high: #272c37;
+  --m3-surface-highest: #313745;
+  --m3-primary-container: #284777;
+  --m3-on-primary-container: #d6e3ff;
+
+  --vp-c-brand-1: #aac7ff;
+  --vp-c-brand-2: #c4d9ff;
+  --vp-c-brand-3: #8db3fa;
+  --vp-c-brand-soft: rgba(170, 199, 255, 0.14);
+
+  --vp-button-brand-text: #0a305f;
+  --vp-button-brand-bg: #aac7ff;
+  --vp-button-brand-hover-bg: #c4d9ff;
+  --vp-button-brand-active-bg: #8db3fa;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+/* M3 Expressive Buttons */
+.VPButton {
+  border-radius: 999px;
+  transition:
+    border-radius 0.24s var(--m3-spring),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.VPButton:hover {
+  border-radius: 16px;
+}
+
+.VPButton:active {
+  border-radius: 12px;
+}
+
+/* Local search trigger */
+#local-search .DocSearch-Button {
+  height: 44px;
+  width: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  background: var(--m3-surface-high);
+  transition:
+    border-radius 0.24s var(--m3-spring),
+    background-color 0.16s ease;
+}
+
+#local-search .DocSearch-Button:hover {
+  border-radius: 16px;
+  background: var(--m3-surface-highest);
+}
+
+#local-search .DocSearch-Button:active {
+  border-radius: 12px;
+}
+
+#local-search .DocSearch-Search-Icon {
+  top: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  color: var(--vp-c-text-1);
+}
+
+@media (min-width: 768px) {
+  #local-search .DocSearch-Button {
+    width: clamp(11.5rem, 16vw, 15rem);
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px 0 16px;
+  }
+
+  #local-search .DocSearch-Button-Container {
+    gap: 10px;
+  }
+
+  #local-search .DocSearch-Button-Placeholder {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    color: var(--vp-c-text-1);
+  }
+
+  #local-search .DocSearch-Button-Keys {
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--m3-surface-low);
+    color: var(--vp-c-text-2);
+  }
+
+  #local-search .DocSearch-Button-Key {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 11px;
+    line-height: 18px;
+  }
+
+  #local-search .DocSearch-Button-Key:first-child {
+    display: flex;
+    align-items: center;
+  }
+
+  #local-search .DocSearch-Button-Key:first-child::after {
+    font-size: 11px;
+  }
+}
+
+/* VitePress teleports local search outside the site layout. */
+body .VPLocalSearchBox > .shell {
+  width: min(calc(100% - 48px), 38rem);
+  max-height: min(34rem, calc(100dvh - 112px));
+  margin: 72px auto auto;
+  padding: 12px;
+  gap: 8px;
+  border-radius: 24px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--m3-surface-low);
+  --vp-local-search-result-bg: var(--m3-surface-low);
+  --vp-local-search-result-selected-bg: var(--m3-surface-high);
+}
+
+body .VPLocalSearchBox .search-bar {
+  flex-shrink: 0;
+  min-height: 52px;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: var(--vp-c-bg-soft);
+  transition: background-color 0.16s ease;
+}
+
+body .VPLocalSearchBox .search-bar:focus-within {
+  border-color: var(--vp-c-divider);
+  background: var(--m3-surface-high);
+}
+
+body .VPLocalSearchBox .search-input {
+  min-width: 0;
+  padding: 8px 4px;
+  font-size: 16px;
+}
+
+body .VPLocalSearchBox .search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+body .VPLocalSearchBox .search-input::selection {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+body .VPLocalSearchBox .search-actions {
+  gap: 2px;
+}
+
+body .VPLocalSearchBox .search-actions button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 22px;
+  transition:
+    border-radius 0.2s var(--m3-spring),
+    background-color 0.14s ease;
+}
+
+body .VPLocalSearchBox .search-actions button:not(:disabled):hover {
+  border-radius: 16px;
+  background: var(--vp-c-brand-soft);
+}
+
+body .VPLocalSearchBox .search-actions button:not(:disabled):active {
+  border-radius: 12px;
+}
+
+body .VPLocalSearchBox .toggle-layout-button.detailed-list {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+body .VPLocalSearchBox .results {
+  min-height: 0;
+  gap: 2px;
+  scrollbar-width: thin;
+}
+
+body .VPLocalSearchBox .results:empty {
+  display: none;
+}
+
+body .VPLocalSearchBox a.result {
+  --m3-focus-offset: -3px;
+  position: relative;
+  min-height: 42px;
+  padding: 8px 12px 8px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--vp-local-search-result-bg);
+  line-height: 1.4;
+  transition:
+    border-radius 0.22s var(--m3-spring),
+    background-color 0.14s ease;
+}
+
+body .VPLocalSearchBox a.result > div {
+  margin: 0;
+}
+
+body .VPLocalSearchBox a.result.selected {
+  border-radius: 12px;
+}
+
+body .VPLocalSearchBox a.result.selected::before {
+  content: '';
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--vp-c-brand-1);
+}
+
+body .VPLocalSearchBox a.result:hover {
+  border-radius: 16px;
+}
+
+body .VPLocalSearchBox a.result:active {
+  border-radius: 8px;
+}
+
+body .VPLocalSearchBox .titles {
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 2px;
+  padding: 0;
+}
+
+body .VPLocalSearchBox .title-icon {
+  display: none;
+}
+
+body .VPLocalSearchBox .title {
+  min-width: 0;
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+body .VPLocalSearchBox .title.main {
+  order: -1;
+  color: var(--vp-c-text-1);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+body .VPLocalSearchBox .title .local-search-icon {
+  font-size: 12px;
+}
+
+body .VPLocalSearchBox .title:has(+ .title.main) .local-search-icon {
+  display: none;
+}
+
+body .VPLocalSearchBox .result mark {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--vp-c-brand-1);
+  text-underline-offset: 3px;
+}
+
+body .VPLocalSearchBox .no-results {
+  padding: 24px 12px;
+  color: var(--vp-c-text-2);
+  overflow-wrap: anywhere;
+}
+
+body .VPLocalSearchBox .search-keyboard-shortcuts {
+  flex-shrink: 0;
+  padding: 8px 4px 0;
+  border-top: 1px solid var(--vp-c-divider);
+  color: var(--vp-c-text-2);
+  opacity: 1;
+}
+
+body .VPLocalSearchBox .search-keyboard-shortcuts kbd {
+  border-radius: 6px;
+  border: 0;
+  background: var(--m3-surface-high);
+  box-shadow: none;
+}
+
+@media (min-width: 768px) and (max-height: 480px) {
+  body .VPLocalSearchBox > .shell {
+    max-height: calc(100dvh - 24px);
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  body .VPLocalSearchBox > .shell {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 12px;
+    border: 0;
+    border-radius: 0;
+  }
+
+  body .VPLocalSearchBox .search-bar {
+    padding-inline: 4px;
+  }
+
+  body .VPLocalSearchBox .search-bar > label {
+    position: absolute;
+  }
+
+  body .VPLocalSearchBox a.result {
+    min-height: 48px;
+  }
+
+  body .VPLocalSearchBox .title.main {
+    flex-basis: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  body .VPLocalSearchBox .search-actions.before {
+    display: none;
+  }
+}
+
+/* Sidebar destinations and collapsible groups */
+.VPSidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--vp-c-divider) transparent;
+}
+
+#VPSidebarNav .group + .group {
+  border-top: 0;
+  padding-top: 8px;
+}
+
+#VPSidebarNav .VPSidebarItem.level-0 {
+  padding-bottom: 12px;
+}
+
+#VPSidebarNav .VPSidebarItem.level-0 > .item > .text {
+  padding-inline-start: 12px;
+}
+
+#VPSidebarNav .VPSidebarItem > .item > .caret {
+  margin-inline-end: 0;
+}
+
+#VPSidebarNav .VPSidebarItem > .item > .link,
+#VPSidebarNav .VPSidebarItem.collapsible:not(.is-link) > .item {
+  min-height: 40px;
+  border-radius: 10px;
+  transition:
+    border-radius 0.22s var(--m3-spring),
+    background-color 0.16s ease;
+}
+
+#VPSidebarNav .VPSidebarItem > .item > .link {
+  margin-block: 1px;
+  padding-inline: 12px;
+}
+
+#VPSidebarNav .VPSidebarItem > .item > .link:hover,
+#VPSidebarNav .VPSidebarItem.collapsible:not(.is-link) > .item:hover {
+  border-radius: 16px;
+  background: var(--vp-c-brand-soft);
+}
+
+#VPSidebarNav .VPSidebarItem.is-active > .item > .link {
+  border-radius: 24px;
+  background: var(--m3-primary-container);
+}
+
+#VPSidebarNav .VPSidebarItem.is-active > .item > .link:hover {
+  border-radius: 16px;
+}
+
+#VPSidebarNav .VPSidebarItem > .item > .link:active,
+#VPSidebarNav .VPSidebarItem.collapsible:not(.is-link) > .item:active {
+  border-radius: 8px;
+}
+
+#VPSidebarNav .VPSidebarItem.is-active > .item > .link > .text {
+  color: var(--m3-on-primary-container);
+  font-weight: 700;
+}
+
+#VPSidebarNav .VPSidebarItem.is-active > .item > .indicator {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  #VPSidebarNav .VPSidebarItem > .item > .link,
+  #VPSidebarNav .VPSidebarItem.collapsible:not(.is-link) > .item {
+    min-height: 48px;
+  }
+}
+
+/* M3 Icon-less Theme Switch */
+.VPSwitch.VPSwitchAppearance {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid #747c8b;
+  background-color: #e2e6ef;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.VPSwitch.VPSwitchAppearance:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.VPSwitch.VPSwitchAppearance:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.dark .VPSwitch.VPSwitchAppearance {
+  border-color: transparent;
+  background-color: #aac7ff;
+}
+
+.VPSwitch.VPSwitchAppearance:hover {
+  border-color: #4d5564;
+}
+
+.dark .VPSwitch.VPSwitchAppearance:hover {
+  border-color: transparent;
+  background-color: #c4d9ff;
+}
+
+.VPSwitchAppearance .check {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background-color: #747c8b;
+  box-shadow: none;
+  transform: translateX(0);
+  transition:
+    transform 0.26s var(--m3-spring),
+    top 0.2s var(--m3-spring),
+    left 0.2s var(--m3-spring),
+    width 0.2s var(--m3-spring),
+    height 0.2s var(--m3-spring),
+    background-color 0.2s ease;
+}
+
+.dark .VPSwitch.VPSwitchAppearance .check {
+  top: 1px;
+  left: 1px;
+  width: 22px;
+  height: 22px;
+  background-color: #0a305f;
+  transform: translateX(20px);
+}
+
+.VPSwitchAppearance .icon {
+  display: none;
+}
+
+.VPNavBar .divider,
+.VPNavBar .content-body {
+  border-color: var(--vp-c-divider);
+}
+
+/* M3 Expressive Cards & Pager Cards */
+.VPHome .VPFeature,
+.VPDocFooter .pager .pager-link {
+  border-radius: 16px;
+  background-color: var(--m3-surface-low);
+  border: 1px solid var(--vp-c-divider);
+  transition:
+    border-radius 0.24s var(--m3-spring),
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.VPHome a.VPFeature:hover,
+.VPDocFooter .pager .pager-link:hover {
+  border-radius: 24px;
+  border-color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-bg-soft);
+}
+
+.VPHome a.VPFeature:active,
+.VPDocFooter .pager .pager-link:active {
+  border-radius: 12px;
+}
+
+/* M3 Outline Indicator */
+.VPDocAsideOutline .outline-marker {
+  width: 3px;
+  border-radius: 999px;
+}
+
+/* Code blocks and copy feedback */
+.vp-doc div[class*='language-'] {
+  border-radius: 16px;
+  border: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc div[class*='language-'] > button.copy {
+  --m3-focus-offset: -2px;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  border: 1px solid var(--vp-c-divider);
+  background-color: var(--m3-surface-high);
+  background-image: none;
+  color: var(--vp-c-text-1);
+  transition:
+    border-radius 0.22s var(--m3-spring),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    opacity 0.2s ease;
+}
+
+.vp-doc div[class*='language-'] > button.copy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask: var(--vp-icon-copy) center / 20px 20px no-repeat;
+}
+
+.vp-doc div[class*='language-'] > button.copy:hover {
+  background-color: var(--m3-surface-highest);
+  border-color: var(--vp-c-brand-1);
+}
+
+.vp-doc div[class*='language-'] > button.copy:active {
+  border-radius: 13px;
+}
+
+.vp-doc div[class*='language-'] > button.copy.copied,
+.vp-doc div[class*='language-'] > button.copy.copied:hover {
+  border-radius: 18px;
+  border-color: transparent;
+  background-color: var(--m3-primary-container);
+  background-image: none;
+  color: var(--m3-on-primary-container);
+  opacity: 1;
+}
+
+.vp-doc div[class*='language-'] > button.copy.copied::after {
+  mask-image: var(--vp-icon-copied);
+}
+
+.vp-doc div[class*='language-'] > button.copy.copied::before,
+.vp-doc div[class*='language-'] > button.copy.copied:hover::before {
+  content: none;
+}
+
+.vp-doc div[class*='language-'] > button.copy.copied + span.lang {
+  opacity: 0;
+}
+
+@media (hover: none) {
+  .vp-doc div[class*='language-'] > button.copy {
+    opacity: 1;
+  }
+
+  .vp-doc div[class*='language-'] > button.copy + span.lang {
+    opacity: 0;
+  }
+
+  .vp-doc div[class*='language-']:has(> button.copy) > :is(pre, .line-numbers-wrapper) {
+    padding-top: 50px;
+  }
+}
+
+/* Match the focus ring to each visible control. */
+:is(
+  #local-search .DocSearch-Button,
+  #VPSidebarNav .VPSidebarItem > .item,
+  #VPSidebarNav .VPSidebarItem > .item > :is(.link, .caret),
+  .VPHome a.VPFeature,
+  .VPDocFooter .pager-link,
+  body .VPLocalSearchBox .search-actions button,
+  body .VPLocalSearchBox a.result,
+  .vp-doc div[class*='language-'] > button.copy
+):focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: var(--m3-focus-offset, 2px);
+}
+
+/* Tables */
+.vp-doc table {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+
+.vp-doc th,
+.vp-doc td {
+  text-align: left;
+  padding: 8px 12px;
+  border: 1px solid var(--vp-c-divider);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.vp-doc th {
+  background-color: var(--vp-c-bg-soft);
+  font-weight: 600;
+}
+
+.vp-doc td code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Home layout spacing */
+.VPHome .VPFeatures {
+  padding-top: 32px;
+}
+
+.vp-home-quickstart {
+  max-width: 1152px;
+  margin: 40px auto 0;
+  padding: 0 24px 64px;
+}
+
+.vp-home-quickstart .language-text pre code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (min-width: 640px) {
+  .vp-home-quickstart {
+    padding: 0 48px 64px;
+  }
+}
+
+@media (min-width: 960px) {
+  .vp-home-quickstart {
+    padding: 0 64px 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .VPButton,
+  #local-search .DocSearch-Button,
+  body .VPLocalSearchBox .search-bar,
+  body .VPLocalSearchBox .search-actions button,
+  body .VPLocalSearchBox a.result,
+  .VPSidebar,
+  .VPSidebar.open,
+  #VPSidebarNav .VPSidebarItem > .item > .link,
+  #VPSidebarNav .VPSidebarItem > .item .caret-icon,
+  #VPSidebarNav .VPSidebarItem.collapsible:not(.is-link) > .item,
+  .VPSwitch.VPSwitchAppearance,
+  .VPSwitchAppearance .check,
+  .VPHome .VPFeature,
+  .VPDocFooter .pager .pager-link,
+  .vp-doc div[class*='language-'] > button.copy {
+    transition: none;
+  }
+}

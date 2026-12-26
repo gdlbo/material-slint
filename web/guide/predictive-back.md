@@ -1,8 +1,8 @@
 # Predictive Back Gestures
 
-**material-slint** implements an end-to-end predictive back gesture pipeline that works seamlessly across Android 14+ (`OnBackAnimationCallback`), Android 13 (`OnBackInvokedCallback`), Android 8–12 (`Key.Back`), and Desktop simulations.
+**Material Slint** provides an end-to-end predictive back gesture pipeline across Android 14+ (`OnBackAnimationCallback`), Android 13 (`OnBackInvokedCallback`), Android 8–12 (`Key.Back`), and Desktop simulations. For the Slint component APIs, see [Back Navigation](/components/back-navigation)
 
-## How it works
+## Pipeline overview
 
 ```mermaid
 flowchart LR
@@ -14,12 +14,12 @@ flowchart LR
     Global --> Target["Topmost open layer<br/>(Dialog / Sheet / Drawer / SubScreen / TabPage)"]
 ```
 
-- When `can-go-back` is `false` (at the app root), `MaterialSlintBackHandler` unregisters its callback so the system performs its standard exit/home animation.
-- When `can-go-back` is `true`, `M3BackGesture` drives live preview translation, corner rounding, scrim fade, and shadow on whichever topmost layer sets `back-preview: true`.
-- Releasing to **cancel** springs `progress` back to `0` over 180 ms (cubic ease-out).
-- Releasing to **commit** animates `exit-progress` to `1` over 180 ms and then fires `M3BackHost.back-committed()`.
-- When `M3Motion.reduced-motion` is `true`, cancel and commit complete immediately without animation.
-- A built-in 300 ms debounce prevents double-closing layers on rapid taps/callbacks.
+- When `can-go-back` is `false` (at the app root), `MaterialSlintBackHandler` unregisters its callback so Android performs its standard exit/home animation
+- When `can-go-back` is `true`, `M3BackGesture` drives live preview translation, corner rounding, scrim fade, and shadow on whichever topmost layer sets `back-preview: true`
+- Releasing to **cancel** springs `progress` back to `0` over `180ms` (cubic ease-out)
+- Releasing to **commit** animates `exit-progress` to `1` over `180ms` and then fires `M3BackHost.back-committed()`
+- When `M3Motion.reduced-motion` is `true`, cancel and commit complete immediately without animation
+- A built-in `300ms` debounce prevents double-closing layers on rapid callbacks
 
 ## Single-topmost layer priority
 
@@ -32,8 +32,6 @@ Only **one** open layer should have `back-preview: true` at a time:
 5. `M3NavigationDrawer`
 6. `M3SubScreen`
 7. `M3TabPage` (set `back-tab` to `previous-tab` only when no overlay or sub-screen is open)
-
-Example wiring:
 
 ```slint
 private property <bool> overlay-open:
@@ -66,17 +64,17 @@ M3Sheet {
 
 ## Animation styles & vertical touch tracking
 
-`M3BackGesture.style` selects the predictive-back curve and geometry (inspired by Decompose's `materialPredictiveBackAnimatable` and `AndroidPredictiveBackAnimatableV2`):
+`M3BackGesture.style` selects the predictive-back curve and geometry:
 
 | Style | Behavior |
 |---|---|
-| `M3BackStyle.android-v2` (default) | Strong corner rounding (`32px`), `10%` shrink ratio, underlay scrim (`0.22`), and vertical drag tracking (`vertical-shift`) |
-| `M3BackStyle.material` | Balanced corner rounding (`28px`), `8%` shrink ratio, underlay scrim (`0.22`), and vertical drag tracking |
+| `M3BackStyle.android-v2` | Default; strong corner rounding (`32px`), `10%` shrink ratio, underlay scrim (`0.22`), vertical drag tracking (`vertical-shift`) |
+| `M3BackStyle.material` | Balanced corner rounding (`28px`), `8%` shrink ratio, underlay scrim (`0.22`), vertical drag tracking |
 | `M3BackStyle.slide` | Lightweight horizontal slide (`24px` corners, no vertical drift or shrink, subtle `0.12` scrim) |
 
-For vertical drag tracking, call `start-back-gesture-at(edge, touch-y)` and `update-back-gesture-at(progress, edge, touch-y)` (with normalized `touch-y` in `0.0..=1.0`). The simpler `start-back-gesture(edge)` and `update-back-gesture(progress, edge)` wrappers remain available and default `touch-y` to `0.5`.
+For vertical drag tracking, call `start-back-gesture-at(edge, touch-y)` and `update-back-gesture-at(progress, edge, touch-y)` with normalized `touch-y` in `0.0..=1.0`. The simpler `start-back-gesture(edge)` and `update-back-gesture(progress, edge)` wrappers default `touch-y` to `0.5`
 
-For configurable screen-to-screen animations, wrap destinations in `M3StackTransition` and pick an `M3TransitionKind`: `fade-through`, `shared-axis-x`, `shared-axis-y`, `slide`, or `none`.
+For screen-to-screen transitions, wrap destinations in [`M3StackTransition`](/components/back-navigation#m3stacktransition) and select an `M3TransitionKind`
 
 ## Exposing `M3BackHost` methods
 
@@ -103,10 +101,10 @@ public function commit-back() {
 }
 ```
 
-## Testing on Desktop
+## Testing on desktop
 
-- **Interactively:** Run `cargo run -p material-slint-gallery` and open the **Back** tab to scrub swipe progress, switch Left/Right edge, and test **Cancel** / **Commit** on tabs, sub-screens, drawers, side sheets, and bottom sheets.
-- **Headless unit tests:** With `i-slint-backend-testing`, advance the mock clock past the 300 ms debounce between sequential commits:
+- **Interactively:** Run `cargo run -p material-slint-gallery` and open the **Back** tab to scrub swipe progress, switch Left/Right edge, and test **Cancel** / **Commit** on tabs, sub-screens, drawers, side sheets, and bottom sheets
+- **Headless unit tests:** With `i-slint-backend-testing`, advance the mock clock past the `300ms` debounce between sequential commits:
 
 ```rust
 i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(350));

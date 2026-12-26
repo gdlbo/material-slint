@@ -1,6 +1,6 @@
 # Android Integration
 
-This guide covers wiring **material-slint** into an Android Slint application with:
+This guide covers wiring **Material Slint** into an Android Slint application with:
 
 - Edge-to-edge rendering and display cutout handling (API 26–35+)
 - 120 Hz preferred refresh-rate voting
@@ -19,7 +19,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 material-slint = { git = "https://github.com/gdlbo/material-slint", features = ["android"] }
-slint = { version = "<slint-version>", default-features = false, features = ["std", "accessibility", "compat-1-2", "compat-1-18"] } # match README.md#compatibility
+slint = { version = "<slint-version>", default-features = false, features = ["std", "accessibility", "compat-1-2", "compat-1-18"] }
 i-slint-backend-android-activity = { version = "<slint-version>", features = ["aa-06", "game-activity"] }
 
 [patch.crates-io]
@@ -27,22 +27,20 @@ i-slint-backend-android-activity = { path = "<path-to>/material-slint/crates/i-s
 
 [build-dependencies]
 material-slint-build = { git = "https://github.com/gdlbo/material-slint" }
-slint-build = "<slint-version>" # match README.md#compatibility
+slint-build = "<slint-version>"
 ```
 
 ### What the patched backend changes over upstream
 
-1. Loads `dev.slint.android.SlintAndroidJavaHelper` from your app/module Kotlin sources instead of embedded DEX bytecode.
-2. Removes Slint's unconditional `OnBackInvokedCallback` at `PRIORITY_DEFAULT` so `MaterialSlintBackHandler` owns predictive back dispatch and root exit behavior.
-3. Attaches `WindowInsetsAnimation.Callback` to `inputView` rather than the decor root to avoid IME surface glitches.
-4. Uses `androidx.appcompat.widget.AppCompatImageView` for text selection handles.
-5. Leaves gamepad/joystick axes for Java `dispatchGenericMotionEvent` handling when needed.
+1. Loads `dev.slint.android.SlintAndroidJavaHelper` from your app/module Kotlin sources instead of embedded DEX bytecode
+2. Removes Slint's unconditional `OnBackInvokedCallback` at `PRIORITY_DEFAULT` so `MaterialSlintBackHandler` owns predictive back dispatch and root exit behavior
+3. Attaches `WindowInsetsAnimation.Callback` to `inputView` rather than the decor root to avoid IME surface glitches
+4. Uses `androidx.appcompat.widget.AppCompatImageView` for text selection handles
+5. Leaves gamepad/joystick axes for Java `dispatchGenericMotionEvent` handling when needed
 
 ## 2. Add the Android Kotlin module
 
-Choose either option:
-
-- **Option A — Gradle library module:** Include `android/` in your `settings.gradle.kts` and add `implementation(project(":material-slint-android"))` to your app's `dependencies`.
+- **Option A — Gradle library module:** Include `android/` in `settings.gradle.kts` and add `implementation(project(":material-slint-android"))`
 - **Option B — Copy sources:** Copy both directories into your app module:
   - `android/src/main/kotlin/dev/slint/android/SlintAndroidJavaHelper.kt`
   - `android/src/main/kotlin/dev/materialslint/android/*.kt`
@@ -77,7 +75,7 @@ Enable predictive back on both `<application>` and `<activity>`, and list `confi
 
 ## 4. Wire `MainActivity.kt`
 
-The initialization order matters: attach `MaterialSlintBackHandler`, `MaterialSlintHaptics`, and `MaterialSlintBridge` **before** `super.onCreate(savedInstanceState)` starts the native thread.
+Attach `MaterialSlintBackHandler`, `MaterialSlintHaptics`, and `MaterialSlintBridge` **before** `super.onCreate(savedInstanceState)` starts the native thread:
 
 ```kotlin
 package com.example.myapp
@@ -141,7 +139,7 @@ class MainActivity : GameActivity() {
 use std::time::Duration;
 
 use material_slint::android::{
-    self, BackGestureCallbacks, font_scale, perform_haptic, push_back_enabled,
+    BackGestureCallbacks, font_scale, perform_haptic, push_back_enabled,
     register_back_callbacks, system_dark, take_dirty_palette,
 };
 use slint::{ModelRc, VecModel};
@@ -222,39 +220,23 @@ fn android_main(app: i_slint_backend_android_activity::AndroidApp) {
 }
 ```
 
-## Reference Tables
-
-### JNI Signatures (`dev.materialslint.android.MaterialSlintBridge`)
+## JNI Signatures (`dev.materialslint.android.MaterialSlintBridge`)
 
 | Direction | Signature |
 |---|---|
-| Kotlin -> Rust | `private external fun initNativeBridge()` |
-| Kotlin -> Rust | `external fun setSystemDark(dark: Boolean)` |
-| Kotlin -> Rust | `external fun setFontScale(scale: Float)` |
-| Kotlin -> Rust | `external fun setSystemAccents(colors: IntArray)` (length 40) |
-| Kotlin -> Rust | `external fun backGestureStart(edge: Int)` |
-| Kotlin -> Rust | `external fun backGestureProgress(progress: Float, edge: Int)` |
-| Kotlin -> Rust | `external fun backGestureCancel()` |
-| Kotlin -> Rust | `external fun backPressed()` |
-| Rust -> Kotlin | `@JvmStatic fun setBackEnabled(enabled: Int)` |
-| Rust -> Kotlin | `@JvmStatic fun haptic(kind: Int)` |
+| Kotlin → Rust | `private external fun initNativeBridge()` |
+| Kotlin → Rust | `external fun setSystemDark(dark: Boolean)` |
+| Kotlin → Rust | `external fun setFontScale(scale: Float)` |
+| Kotlin → Rust | `external fun setSystemAccents(colors: IntArray)` (length 40) |
+| Kotlin → Rust | `external fun backGestureStart(edge: Int)` |
+| Kotlin → Rust | `external fun backGestureProgress(progress: Float, edge: Int)` |
+| Kotlin → Rust | `external fun backGestureCancel()` |
+| Kotlin → Rust | `external fun backPressed()` |
+| Rust → Kotlin | `@JvmStatic fun setBackEnabled(enabled: Int)` |
+| Rust → Kotlin | `@JvmStatic fun haptic(kind: Int)` |
 
-### Semantic Haptics (`M3Haptics.perform(int)` / `HapticKind`)
+## Haptics and system colors
 
-| Value | Rust enum | Android API 34+ constant | Fallback |
-|---|---|---|---|
-| `0` | `HapticKind::Tick` | `CLOCK_TICK` (throttled 40 ms) | `CLOCK_TICK` |
-| `1` | `HapticKind::Confirm` | `CONFIRM` (API 30+) | `KEYBOARD_TAP` |
-| `2` | `HapticKind::Segment` | `SEGMENT_TICK` (throttled 40 ms) | `CLOCK_TICK` |
-| `3` | `HapticKind::ToggleOn` | `TOGGLE_ON` | `CLOCK_TICK` |
-| `4` | `HapticKind::ToggleOff` | `TOGGLE_OFF` | `CLOCK_TICK` |
-| `5` | `HapticKind::Reject` | `REJECT` (API 30+) | `LONG_PRESS` |
-| `6` | `HapticKind::GestureThreshold` | `GESTURE_THRESHOLD_ACTIVATE` | `GESTURE_START` (API 30+) / `CLOCK_TICK` |
+See [Theme & Haptics](/foundations/theme#m3haptics) for the full `M3Haptics.perform(int)` and `HapticKind` mapping table
 
-### Material You 40-Color Palette Layout
-
-| Indices | Contents |
-|---|---|
-| `0..14` | Light/dark accent pairs: primary, on-primary, primary-container, on-primary-container, secondary-container, on-secondary-container, secondary |
-| `14..27` | `neutral1` ramp, HCT tone 100 down to 0 |
-| `27..40` | `neutral2` (neutral-variant) ramp, HCT tone 100 down to 0 |
+See the [40-color palette layout](/guide/color-engine#_40-color-dynamicpalette-layout) for the order of the colors passed to `setSystemAccents`

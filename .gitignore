@@ -6,3 +6,6 @@ android/local.properties
 *.iml
 .DS_Store
 Cargo.lock
+web/node_modules
+web/.vitepress/dist
+web/.vitepress/cache
