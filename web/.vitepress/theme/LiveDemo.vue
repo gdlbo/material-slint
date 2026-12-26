@@ -65,6 +65,10 @@ function parseInitialParams(): { tab: TabKey; nav: number } {
   return { tab, nav }
 }
 
+function isNarrowViewport(): boolean {
+  return typeof window !== 'undefined' && window.innerWidth < 768
+}
+
 function measureFrame(): { width: number; height: number } {
   const el = frameEl.value
   return {
@@ -131,9 +135,7 @@ onMounted(async () => {
     }
 
     status.value = 'ready'
-    if (mobileView.value) {
-      mod.set_gallery_touch_mode(true)
-    }
+    mod.set_gallery_touch_mode(mobileView.value || isNarrowViewport())
     syncFrameSize()
 
     if (typeof ResizeObserver !== 'undefined' && frameEl.value) {
@@ -141,6 +143,7 @@ onMounted(async () => {
         if (!wasmMod || status.value !== 'ready') return
         const rect = entries[0]?.contentRect
         if (rect && rect.width >= 320 && rect.height >= 360) {
+          wasmMod.set_gallery_touch_mode(mobileView.value || isNarrowViewport())
           wasmMod.resize_gallery(Math.round(rect.width), Math.round(rect.height))
         }
       })

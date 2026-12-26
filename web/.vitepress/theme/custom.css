@@ -715,7 +715,11 @@ body .VPLocalSearchBox .search-keyboard-shortcuts kbd {
   .VPSwitchAppearance .check,
   .VPHome .VPFeature,
   .VPDocFooter .pager .pager-link,
-  .vp-doc div[class*='language-'] > button.copy {
+  .vp-doc div[class*='language-'] > button.copy,
+  .vp-doc a.demo-link,
+  .demo-link-arrow,
+  .live-demo-tab,
+  .live-demo-toggle {
     transition: none;
   }
 }
@@ -777,7 +781,7 @@ body .VPLocalSearchBox .search-keyboard-shortcuts kbd {
 .live-demo-tabs,
 .live-demo-viewport {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
   padding: 4px;
@@ -786,8 +790,20 @@ body .VPLocalSearchBox .search-keyboard-shortcuts kbd {
   background: var(--vp-c-bg-soft);
 }
 
+.live-demo-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.live-demo-tabs::-webkit-scrollbar {
+  display: none;
+}
+
 .live-demo-tab,
 .live-demo-toggle {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 6px 14px;
   border: 0;
   border-radius: 999px;
@@ -900,4 +916,64 @@ body .VPLocalSearchBox .search-keyboard-shortcuts kbd {
   border-radius: 6px;
   background: var(--vp-c-bg-soft);
   font-size: 13px;
+}
+
+@media (pointer: coarse) {
+  .vp-doc a.demo-link {
+    min-height: 40px;
+  }
+}
+
+.VPNavScreen {
+  background-color: var(--vp-c-bg);
+}
+
+@media (max-width: 767px) {
+  .vp-doc table {
+    display: block;
+    table-layout: auto;
+    overflow-x: auto;
+  }
+
+  .vp-doc td code {
+    white-space: nowrap;
+  }
+
+  .live-demo {
+    padding: 10px 10px 10px;
+  }
+
+  .live-demo-toolbar {
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .live-demo-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .live-demo-tab {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .live-demo-viewport {
+    display: none;
+  }
+
+  .live-demo-stage,
+  .live-demo-stage.mobile {
+    min-height: 0;
+    padding: 0;
+    border-radius: 16px;
+  }
+
+  .live-demo-frame,
+  .live-demo-frame.mobile {
+    width: 100%;
+    height: calc(100dvh - 146px);
+    min-height: 480px;
+    border-radius: 16px;
+  }
 }
