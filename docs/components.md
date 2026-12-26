@@ -93,7 +93,7 @@ Typography convenience components: `M3Display`, `M3Headline`, `M3Title`, `M3Labe
 | `M3ListItem` | `overline`, `label`, `supporting`, `value`, `icon`, `icon-source`, `avatar-text`, `avatar-photo`, `selected`, `destructive`, `chevron`, `expandable`, `expanded`, `first`, `last` (grouped Expressive radii) | `clicked()` |
 | `M3Divider` | `vertical`, `inset-start`, `inset-end` | — |
 | `M3Expander` / `M3CollapsibleSection` | `open` / `in-out expanded`, `heading`, `summary` | — |
-| `M3ScrollView` | `in-out content-y`, `content-height`, `out visible-width` | — |
+| `M3ScrollView` | Smooth `OverScroller` spline fling + `180ms` eased wheel scroll (`smooth-scroll`, `interactive`, `pull-down-enabled`, `in-out content-y`, `content-height`, `out visible-width`, `page-scroll`) | `pull-down-moved(length)`, `pull-down-released(float)`, `pull-down-cancelled()`, `flicked()` |
 | `M3Sheet` / `M3StandardSheet` | Modal bottom sheet (drag/fling/predictive-back, dirty-dismiss guard via `dismissible: false` + `dismiss-blocked()`) and non-modal persistent sheet (`expanded`, `peek-height`, `expanded-height`) | `closed()`, `dismiss-blocked()` (modal) |
 | `M3SideSheet` / `M3StandardSideSheet` | Modal right-edge sheet (predictive back) and non-modal docked inline supporting pane (`panel-width`) | `closed()` |
 | `M3RadioSheet` | `open`, `back-preview`, `insets`, `heading`, `subtitle`, `options`, `selected`, `default-index`, `default-badge` | `chosen(int)`, `closed()` |
