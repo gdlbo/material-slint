@@ -179,13 +179,28 @@ export component InputsPage inherits Rectangle {
                         }
                     }
 
-                    HorizontalLayout {
+                    if !root.compact: HorizontalLayout {
                         alignment: start;
                         spacing: 12px;
                         M3RadioGroup {
                             options: ["Alpha", "Beta", "Gamma"];
                             selected: root.radio-group-index;
-                            horizontal: !root.compact;
+                            horizontal: true;
+                            chosen(i) => { root.radio-group-index = i; }
+                        }
+                        M3RadioButton {
+                            label: "Standalone radio";
+                            selected: root.radio-choice == 0;
+                            chosen => { root.radio-choice = 0; }
+                        }
+                    }
+
+                    if root.compact: VerticalLayout {
+                        spacing: 4px;
+                        M3RadioGroup {
+                            options: ["Alpha", "Beta", "Gamma"];
+                            selected: root.radio-group-index;
+                            horizontal: false;
                             chosen(i) => { root.radio-group-index = i; }
                         }
                         M3RadioButton {

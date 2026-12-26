@@ -193,6 +193,7 @@ export component M3TabPage inherits Rectangle {
 // Reusable list->detail sub-screen with header, back button, scrollable body,
 // and predictive-back edge-swipe preview.
 export component M3SubScreen inherits Rectangle {
+    in property <bool> open: true;
     in property <string> heading;
     in property <string> back-label: "Back";
     in property <bool> show-back: true;
@@ -201,18 +202,40 @@ export component M3SubScreen inherits Rectangle {
     in property <length> bottom-inset: 0px;
     callback back();
 
-    private property <bool> preview-active: root.back-preview && M3BackGesture.active;
+    private property <bool> entered: false;
+    private property <bool> active: root.open && root.entered;
+    private property <bool> preview-active: root.open && root.back-preview && M3BackGesture.active;
+    private property <float> enter-opacity: root.active ? 1 : 0;
 
+    animate enter-opacity {
+        duration: root.preview-active || M3Motion.reduced-motion ? 0ms : M3Motion.effects-default;
+        easing: M3Motion.effects-easing;
+    }
+
+    Timer {
+        running: root.open && !root.entered;
+        interval: 16ms;
+        triggered => {
+            root.entered = true;
+        }
+    }
+
+    visible: root.open || root.enter-opacity > 0.01;
     background: M3Theme.surface;
     x: root.preview-active
         ? M3BackGesture.dir * (min(120px, root.width * 0.28) * M3BackGesture.eased + min(180px, root.width * 0.35) * M3BackGesture.exit-progress)
-        : 0px;
+        : (root.active ? 0px : 32px);
     y: root.preview-active ? M3BackGesture.vertical-shift : 0px;
-    opacity: root.preview-active ? 1 - M3BackGesture.exit-progress : 1;
+    opacity: root.preview-active ? 1 - M3BackGesture.exit-progress : root.enter-opacity;
     border-radius: root.preview-active ? M3BackGesture.corner-radius : 0px;
     drop-shadow-blur: root.preview-active ? 28px * M3BackGesture.eased : 0px;
     drop-shadow-color: M3Theme.is-dark ? #00000090 : #00000030;
     clip: root.preview-active;
+
+    animate x {
+        duration: root.preview-active || M3Motion.reduced-motion ? 0ms : 260ms;
+        easing: M3Motion.emphasized;
+    }
 
     VerticalLayout {
         width: parent.width;

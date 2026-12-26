@@ -381,6 +381,14 @@ export component M3DatePickerPopup inherits PopupWindow {
     forward-focus: scope;
 
     scope := FocusScope {
+        private property <bool> entered: false;
+
+        Timer {
+            running: !parent.entered;
+            interval: 16ms;
+            triggered => { parent.entered = true; }
+        }
+
         key-pressed(event) => {
             if (event.text == Key.Escape) {
                 root.close();
@@ -391,6 +399,16 @@ export component M3DatePickerPopup inherits PopupWindow {
         }
 
         picker := M3DatePicker {
+            y: parent.entered ? 0px : 12px;
+            opacity: parent.entered ? 1 : 0;
+            animate y {
+                duration: M3Motion.reduced-motion ? 0ms : 220ms;
+                easing: M3Motion.emphasized;
+            }
+            animate opacity {
+                duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+                easing: M3Motion.effects-easing;
+            }
             heading: root.heading;
             year <=> root.year;
             month <=> root.month;
@@ -426,6 +444,14 @@ export component M3TimePickerPopup inherits PopupWindow {
     forward-focus: scope;
 
     scope := FocusScope {
+        private property <bool> entered: false;
+
+        Timer {
+            running: !parent.entered;
+            interval: 16ms;
+            triggered => { parent.entered = true; }
+        }
+
         key-pressed(event) => {
             if (event.text == Key.Escape) {
                 root.close();
@@ -436,6 +462,16 @@ export component M3TimePickerPopup inherits PopupWindow {
         }
 
         picker := M3TimePicker {
+            y: parent.entered ? 0px : 12px;
+            opacity: parent.entered ? 1 : 0;
+            animate y {
+                duration: M3Motion.reduced-motion ? 0ms : 220ms;
+                easing: M3Motion.emphasized;
+            }
+            animate opacity {
+                duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+                easing: M3Motion.effects-easing;
+            }
             heading: root.heading;
             hour <=> root.hour;
             minute <=> root.minute;

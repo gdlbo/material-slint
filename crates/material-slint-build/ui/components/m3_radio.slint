@@ -77,27 +77,44 @@ export component M3RadioGroup inherits Rectangle {
     in property <bool> enabled: true;
     callback chosen(int);
 
-    preferred-width: layout.preferred-width;
-    preferred-height: layout.preferred-height;
+    private property <length> item-h: M3Density.touch-mode ? 48px : 32px;
 
-    layout := HorizontalLayout {
+    preferred-width: root.horizontal ? h-row.preferred-width : v-col.preferred-width;
+    preferred-height: root.horizontal ? root.item-h
+        : max(0px, root.options.length * root.item-h + max(0, root.options.length - 1) * 2px);
+    min-height: self.preferred-height;
+
+    h-row := HorizontalLayout {
         x: 0px;
         y: 0px;
         width: parent.width;
         height: parent.height;
-        alignment: root.horizontal ? start : stretch;
+        spacing: 12px;
+        alignment: start;
+        visible: root.horizontal;
 
-        GridLayout {
-            spacing: root.horizontal ? 12px : 2px;
+        for option[i] in root.options: M3RadioButton {
+            label: option;
+            selected: i == root.selected;
+            enabled: root.enabled;
+            chosen => { root.chosen(i); }
+        }
+    }
 
-            for option[i] in root.options: M3RadioButton {
-                row: root.horizontal ? 0 : i;
-                col: root.horizontal ? i : 0;
-                label: option;
-                selected: i == root.selected;
-                enabled: root.enabled;
-                chosen => { root.chosen(i); }
-            }
+    v-col := VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        spacing: 2px;
+        alignment: start;
+        visible: !root.horizontal;
+
+        for option[i] in root.options: M3RadioButton {
+            label: option;
+            selected: i == root.selected;
+            enabled: root.enabled;
+            chosen => { root.chosen(i); }
         }
     }
 }

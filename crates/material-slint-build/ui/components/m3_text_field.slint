@@ -423,13 +423,24 @@ export component M3SearchView inherits Rectangle {
     callback closed();
 
     private property <bool> back-active: root.open && root.back-preview && M3BackGesture.active;
+    private property <float> enter-opacity: root.open ? 1 : 0;
 
-    visible: root.open;
+    animate enter-opacity {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-default;
+        easing: M3Motion.effects-easing;
+    }
+
+    visible: root.open || root.enter-opacity > 0.01;
     background: M3Theme.surface-container-high;
     x: root.back-active
         ? M3BackGesture.dir * (min(120px, root.width * 0.28) * M3BackGesture.eased + min(180px, root.width * 0.35) * M3BackGesture.exit-progress)
         : 0px;
-    opacity: root.back-active ? 1 - M3BackGesture.exit-progress : 1;
+    y: root.back-active ? M3BackGesture.vertical-shift : (root.open ? 0px : -16px);
+    animate y {
+        duration: root.back-active || M3Motion.reduced-motion ? 0ms : 240ms;
+        easing: M3Motion.emphasized;
+    }
+    opacity: root.back-active ? 1 - M3BackGesture.exit-progress : root.enter-opacity;
     border-radius: root.back-active ? M3Shape.radius-xl-increased * M3BackGesture.eased : 0px;
     clip: root.back-active;
 
