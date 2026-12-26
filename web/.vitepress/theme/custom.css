@@ -965,6 +965,21 @@ body .VPLocalSearchBox .search-keyboard-shortcuts kbd {
     display: block;
     table-layout: auto;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .vp-doc th,
+  .vp-doc td {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .vp-doc th {
+    white-space: nowrap;
+  }
+
+  .vp-doc td:first-child {
+    min-width: 112px;
   }
 
   .vp-doc td code {
