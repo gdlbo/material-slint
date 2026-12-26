@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 
 use material_slint_gallery::{apply_scheme_config, GalleryWindow, M3Density, M3Theme};
-use slint::{ComponentHandle, Weak};
+use slint::{ComponentHandle, LogicalSize, Weak};
 use wasm_bindgen::prelude::*;
 
 thread_local! {
@@ -19,10 +19,19 @@ fn with_gallery(f: impl FnOnce(GalleryWindow)) {
 }
 
 #[wasm_bindgen]
-pub fn start_gallery(initial_tab: i32, dark: bool, nav_mode: i32) -> Result<(), JsValue> {
+pub fn start_gallery(
+    initial_tab: i32,
+    dark: bool,
+    nav_mode: i32,
+    width: f32,
+    height: f32,
+) -> Result<(), JsValue> {
     console_error_panic_hook::set_once();
 
     let ui = GalleryWindow::new().map_err(|e| JsValue::from_str(&e.to_string()))?;
+    ui.window()
+        .set_size(LogicalSize::new(width.max(320.0), height.max(360.0)));
+
     let theme = ui.global::<M3Theme>();
     theme.set_system_dark(dark);
     theme.invoke_apply_mode(if dark { 2 } else { 1 });
@@ -52,6 +61,15 @@ pub fn start_gallery(initial_tab: i32, dark: bool, nav_mode: i32) -> Result<(), 
     });
 
     ui.run().map_err(|e| JsValue::from_str(&e.to_string()))
+}
+
+#[wasm_bindgen]
+pub fn resize_gallery(width: f32, height: f32) {
+    with_gallery(|ui| {
+        ui.window()
+            .set_size(LogicalSize::new(width.max(320.0), height.max(360.0)));
+        ui.window().request_redraw();
+    });
 }
 
 #[wasm_bindgen]

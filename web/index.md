@@ -14,9 +14,6 @@ features:
   - title: Adaptive & Motion
     details: Shared M3Motion spring curves with reduced-motion support, desktop vs. touch density, and responsive window size classes
     link: /foundations/adaptive-density
-  - title: Live Demo
-    details: Interactive WebAssembly gallery — test components, HCT palettes, navigation modes, and predictive back right in the browser
-    link: /demo
 ---
 
 <div class="vp-home-quickstart vp-doc">

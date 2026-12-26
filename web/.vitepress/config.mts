@@ -15,6 +15,12 @@ export default defineConfig({
     },
   },
 
+  vite: {
+    define: {
+      __WASM_BUILD_ID__: JSON.stringify(Date.now().toString(36)),
+    },
+  },
+
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },

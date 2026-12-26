@@ -33,7 +33,7 @@ jobs:
       - uses: jetli/wasm-pack-action@v0.4.0
         with:
           version: 'latest'
-      - run: wasm-pack build examples/gallery-wasm --target web --out-dir ../../web/public/wasm --out-name material_slint_gallery_wasm --no-typescript
+      - run: wasm-pack build examples/gallery-wasm --profile wasm-release --target web --out-dir ../../web/public/wasm --out-name material_slint_gallery_wasm --no-typescript --no-pack --no-gitignore
       - run: npm ci
         working-directory: web
       - run: npm run build

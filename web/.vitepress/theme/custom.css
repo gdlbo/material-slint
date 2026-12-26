@@ -836,11 +836,12 @@ body .VPLocalSearchBox .search-keyboard-shortcuts kbd {
   border: 1px solid var(--vp-c-divider);
   overflow: hidden;
   background: var(--vp-c-bg);
-  transition: width 0.24s var(--m3-spring);
 }
 
 .live-demo-frame.mobile {
   width: 390px;
+  height: 780px;
+  min-height: 640px;
   max-width: 100%;
   border-radius: 28px;
 }

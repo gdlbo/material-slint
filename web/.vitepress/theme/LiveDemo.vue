@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
+
+declare const __WASM_BUILD_ID__: string
 
 type TabKey = 'controls' | 'inputs' | 'surfaces' | 'back' | 'theme'
 type NavKey = 'adaptive' | 'dock' | 'drawer' | 'short'
@@ -22,7 +24,14 @@ const NAV_MODES: Record<NavKey, number> = {
 
 interface WasmModule {
   default: () => Promise<unknown>
-  start_gallery: (initialTab: number, dark: boolean, navMode: number) => void
+  start_gallery: (
+    initialTab: number,
+    dark: boolean,
+    navMode: number,
+    width: number,
+    height: number,
+  ) => void
+  resize_gallery: (width: number, height: number) => void
   set_gallery_tab: (tab: number) => void
   set_gallery_dark: (dark: boolean) => void
   set_gallery_nav_mode: (mode: number) => void
@@ -31,12 +40,14 @@ interface WasmModule {
 
 const { isDark } = useData()
 
+const frameEl = ref<HTMLElement | null>(null)
 const activeTab = ref<TabKey>('controls')
 const mobileView = ref(false)
 const status = ref<'loading' | 'ready' | 'missing' | 'error'>('loading')
 const errorMessage = ref('')
 
 let wasmMod: WasmModule | null = null
+let resizeObserver: ResizeObserver | null = null
 
 const currentTabIndex = computed(
   () => TABS.find((t) => t.key === activeTab.value)?.index ?? 0,
@@ -54,6 +65,20 @@ function parseInitialParams(): { tab: TabKey; nav: number } {
   return { tab, nav }
 }
 
+function measureFrame(): { width: number; height: number } {
+  const el = frameEl.value
+  return {
+    width: Math.max(320, Math.round(el?.clientWidth || 1180)),
+    height: Math.max(360, Math.round(el?.clientHeight || 760)),
+  }
+}
+
+function syncFrameSize() {
+  if (!wasmMod || status.value !== 'ready') return
+  const { width, height } = measureFrame()
+  wasmMod.resize_gallery(width, height)
+}
+
 function selectTab(tab: TabKey) {
   activeTab.value = tab
   const idx = TABS.find((t) => t.key === tab)?.index ?? 0
@@ -67,16 +92,13 @@ function selectTab(tab: TabKey) {
   }
 }
 
-function setViewport(mobile: boolean) {
+async function setViewport(mobile: boolean) {
   mobileView.value = mobile
   if (wasmMod && status.value === 'ready') {
     wasmMod.set_gallery_touch_mode(mobile)
   }
-  if (typeof window !== 'undefined') {
-    window.requestAnimationFrame(() => {
-      window.dispatchEvent(new Event('resize'))
-    })
-  }
+  await nextTick()
+  syncFrameSize()
 }
 
 watch(isDark, (dark) => {
@@ -90,13 +112,16 @@ onMounted(async () => {
   activeTab.value = tab
 
   try {
-    const moduleUrl = withBase('/wasm/material_slint_gallery_wasm.js')
+    const moduleUrl = `${withBase('/wasm/material_slint_gallery_wasm.js')}?v=${__WASM_BUILD_ID__}`
     const mod = (await import(/* @vite-ignore */ moduleUrl)) as WasmModule
     await mod.default()
     wasmMod = mod
 
+    await nextTick()
+    const { width, height } = measureFrame()
+
     try {
-      mod.start_gallery(currentTabIndex.value, isDark.value, nav)
+      mod.start_gallery(currentTabIndex.value, isDark.value, nav, width, height)
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err)
       // winit on wasm32 throws a sentinel exception to unwind into the browser event loop.
@@ -108,6 +133,18 @@ onMounted(async () => {
     status.value = 'ready'
     if (mobileView.value) {
       mod.set_gallery_touch_mode(true)
+    }
+    syncFrameSize()
+
+    if (typeof ResizeObserver !== 'undefined' && frameEl.value) {
+      resizeObserver = new ResizeObserver((entries) => {
+        if (!wasmMod || status.value !== 'ready') return
+        const rect = entries[0]?.contentRect
+        if (rect && rect.width >= 320 && rect.height >= 360) {
+          wasmMod.resize_gallery(Math.round(rect.width), Math.round(rect.height))
+        }
+      })
+      resizeObserver.observe(frameEl.value)
     }
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err)
@@ -122,6 +159,11 @@ onMounted(async () => {
       errorMessage.value = msg
     }
   }
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  resizeObserver = null
 })
 </script>
 
@@ -164,14 +206,14 @@ onMounted(async () => {
     </div>
 
     <div class="live-demo-stage" :class="{ mobile: mobileView }">
-      <div class="live-demo-frame" :class="{ mobile: mobileView }">
+      <div ref="frameEl" class="live-demo-frame" :class="{ mobile: mobileView }">
         <canvas id="canvas" class="live-demo-canvas"></canvas>
 
         <div v-if="status !== 'ready'" class="live-demo-overlay">
           <template v-if="status === 'loading'">
             <div class="live-demo-spinner" aria-hidden="true"></div>
             <p class="live-demo-status-title">Loading Live Gallery…</p>
-            <p class="live-demo-status-desc">Initializing Material Slint WebAssembly runtime.</p>
+            <p class="live-demo-status-desc">Initializing Material Slint WebAssembly runtime</p>
           </template>
 
           <template v-else-if="status === 'missing'">

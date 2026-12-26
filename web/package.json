@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vitepress dev",
     "build": "vitepress build",
-    "build:wasm": "wasm-pack build ../examples/gallery-wasm --target web --out-dir ../../web/public/wasm --out-name material_slint_gallery_wasm --no-typescript",
+    "build:wasm": "wasm-pack build ../examples/gallery-wasm --profile wasm-release --target web --out-dir ../../web/public/wasm --out-name material_slint_gallery_wasm --no-typescript --no-pack --no-gitignore",
     "preview": "vitepress preview"
   },
   "devDependencies": {

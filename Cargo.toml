@@ -18,3 +18,11 @@ license = "MIT"
 
 [patch.crates-io]
 i-slint-backend-android-activity = { path = "crates/i-slint-backend-android-activity" }
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
