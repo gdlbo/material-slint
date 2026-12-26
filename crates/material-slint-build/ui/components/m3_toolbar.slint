@@ -6,6 +6,8 @@ export component M3FloatingToolbar inherits Rectangle {
 
     width: h-row.preferred-width;
     height: 64px;
+    vertical-stretch: 0;
+    horizontal-stretch: 0;
     border-radius: M3Shape.radius-full;
     background: root.vibrant ? M3Theme.primary-container : M3Theme.surface-container-high;
     drop-shadow-blur: 14px;
@@ -14,8 +16,8 @@ export component M3FloatingToolbar inherits Rectangle {
 
     h-row := HorizontalLayout {
         x: 0px;
-        y: 0px;
-        height: parent.height;
+        y: (parent.height - self.height) / 2;
+        height: self.preferred-height;
         padding-left: 12px;
         padding-right: 12px;
         spacing: 4px;
@@ -30,6 +32,8 @@ export component M3VerticalFloatingToolbar inherits Rectangle {
 
     width: 64px;
     height: v-col.preferred-height;
+    vertical-stretch: 0;
+    horizontal-stretch: 0;
     border-radius: M3Shape.radius-full;
     background: root.vibrant ? M3Theme.primary-container : M3Theme.surface-container-high;
     drop-shadow-blur: 14px;
@@ -37,9 +41,9 @@ export component M3VerticalFloatingToolbar inherits Rectangle {
     drop-shadow-color: M3Theme.is-dark ? #00000080 : #00000028;
 
     v-col := VerticalLayout {
-        x: 0px;
+        x: (parent.width - self.width) / 2;
         y: 0px;
-        width: parent.width;
+        width: self.preferred-width;
         padding-top: 12px;
         padding-bottom: 12px;
         spacing: 4px;

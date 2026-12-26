@@ -71,8 +71,9 @@ export component M3ToggleChip inherits M3Control {
 
     height: M3Density.compact-height;
     min-width: 48px;
-    preferred-width: caption.preferred-width + (root.checked ? 20px : 0px) + 20px;
+    preferred-width: caption.preferred-width + (root.checked ? 24px : 0px) + 24px;
     horizontal-stretch: 0;
+    clip: true;
     border-top-left-radius: root.corner;
     border-top-right-radius: root.corner;
     border-bottom-left-radius: root.corner;
@@ -96,11 +97,11 @@ export component M3ToggleChip inherits M3Control {
         height: parent.height;
         padding-left: 10px;
         padding-right: 10px;
-        spacing: root.checked && root.width >= 68px ? 4px : 0px;
+        spacing: root.checked ? 5px : 0px;
         alignment: center;
 
         Rectangle {
-            width: root.checked && root.width >= 68px ? 16px : 0px;
+            width: root.checked ? 14px : 0px;
             clip: true;
             animate width {
                 duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
@@ -110,8 +111,8 @@ export component M3ToggleChip inherits M3Control {
             M3Icon {
                 x: 0px;
                 y: (parent.height - self.height) / 2;
-                width: 16px;
-                height: 16px;
+                width: 14px;
+                height: 14px;
                 symbol: M3Symbol.check;
                 ink: root.ink;
             }
@@ -124,7 +125,6 @@ export component M3ToggleChip inherits M3Control {
             font-weight: 600;
             horizontal-alignment: center;
             vertical-alignment: center;
-            wrap: word-wrap;
             overflow: elide;
         }
     }

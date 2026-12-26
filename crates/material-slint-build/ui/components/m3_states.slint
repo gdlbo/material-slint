@@ -144,6 +144,7 @@ export component M3Banner inherits Rectangle {
     in property <string> message;
     in property <string> primary-label;
     in property <string> secondary-label;
+    in property <bool> show-divider: true;
     callback primary-clicked();
     callback secondary-clicked();
 
@@ -217,7 +218,7 @@ export component M3Banner inherits Rectangle {
             }
         }
 
-        M3Divider { }
+        if root.show-divider: M3Divider { }
     }
 }
 

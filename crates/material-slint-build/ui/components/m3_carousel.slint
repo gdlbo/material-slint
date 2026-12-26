@@ -26,22 +26,42 @@ export component M3Carousel inherits Rectangle {
     layout := VerticalLayout {
         spacing: 10px;
 
-        HorizontalLayout {
+        track := Rectangle {
             height: root.item-height;
-            spacing: 8px;
+            clip: true;
+
+            private property <length> gap: 8px;
+            private property <int> clamped-selected: root.items.length > 0 ? clamp(root.selected, 0, root.items.length - 1) : 0;
+            private property <float> total-weight: root.items.length <= 1 ? 1 : (root.items.length + 2);
+            private property <length> avail-w: max(0px, self.width - max(0, root.items.length - 1) * self.gap);
+            private property <length> inactive-w: root.items.length <= 0 ? 0px : self.avail-w / self.total-weight;
+            private property <length> active-w: root.items.length <= 1 ? self.inactive-w : self.inactive-w * 3;
 
             for item[i] in root.items: tile := M3Control {
-                private property <bool> icon-only: i != root.selected && item.photo.width == 0
+                private property <bool> is-selected: i == track.clamped-selected;
+                private property <bool> icon-only: !self.is-selected && item.photo.width == 0
                     && item.symbol != M3Symbol.none && self.width < 76px;
 
-                horizontal-stretch: i == root.selected ? 3 : 1;
-                height: root.item-height;
-                border-radius: i == root.selected ? M3Shape.radius-xl : M3Shape.radius-lg;
+                x: i * (track.inactive-w + track.gap) + (i > track.clamped-selected ? (track.active-w - track.inactive-w) : 0px);
+                y: 0px;
+                width: self.is-selected ? track.active-w : track.inactive-w;
+                height: track.height;
+                border-radius: self.is-selected ? M3Shape.radius-xl : M3Shape.radius-lg;
                 background: item.accent.alpha > 0 ? item.accent
-                    : (i == root.selected ? M3Theme.primary-container : M3Theme.surface-container-high);
-                ink: i == root.selected ? M3Theme.on-primary-container : M3Theme.on-surface;
+                    : (self.is-selected ? M3Theme.primary-container : M3Theme.surface-container-high);
+                ink: self.is-selected ? M3Theme.on-primary-container : M3Theme.on-surface;
                 clip: true;
                 accessible-label: item.title;
+
+                animate x, width, border-radius {
+                    duration: M3Motion.reduced-motion ? 0ms : 320ms;
+                    easing: M3Motion.emphasized;
+                }
+                animate background {
+                    duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-default;
+                    easing: M3Motion.effects-easing;
+                }
+
                 clicked => {
                     root.selected = i;
                     root.chosen(i);
@@ -65,12 +85,16 @@ export component M3Carousel inherits Rectangle {
                 if item.photo.width == 0 && item.symbol != M3Symbol.none: M3Icon {
                     x: tile.icon-only ? (parent.width - self.width) / 2 : max(0px, parent.width - self.width - 16px);
                     y: tile.icon-only ? (parent.height - self.height) / 2 : 16px;
-                    width: min(parent.width, i == root.selected ? 40px : 24px);
+                    width: min(parent.width, tile.is-selected ? 40px : 24px);
                     height: self.width;
                     symbol: item.symbol;
-                    ink: i == root.selected
+                    ink: tile.is-selected
                         ? M3Theme.on-primary-container.with-alpha(0.35)
                         : M3Theme.on-surface-variant.with-alpha(0.45);
+                    animate y, width {
+                        duration: M3Motion.reduced-motion ? 0ms : 260ms;
+                        easing: M3Motion.emphasized;
+                    }
                 }
 
                 if !tile.icon-only: VerticalLayout {
@@ -82,13 +106,13 @@ export component M3Carousel inherits Rectangle {
 
                     Text {
                         text: item.title;
-                        color: i == root.selected ? M3Theme.on-primary-container : M3Theme.on-surface;
-                        font-size: i == root.selected ? M3Type.title-medium : M3Type.label-medium;
+                        color: tile.is-selected ? M3Theme.on-primary-container : M3Theme.on-surface;
+                        font-size: tile.is-selected ? M3Type.title-medium : M3Type.label-medium;
                         font-weight: 600;
                         overflow: elide;
                     }
 
-                    if i == root.selected && item.subtitle != "": Text {
+                    if tile.is-selected && item.subtitle != "": Text {
                         text: item.subtitle;
                         color: M3Theme.on-primary-container.with-alpha(0.85);
                         font-size: M3Type.body-small;

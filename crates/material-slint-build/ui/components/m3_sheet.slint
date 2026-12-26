@@ -128,6 +128,19 @@ export component M3Sheet inherits Rectangle {
             panel-scroll := M3ScrollView {
                 height: max(0px, panel.height - root.bottom-reserve);
                 content-height: panel-content.preferred-height;
+                pull-down-enabled: root.dismissible && root.open;
+                pull-down-moved(distance) => {
+                    root.dragging = true;
+                    root.drag-offset = max(distance, 0px);
+                }
+                pull-down-released(velocity) => {
+                    root.finish-drag(velocity);
+                }
+                pull-down-cancelled => {
+                    root.dragging = false;
+                    root.drag-offset = 0px;
+                    root.drag-velocity = 0;
+                }
 
                 panel-content := VerticalLayout {
                     width: panel-scroll.visible-width;
@@ -201,14 +214,39 @@ export component M3Sheet inherits Rectangle {
 // and toggles between `peek-height` and `expanded-height`.
 export component M3StandardSheet inherits Rectangle {
     in-out property <bool> expanded: false;
-    in property <length> peek-height: 72px;
+    in property <length> peek-height: 84px;
     in property <length> expanded-height: 280px;
     in property <Edges> insets;
     in property <string> label: "Bottom sheet";
 
-    height: (root.expanded ? root.expanded-height : root.peek-height) + root.insets.bottom;
+    private property <bool> dragging: false;
+    private property <length> drag-height: root.peek-height;
+    private property <length> drag-start-y: 0px;
+    private property <length> drag-start-height: root.peek-height;
+    private property <length> drag-last-y: 0px;
+    private property <duration> drag-last-tick: 0ms;
+    private property <float> drag-velocity: 0;
+    private property <length> drag-moved: 0px;
+    private property <length> travel: max(1px, root.expanded-height - root.peek-height);
+
+    function settle-drag(velocity: float) {
+        let was-expanded = root.expanded;
+        let next = was-expanded
+            ? !(velocity > 400 || root.drag-height < root.expanded-height - root.travel * 0.35)
+            : (velocity < -400 || root.drag-height > root.peek-height + root.travel * 0.35);
+        root.dragging = false;
+        root.drag-velocity = 0;
+        root.expanded = next;
+        if (next != was-expanded) {
+            M3Haptics.perform(6);
+        }
+    }
+
+    height: (root.dragging
+        ? clamp(root.drag-height, root.peek-height, root.expanded-height)
+        : (root.expanded ? root.expanded-height : root.peek-height)) + root.insets.bottom;
     animate height {
-        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        duration: root.dragging || M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
         easing: M3Motion.spatial-easing;
     }
     background: M3Theme.surface-container;
@@ -228,23 +266,79 @@ export component M3StandardSheet inherits Rectangle {
         height: max(0px, parent.height - root.insets.bottom);
 
         Rectangle {
-            height: 28px;
+            height: 36px;
             TouchArea {
-                mouse-cursor: MouseCursor.pointer;
-                clicked => { root.expanded = !root.expanded; }
+                mouse-cursor: root.dragging ? grabbing : grab;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) {
+                        let abs-y = self.absolute-position.y + self.mouse-y;
+                        root.dragging = true;
+                        root.drag-start-y = abs-y;
+                        root.drag-start-height = root.expanded ? root.expanded-height : root.peek-height;
+                        root.drag-height = root.drag-start-height;
+                        root.drag-last-y = abs-y;
+                        root.drag-last-tick = animation-tick();
+                        root.drag-velocity = 0;
+                        root.drag-moved = 0px;
+                    } else if (event.kind == PointerEventKind.up) {
+                        if (abs(root.drag-moved) < 6px) {
+                            root.dragging = false;
+                            root.drag-velocity = 0;
+                            root.expanded = !root.expanded;
+                            M3Haptics.perform(6);
+                        } else {
+                            root.settle-drag(root.drag-velocity);
+                        }
+                    } else if (event.kind == PointerEventKind.cancel) {
+                        root.dragging = false;
+                        root.drag-velocity = 0;
+                    }
+                }
+                moved => {
+                    if (root.dragging) {
+                        let abs-y = self.absolute-position.y + self.mouse-y;
+                        let now = animation-tick();
+                        let dt = (now - root.drag-last-tick) / 1ms;
+                        if (dt > 0) {
+                            let instant = (abs-y - root.drag-last-y) / 1px / dt * 1000;
+                            root.drag-velocity = root.drag-velocity * 0.6 + instant * 0.4;
+                        }
+                        root.drag-last-y = abs-y;
+                        root.drag-last-tick = now;
+                        let delta = abs-y - root.drag-start-y;
+                        root.drag-moved = delta;
+                        root.drag-height = clamp(root.drag-start-height - delta, root.peek-height, root.expanded-height);
+                    }
+                }
             }
             Rectangle {
                 x: (parent.width - self.width) / 2;
-                y: 12px;
-                width: 32px;
+                y: 16px;
+                width: root.dragging && !M3Motion.reduced-motion ? 40px : 32px;
                 height: 4px;
                 border-radius: 2px;
-                background: M3Theme.outline;
+                background: root.dragging ? M3Theme.on-surface-variant : M3Theme.outline;
+                animate width {
+                    duration: root.dragging || M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                    easing: M3Motion.spring-soft;
+                }
             }
         }
 
         M3ScrollView {
             vertical-stretch: 1;
+            pull-down-enabled: root.expanded;
+            pull-down-moved(distance) => {
+                root.dragging = true;
+                root.drag-height = max(root.peek-height, root.expanded-height - distance);
+            }
+            pull-down-released(velocity) => {
+                root.settle-drag(velocity);
+            }
+            pull-down-cancelled => {
+                root.dragging = false;
+                root.drag-velocity = 0;
+            }
             VerticalLayout {
                 padding-left: 16px;
                 padding-right: 16px;

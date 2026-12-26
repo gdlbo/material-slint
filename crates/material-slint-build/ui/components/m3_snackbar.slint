@@ -34,6 +34,7 @@ export component M3Snackbar inherits Rectangle {
         root.showing = false;
     }
 
+    z: 10;
     height: max(48px, content.preferred-height);
     visible: root.opacity > 0.01;
     clip: true;

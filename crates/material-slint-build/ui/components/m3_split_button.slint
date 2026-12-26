@@ -19,6 +19,8 @@ export component M3SplitButton inherits Rectangle {
     callback item-clicked(int);
 
     private property <bool> menu-open: false;
+    private property <length> shadow-pad: 12px;
+    private property <length> item-height: M3Density.touch-mode ? 44px : 40px;
     private property <color> bg: !root.enabled ? M3Theme.disabled-container
         : root.variant == ButtonVariant.filled ? M3Theme.primary
         : root.variant == ButtonVariant.tonal ? M3Theme.secondary-container
@@ -97,10 +99,10 @@ export component M3SplitButton inherits Rectangle {
     }
 
     popup := PopupWindow {
-        x: root.width - root.menu-width;
-        y: root.height + 4px;
-        width: root.menu-width;
-        height: root.items.length * 36px + 8px;
+        x: root.width - root.menu-width - root.shadow-pad;
+        y: root.height + 2px;
+        width: root.menu-width + root.shadow-pad * 2;
+        height: list.preferred-height + 12px + root.shadow-pad * 2;
         close-policy: close-on-click-outside;
         forward-focus: menu-focus;
 
@@ -120,23 +122,29 @@ export component M3SplitButton inherits Rectangle {
             }
 
             Rectangle {
-                background: M3Theme.surface-container-high;
-                border-color: M3Theme.outline-variant;
+                x: root.shadow-pad;
+                y: 4px;
+                width: root.menu-width;
+                height: list.preferred-height + 12px;
+                background: M3Theme.surface-container;
+                border-color: M3Theme.outline-variant.with-alpha(0.45);
                 border-width: 1px;
-                border-radius: M3Shape.radius-sm;
-                clip: true;
+                border-radius: M3Shape.radius-lg;
+                drop-shadow-blur: 14px;
+                drop-shadow-offset-y: 4px;
+                drop-shadow-color: M3Theme.is-dark ? #00000075 : #00000024;
 
-                VerticalLayout {
-                    x: 4px;
-                    y: 4px;
-                    width: parent.width - 8px;
-                    height: parent.height - 8px;
+                list := VerticalLayout {
+                    x: 6px;
+                    y: 6px;
+                    width: parent.width - 12px;
+                    spacing: 2px;
 
                     for item[i] in root.items: M3Control {
-                        height: 36px;
-                        border-radius: 6px;
+                        height: root.item-height;
+                        border-radius: M3Shape.radius-md;
                         enabled: item.enabled;
-                        hover-layer: M3Theme.secondary-container;
+                        hover-layer: M3Theme.secondary-container.with-alpha(0.65);
                         ink: item.destructive ? M3Theme.error : M3Theme.on-surface;
                         accessible-label: item.label;
                         clicked => {
@@ -148,25 +156,29 @@ export component M3SplitButton inherits Rectangle {
                         }
 
                         HorizontalLayout {
-                            padding-left: 10px;
-                            padding-right: 10px;
-                            spacing: 10px;
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            spacing: 12px;
 
                             if item.symbol != M3Symbol.none: VerticalLayout {
                                 alignment: center;
-                                width: 16px;
+                                width: 20px;
                                 M3Icon {
-                                    width: 16px;
-                                    height: 16px;
+                                    width: 18px;
+                                    height: 18px;
                                     symbol: item.symbol;
-                                    ink: !item.enabled ? M3Theme.disabled-label : item.destructive ? M3Theme.error : M3Theme.on-surface-variant;
+                                    ink: !item.enabled ? M3Theme.disabled-label
+                                        : item.destructive ? M3Theme.error
+                                        : M3Theme.on-surface-variant;
                                 }
                             }
 
                             Text {
                                 horizontal-stretch: 1;
                                 text: item.label;
-                                color: !item.enabled ? M3Theme.disabled-label : item.destructive ? M3Theme.error : M3Theme.on-surface;
+                                color: !item.enabled ? M3Theme.disabled-label
+                                    : item.destructive ? M3Theme.error
+                                    : M3Theme.on-surface;
                                 font-size: M3Type.label-large;
                                 font-weight: 500;
                                 vertical-alignment: center;

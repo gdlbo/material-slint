@@ -22,64 +22,73 @@ export component M3NavigationSuiteScaffold inherits Rectangle {
     private property <bool> is-compact: root.width-class == M3WidthClass.compact;
     private property <bool> is-large: root.width-class == M3WidthClass.large || root.width-class == M3WidthClass.extra-large;
     private property <bool> is-expanded-rail: root.width-class == M3WidthClass.expanded;
+    private property <length> side-width: root.is-compact ? 0px
+        : root.is-large ? (280px + root.insets.left)
+        : ((root.is-expanded-rail ? 220px : 84px) + root.insets.left);
+    private property <length> bottom-height: root.is-compact && !root.prefer-dock ? (64px + root.insets.bottom) : 0px;
 
     background: M3Theme.surface;
+    clip: true;
 
-    VerticalLayout {
+    if !root.is-compact && !root.is-large: M3NavigationRail {
         x: 0px;
         y: 0px;
-        width: parent.width;
-        height: parent.height;
+        width: root.side-width;
+        height: max(0px, parent.height - root.bottom-height);
+        destinations: root.destinations;
+        selected: root.selected;
+        expanded: root.is-expanded-rail;
+        header-title: root.header-title;
+        header-symbol: root.header-symbol;
+        top-inset: root.insets.top;
+        left-inset: root.insets.left;
+        bottom-inset: root.insets.bottom;
+        chosen(i) => { root.chosen(i); }
+    }
 
-        HorizontalLayout {
-            vertical-stretch: 1;
+    if root.is-large: M3PermanentDrawer {
+        x: 0px;
+        y: 0px;
+        width: root.side-width;
+        height: max(0px, parent.height - root.bottom-height);
+        heading: root.header-title;
+        section-label: root.drawer-section-label;
+        destinations: root.destinations;
+        selected: root.selected;
+        insets: root.insets;
+        chosen(i) => { root.chosen(i); }
+    }
 
-            if !root.is-compact && !root.is-large: M3NavigationRail {
-                destinations: root.destinations;
-                selected: root.selected;
-                expanded: root.is-expanded-rail;
-                header-title: root.header-title;
-                header-symbol: root.header-symbol;
-                top-inset: root.insets.top;
-                left-inset: root.insets.left;
-                bottom-inset: root.insets.bottom;
-                chosen(i) => { root.chosen(i); }
-            }
+    Rectangle {
+        x: root.side-width;
+        y: 0px;
+        width: max(0px, parent.width - root.side-width);
+        height: max(0px, parent.height - root.bottom-height);
+        clip: true;
 
-            if root.is-large: M3PermanentDrawer {
-                heading: root.header-title;
-                section-label: root.drawer-section-label;
-                destinations: root.destinations;
-                selected: root.selected;
-                insets: root.insets;
-                chosen(i) => { root.chosen(i); }
-            }
+        @children
 
-            Rectangle {
-                horizontal-stretch: 1;
-                clip: true;
-
-                @children
-
-                if root.is-compact && root.prefer-dock: M3Dock {
-                    x: 0px;
-                    y: parent.height - self.height - 6px;
-                    width: parent.width;
-                    destinations: root.destinations;
-                    selected: root.selected;
-                    floating: true;
-                    insets: root.insets;
-                    chosen(i) => { root.chosen(i); }
-                }
-            }
-        }
-
-        if root.is-compact && !root.prefer-dock: M3NavigationBar {
+        if root.is-compact && root.prefer-dock: M3Dock {
+            x: 0px;
+            y: parent.height - self.height - 6px;
+            width: parent.width;
             destinations: root.destinations;
             selected: root.selected;
+            floating: true;
             insets: root.insets;
             chosen(i) => { root.chosen(i); }
         }
+    }
+
+    if root.is-compact && !root.prefer-dock: M3NavigationBar {
+        x: 0px;
+        y: parent.height - root.bottom-height;
+        width: parent.width;
+        height: root.bottom-height;
+        destinations: root.destinations;
+        selected: root.selected;
+        insets: root.insets;
+        chosen(i) => { root.chosen(i); }
     }
 }
 

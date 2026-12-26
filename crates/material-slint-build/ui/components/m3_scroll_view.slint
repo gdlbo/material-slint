@@ -49,6 +49,7 @@ export component M3ScrollView inherits Rectangle {
     private property <bool> pull-down-active: false;
 
     private property <length> drag-base: 0px;
+    private property <length> press-abs-y: 0px;
     private property <float> drag-sign: 1;
     // Velocity samples (finger y, tick), newest first.
     private property <length> sample-y-0: 0px;
@@ -238,22 +239,22 @@ export component M3ScrollView inherits Rectangle {
             changed pressed-position => {
                 root.freeze();
                 root.sample-count = 0;
-                root.push-sample(self.pressed-position.y);
+                root.press-abs-y = self.absolute-position.y + self.pressed-position.y;
+                root.push-sample(root.press-abs-y);
             }
 
             moved => {
-                root.push-sample(self.current-position.y);
+                let abs-y = self.absolute-position.y + self.current-position.y;
+                root.push-sample(abs-y);
                 if (!self.swiping) { return; }
+                let delta = abs-y - root.press-abs-y;
                 if (root.mode != 1) {
                     root.mode = 1;
                     root.anim-duration = 0ms;
                     root.drag-base = root.content-y;
-                    root.drag-sign = self.current-position.y
-                        >= self.pressed-position.y ? 1 : -1;
+                    root.drag-sign = delta >= 0px ? 1 : -1;
                 }
-                let raw = root.drag-base
-                    + (self.current-position.y - self.pressed-position.y)
-                    - root.drag-sign * 8px;
+                let raw = root.drag-base + delta - root.drag-sign * 8px;
                 root.content-y = clamp(raw, root.min-y, 0px);
                 if (root.pull-down-enabled && (raw > 0px || root.pull-down-active)) {
                     root.pull-down-active = true;
@@ -263,7 +264,7 @@ export component M3ScrollView inherits Rectangle {
                 root.flicked();
             }
             swiped => {
-                root.push-sample(self.current-position.y);
+                root.push-sample(self.absolute-position.y + self.current-position.y);
                 root.end-drag();
             }
             cancelled => {

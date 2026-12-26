@@ -1,4 +1,4 @@
-import { M3Theme, M3Type, M3Shape } from "../theme.slint";
+import { M3Density, M3Theme, M3Type, M3Shape } from "../theme.slint";
 import { M3Control } from "m3_control.slint";
 import { M3Divider } from "m3_divider.slint";
 import { M3Symbol, M3Icon } from "../icons.slint";
@@ -12,13 +12,18 @@ export struct M3MenuEntry {
     divider-before: bool,
 }
 
-// Standalone anchored Material 3 popup menu supporting leading icons,
-// trailing keyboard shortcuts, and item dividers.
+// Standalone anchored Material 3 Expressive popup menu supporting leading icons,
+// trailing keyboard shortcuts, inset dividers, and unclipped elevation shadow.
 export component M3Menu inherits Rectangle {
     in property <[M3MenuEntry]> entries;
     in property <length> menu-width: 224px;
-    in property <length> anchor-offset-y: 4px;
+    in property <bool> align-end: false;
+    in property <length> anchor-offset-x: 0px;
+    in property <length> anchor-offset-y: 6px;
     callback item-clicked(int);
+
+    private property <length> shadow-pad: 12px;
+    private property <length> item-height: M3Density.touch-mode ? 44px : 40px;
 
     width: 0px;
     height: 0px;
@@ -34,10 +39,10 @@ export component M3Menu inherits Rectangle {
     }
 
     popup := PopupWindow {
-        x: 0px;
-        y: root.anchor-offset-y;
-        width: root.menu-width;
-        height: list.preferred-height + 8px;
+        x: (root.align-end ? -root.menu-width : 0px) + root.anchor-offset-x - root.shadow-pad;
+        y: root.anchor-offset-y - 4px;
+        width: root.menu-width + root.shadow-pad * 2;
+        height: list.preferred-height + 12px + root.shadow-pad * 2;
         close-policy: close-on-click-outside;
         forward-focus: menu-focus;
 
@@ -51,32 +56,40 @@ export component M3Menu inherits Rectangle {
             }
 
             Rectangle {
-                background: M3Theme.surface-container-high;
-                border-color: M3Theme.outline-variant;
+                x: root.shadow-pad;
+                y: 4px;
+                width: root.menu-width;
+                height: list.preferred-height + 12px;
+                background: M3Theme.surface-container;
+                border-color: M3Theme.outline-variant.with-alpha(0.45);
                 border-width: 1px;
-                border-radius: M3Shape.radius-sm;
-                clip: true;
+                border-radius: M3Shape.radius-lg;
+                drop-shadow-blur: 14px;
+                drop-shadow-offset-y: 4px;
+                drop-shadow-color: M3Theme.is-dark ? #00000075 : #00000024;
 
                 list := VerticalLayout {
-                    x: 4px;
-                    y: 4px;
-                    width: parent.width - 8px;
+                    x: 6px;
+                    y: 6px;
+                    width: parent.width - 12px;
                     spacing: 2px;
 
                     for entry[i] in root.entries: VerticalLayout {
                         spacing: 2px;
 
                         if entry.divider-before: VerticalLayout {
-                            padding-top: 2px;
-                            padding-bottom: 2px;
+                            padding-left: 10px;
+                            padding-right: 10px;
+                            padding-top: 4px;
+                            padding-bottom: 4px;
                             M3Divider { }
                         }
 
                         M3Control {
-                            height: 36px;
-                            border-radius: 6px;
+                            height: root.item-height;
+                            border-radius: M3Shape.radius-md;
                             enabled: entry.enabled;
-                            hover-layer: M3Theme.secondary-container;
+                            hover-layer: M3Theme.secondary-container.with-alpha(0.65);
                             ink: entry.destructive ? M3Theme.error : M3Theme.on-surface;
                             accessible-label: entry.label;
                             clicked => {
@@ -87,16 +100,16 @@ export component M3Menu inherits Rectangle {
                             }
 
                             HorizontalLayout {
-                                padding-left: 10px;
-                                padding-right: 10px;
-                                spacing: 10px;
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                spacing: 12px;
 
                                 if entry.symbol != M3Symbol.none: VerticalLayout {
                                     alignment: center;
-                                    width: 16px;
+                                    width: 20px;
                                     M3Icon {
-                                        width: 16px;
-                                        height: 16px;
+                                        width: 18px;
+                                        height: 18px;
                                         symbol: entry.symbol;
                                         ink: !entry.enabled ? M3Theme.disabled-label
                                             : entry.destructive ? M3Theme.error
