@@ -29,33 +29,49 @@ component M3Segment inherits M3Control {
     accessible-checkable: true;
     accessible-checked: root.selected;
 
-    HorizontalLayout {
-        alignment: center;
-        spacing: 6px;
-        Rectangle {
-            width: root.selected ? 16px : 0px;
-            animate width {
-                duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
-                easing: M3Motion.spring;
-            }
-            clip: true;
-            M3Icon {
-                x: 0px;
-                y: (parent.height - self.height) / 2;
-                width: 16px;
-                height: 16px;
-                symbol: M3Symbol.check;
-                ink: root.ink;
-            }
-        }
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        clip: true;
 
-        Text {
-            text: root.label;
-            color: root.ink;
-            font-size: M3Type.label-large;
-            font-weight: 600;
-            vertical-alignment: center;
-            overflow: elide;
+        HorizontalLayout {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: parent.height;
+            padding-left: 10px;
+            padding-right: 10px;
+            alignment: center;
+            spacing: root.selected ? 4px : 0px;
+
+            Rectangle {
+                width: root.selected ? 16px : 0px;
+                animate width {
+                    duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                    easing: M3Motion.spring;
+                }
+                clip: true;
+                M3Icon {
+                    x: 0px;
+                    y: (parent.height - self.height) / 2;
+                    width: 16px;
+                    height: 16px;
+                    symbol: M3Symbol.check;
+                    ink: root.ink;
+                }
+            }
+
+            Text {
+                max-width: max(0px, root.width - 20px - (root.selected ? 20px : 0px));
+                text: root.label;
+                color: root.ink;
+                font-size: M3Type.label-large;
+                font-weight: 600;
+                vertical-alignment: center;
+                overflow: elide;
+            }
         }
     }
 }

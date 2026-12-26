@@ -281,6 +281,7 @@ export component M3NavigationRail inherits Rectangle {
 }
 
 // Compact horizontal Material 3 Expressive navigation bar for short/landscape windows.
+// Falls back to stacked vertical items when per-destination width is too narrow for inline labels.
 export component M3ShortNavigationBar inherits Rectangle {
     in property <[M3NavDestination]> destinations;
     in property <int> selected: 0;
@@ -288,12 +289,37 @@ export component M3ShortNavigationBar inherits Rectangle {
     in property <string> label: "Sections";
     callback chosen(int);
 
-    height: 52px + root.insets.bottom;
+    private property <bool> horizontal-items: (root.width - root.insets.left - root.insets.right - 16px) / max(1, root.destinations.length) >= 104px;
+
+    height: (root.horizontal-items ? 52px : 64px) + root.insets.bottom;
     background: M3Theme.surface-container;
     accessible-role: tab-list;
     accessible-label: root.label;
 
-    HorizontalLayout {
+    if !root.horizontal-items: HorizontalLayout {
+        x: root.insets.left;
+        y: 0px;
+        width: max(0px, root.width - root.insets.left - root.insets.right);
+        height: max(0px, root.height - root.insets.bottom);
+
+        for item[i] in root.destinations: M3NavItem {
+            horizontal-stretch: 1;
+            label: item.label;
+            symbol: item.symbol;
+            custom-icon: item.custom-icon;
+            badge-count: item.badge-count;
+            badge-dot: item.badge-dot;
+            selected: i == root.selected;
+            clicked => {
+                if (i != root.selected) {
+                    M3Haptics.perform(0);
+                }
+                root.chosen(i);
+            }
+        }
+    }
+
+    if root.horizontal-items: HorizontalLayout {
         x: root.insets.left;
         y: 0px;
         width: max(0px, root.width - root.insets.left - root.insets.right);

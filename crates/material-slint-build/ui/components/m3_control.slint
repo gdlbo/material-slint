@@ -14,11 +14,12 @@ export component M3Control inherits Rectangle {
     out property <bool> is-pressed: root.enabled && (pointer.pressed || root.key-down);
     out property <bool> has-focus: focus-target.has-focus;
     out property <bool> is-hovered: pointer.has-hover && !root.pointer-focus;
-    out property <bool> keyboard-focus: root.enabled && root.has-focus && !root.pointer-focus;
+    out property <bool> keyboard-focus: root.enabled && root.has-focus && root.focus-from-keyboard;
 
     private property <bool> key-down;
     private property <bool> long-pressed;
     private property <bool> pointer-focus;
+    private property <bool> focus-from-keyboard;
     private property <length> ripple-x;
     private property <length> ripple-y;
     private property <length> ripple-size: 0px;
@@ -131,6 +132,7 @@ export component M3Control inherits Rectangle {
             if (event.kind == PointerEventKind.down) {
                 root.long-pressed = false;
                 root.pointer-focus = true;
+                root.focus-from-keyboard = false;
                 focus-target.focus();
                 root.start-ripple(self.mouse-x, self.mouse-y);
             } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
@@ -143,6 +145,7 @@ export component M3Control inherits Rectangle {
                 return;
             }
             root.pointer-focus = true;
+            root.focus-from-keyboard = false;
             focus-target.focus();
             root.clicked();
         }
@@ -157,15 +160,20 @@ export component M3Control inherits Rectangle {
             root.key-down = false;
             if (reason != FocusReason.window-activation) {
                 root.pointer-focus = false;
+                root.focus-from-keyboard = false;
             }
         }
         focus-gained(reason) => {
-            if (reason != FocusReason.window-activation && !root.pointer-focus) {
-                root.ensure-visible(ScrollBehavior.instant);
+            if (reason != FocusReason.window-activation) {
+                root.focus-from-keyboard = (reason == FocusReason.tab-navigation);
+                if (root.focus-from-keyboard) {
+                    root.ensure-visible(ScrollBehavior.instant);
+                }
             }
         }
         key-pressed(event) => {
             root.pointer-focus = false;
+            root.focus-from-keyboard = true;
             if (event.text == Key.Space || event.text == Key.Return) {
                 root.key-down = true;
                 root.start-ripple(root.width / 2, root.height / 2);
