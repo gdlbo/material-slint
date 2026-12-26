@@ -58,7 +58,7 @@ export component M3TextField inherits Rectangle {
             height: M3Density.touch-mode ? 52px : 44px;
             background: !root.enabled ? M3Theme.disabled-container
                 : root.variant == TextFieldVariant.filled ? M3Theme.surface-container-highest
-                : M3Theme.surface;
+                : transparent;
             border-top-left-radius: root.variant == TextFieldVariant.filled ? M3Shape.radius-xs : M3Shape.radius-sm;
             border-top-right-radius: root.variant == TextFieldVariant.filled ? M3Shape.radius-xs : M3Shape.radius-sm;
             border-bottom-left-radius: root.variant == TextFieldVariant.filled ? 0px : M3Shape.radius-sm;
@@ -341,7 +341,7 @@ export component M3TextArea inherits Rectangle {
             height: root.area-height;
             background: !root.enabled ? M3Theme.disabled-container
                 : root.variant == TextFieldVariant.filled ? M3Theme.surface-container-highest
-                : M3Theme.surface;
+                : transparent;
             border-top-left-radius: root.variant == TextFieldVariant.filled ? M3Shape.radius-xs : M3Shape.radius-sm;
             border-top-right-radius: root.variant == TextFieldVariant.filled ? M3Shape.radius-xs : M3Shape.radius-sm;
             border-bottom-left-radius: root.variant == TextFieldVariant.filled ? 0px : M3Shape.radius-sm;

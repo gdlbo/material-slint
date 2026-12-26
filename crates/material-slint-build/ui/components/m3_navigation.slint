@@ -22,7 +22,7 @@ export component M3NavItem inherits M3Control {
 
     background: root.expanded && root.selected ? M3Theme.primary-container : transparent;
     state-layer-enabled: root.expanded;
-    border-radius: root.expanded ? 18px : 14px;
+    border-radius: root.expanded ? self.height / 2 : 14px;
     border-width: 0px;
     hover-layer: root.expanded ? (root.selected ? M3Theme.on-primary-container.with-alpha(0.08) : M3Theme.surface-container-high) : transparent;
     ink: root.selected ? (root.expanded ? M3Theme.on-primary-container : M3Theme.on-surface) : M3Theme.on-surface-variant;
@@ -128,9 +128,12 @@ export component M3NavItem inherits M3Control {
             overflow: elide;
         }
 
-        if root.badge-dot || root.badge-count > 0: VerticalLayout {
-            alignment: center;
-            M3Badge {
+        if root.badge-dot || root.badge-count > 0: Rectangle {
+            width: max(16px, expanded-badge.width);
+            height: parent.height;
+            expanded-badge := M3Badge {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
                 count: root.badge-count;
                 dot: root.badge-dot;
             }

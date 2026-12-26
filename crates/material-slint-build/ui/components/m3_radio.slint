@@ -77,31 +77,27 @@ export component M3RadioGroup inherits Rectangle {
     in property <bool> enabled: true;
     callback chosen(int);
 
-    preferred-width: root.horizontal ? h-layout.preferred-width : v-layout.preferred-width;
-    preferred-height: root.horizontal ? h-layout.preferred-height : v-layout.preferred-height;
+    preferred-width: layout.preferred-width;
+    preferred-height: layout.preferred-height;
 
-    h-layout := HorizontalLayout {
-        visible: root.horizontal;
-        spacing: 12px;
-        alignment: start;
+    layout := HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        alignment: root.horizontal ? start : stretch;
 
-        for option[i] in root.options: M3RadioButton {
-            label: option;
-            selected: i == root.selected;
-            enabled: root.enabled;
-            chosen => { root.chosen(i); }
-        }
-    }
+        GridLayout {
+            spacing: root.horizontal ? 12px : 2px;
 
-    v-layout := VerticalLayout {
-        visible: !root.horizontal;
-        spacing: 2px;
-
-        for option[i] in root.options: M3RadioButton {
-            label: option;
-            selected: i == root.selected;
-            enabled: root.enabled;
-            chosen => { root.chosen(i); }
+            for option[i] in root.options: M3RadioButton {
+                row: root.horizontal ? 0 : i;
+                col: root.horizontal ? i : 0;
+                label: option;
+                selected: i == root.selected;
+                enabled: root.enabled;
+                chosen => { root.chosen(i); }
+            }
         }
     }
 }

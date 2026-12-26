@@ -22,7 +22,7 @@ export component M3FilterChip inherits M3Control {
         easing: M3Motion.spatial-easing;
     }
     outlined: !root.checked;
-    background: !root.enabled ? M3Theme.disabled-container : root.checked ? M3Theme.secondary-container : M3Theme.surface-container;
+    background: !root.enabled ? M3Theme.disabled-container : root.checked ? M3Theme.secondary-container : transparent;
     ink: !root.enabled ? M3Theme.disabled-label : root.checked ? M3Theme.on-secondary-container : M3Theme.on-surface-variant;
     clicked => {
         root.toggled(!root.checked);
@@ -67,10 +67,12 @@ export component M3ToggleChip inherits M3Control {
     in property <bool> checked;
     in property <length> label-size: M3Type.label-medium;
 
-    private property <length> corner: root.is-pressed ? M3Shape.radius-xs : root.checked ? self.height / 2 : M3Shape.radius-md;
+    private property <length> corner: root.is-pressed ? M3Shape.radius-xs : root.checked ? self.height / 2 : M3Shape.radius-sm;
 
-    height: M3Density.control-height;
-    horizontal-stretch: 1;
+    height: M3Density.compact-height;
+    min-width: 48px;
+    preferred-width: caption.preferred-width + (root.checked ? 20px : 0px) + 20px;
+    horizontal-stretch: 0;
     border-top-left-radius: root.corner;
     border-top-right-radius: root.corner;
     border-bottom-left-radius: root.corner;
@@ -87,13 +89,13 @@ export component M3ToggleChip inherits M3Control {
     accessible-checkable: true;
     accessible-checked: root.checked;
 
-    HorizontalLayout {
+    row := HorizontalLayout {
         x: 0px;
         y: 0px;
         width: parent.width;
         height: parent.height;
-        padding-left: 8px;
-        padding-right: 8px;
+        padding-left: 10px;
+        padding-right: 10px;
         spacing: root.checked && root.width >= 68px ? 4px : 0px;
         alignment: center;
 
@@ -115,7 +117,7 @@ export component M3ToggleChip inherits M3Control {
             }
         }
 
-        Text {
+        caption := Text {
             text: root.label;
             color: root.ink;
             font-size: root.label-size;
@@ -140,7 +142,7 @@ export component M3AssistChip inherits M3Control {
     preferred-width: row.preferred-width + 20px;
     border-radius: M3Shape.radius-sm;
     outlined: true;
-    background: !root.enabled ? M3Theme.disabled-container : M3Theme.surface;
+    background: !root.enabled ? M3Theme.disabled-container : transparent;
     ink: !root.enabled ? M3Theme.disabled-label : M3Theme.on-surface;
     accessible-label: root.label;
 
@@ -184,7 +186,7 @@ export component M3SuggestionChip inherits M3Control {
     preferred-width: caption.preferred-width + 24px;
     border-radius: M3Shape.radius-sm;
     outlined: true;
-    background: !root.enabled ? M3Theme.disabled-container : M3Theme.surface;
+    background: !root.enabled ? M3Theme.disabled-container : transparent;
     ink: !root.enabled ? M3Theme.disabled-label : M3Theme.on-surface-variant;
     accessible-label: root.label;
 
@@ -219,7 +221,7 @@ export component M3InputChip inherits Rectangle {
     border-color: root.enabled ? M3Theme.outline : M3Theme.disabled-content;
     background: !root.enabled ? M3Theme.disabled-container
         : root.selected ? M3Theme.secondary-container
-        : M3Theme.surface;
+        : transparent;
     clip: true;
     accessible-role: button;
     accessible-label: root.label;

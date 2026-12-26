@@ -1,0 +1,167 @@
+import {
+    M3Body, M3Button, M3Code, M3CollapsibleSection, M3Control, M3DetailPane,
+    M3Divider, M3Expander, M3Icon, M3IconTile, M3Label, M3MasterPane, M3NavDestination,
+    M3NavItem, M3NavigationSuiteScaffold, M3StackTransition, M3SupportingPane, M3Symbol,
+    M3TabPage, M3Theme, M3Title, M3Tooltip, M3TransitionKind,
+} from "@material";
+
+export component PrimitiveSamples inherits VerticalLayout {
+    private property <bool> expanded: false;
+    private property <int> presses: 0;
+    spacing: 12px;
+
+    M3Title { text: "Icons, control & typography"; wrap: word-wrap; }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            M3Icon { symbol: M3Symbol.star; width: 24px; height: 24px; }
+        }
+        M3IconTile { symbol: M3Symbol.edit; }
+        M3Label { text: "Material Symbols"; vertical-alignment: center; }
+    }
+    M3Code { text: "import { M3Icon } from \"@material\";"; wrap: word-wrap; }
+
+    HorizontalLayout {
+        alignment: start;
+        z: 1;
+        Rectangle {
+            width: 160px;
+            height: 48px;
+            base := M3Control {
+                width: parent.width;
+                height: parent.height;
+                border-radius: 16px;
+                background: M3Theme.secondary-container;
+                ink: M3Theme.on-secondary-container;
+                accessible-role: button;
+                accessible-label: "Base control";
+                accessible-action-default => { root.presses += 1; }
+                clicked => { root.presses += 1; }
+                M3Label {
+                    text: "Base control · " + root.presses;
+                    color: M3Theme.on-secondary-container;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    width: parent.width;
+                    height: parent.height;
+                }
+            }
+            M3Tooltip {
+                x: (parent.width - self.width) / 2;
+                y: parent.height + 4px;
+                anchor-hovered: base.is-hovered || base.has-focus;
+                text: "Press to increment";
+            }
+        }
+    }
+    M3Divider { }
+    HorizontalLayout {
+        alignment: start;
+        M3Button {
+            label: root.expanded ? "Collapse details" : "Expand details";
+            clicked => { root.expanded = !root.expanded; }
+        }
+    }
+    M3Expander {
+        open: root.expanded;
+        M3Body { text: "The expander animates the visible height of its contents."; wrap: word-wrap; }
+    }
+    M3CollapsibleSection {
+        heading: "Collapsible section";
+        summary: "Expandable content";
+        M3Body { text: "Section contents"; }
+    }
+}
+
+export component NavigationSamples inherits VerticalLayout {
+    in property <bool> two-pane;
+    private property <int> selection: 0;
+    private property <bool> detail-open: false;
+    private property <[M3NavDestination]> destinations: [
+        { label: "First", symbol: M3Symbol.home },
+        { label: "Second", symbol: M3Symbol.star },
+    ];
+    spacing: 12px;
+
+    M3Title { text: "Navigation suite & panes"; wrap: word-wrap; }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+        M3NavItem {
+            label: "First";
+            symbol: M3Symbol.home;
+            selected: root.selection == 0;
+            clicked => { root.selection = 0; }
+        }
+        M3NavItem {
+            label: "Second";
+            symbol: M3Symbol.star;
+            selected: root.selection == 1;
+            clicked => { root.selection = 1; }
+        }
+    }
+    M3NavigationSuiteScaffold {
+        height: 180px;
+        destinations: root.destinations;
+        selected: root.selection;
+        chosen(index) => { root.selection = index; }
+        Rectangle {
+            width: parent.width;
+            height: parent.height;
+            clip: true;
+            for index in 2: M3TabPage {
+                width: parent.width;
+                height: parent.height;
+                index: index;
+                current: root.selection;
+                M3Body {
+                    text: root.destinations[index].label + " tab page";
+                    x: 16px;
+                    y: 16px;
+                }
+            }
+        }
+    }
+    M3Divider { }
+    M3Button {
+        label: root.detail-open ? "Close detail" : "Open detail";
+        clicked => { root.detail-open = !root.detail-open; }
+    }
+    HorizontalLayout {
+        height: 104px;
+        if root.two-pane || !root.detail-open: M3MasterPane {
+            two-pane: root.two-pane;
+            detail-open: root.detail-open;
+            pane-width: 144px;
+            M3Body { text: "Master pane"; x: 12px; y: 12px; }
+        }
+        if root.two-pane || root.detail-open: Rectangle {
+            horizontal-stretch: 1;
+            M3DetailPane {
+                width: parent.width;
+                height: parent.height;
+                two-pane: root.two-pane;
+                detail-open: root.detail-open;
+                for index in 2: M3StackTransition {
+                    width: parent.width;
+                    height: parent.height;
+                    index: index;
+                    current: root.selection;
+                    transition: M3TransitionKind.shared-axis-x;
+                    M3Body { text: root.destinations[index].label + " detail"; x: 12px; y: 12px; }
+                }
+            }
+        }
+        if root.two-pane && root.detail-open: Rectangle {
+            width: 132px;
+            M3SupportingPane {
+                height: parent.height;
+                open: true;
+                pane-width: parent.width;
+                M3Body { text: "Supporting pane"; wrap: word-wrap; }
+            }
+        }
+    }
+}

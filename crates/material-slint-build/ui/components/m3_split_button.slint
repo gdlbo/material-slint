@@ -33,14 +33,19 @@ export component M3SplitButton inherits Rectangle {
         : M3Theme.on-surface;
 
     height: root.control-height;
+    min-width: row.preferred-width;
     preferred-width: row.preferred-width;
+    horizontal-stretch: 0;
 
     row := HorizontalLayout {
         x: 0px;
         y: 0px;
+        width: parent.width;
+        height: parent.height;
         spacing: 2px;
 
         M3Button {
+            horizontal-stretch: 1;
             label: root.label;
             icon: root.icon;
             variant: root.variant;

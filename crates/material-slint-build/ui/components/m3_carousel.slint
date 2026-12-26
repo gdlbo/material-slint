@@ -30,7 +30,10 @@ export component M3Carousel inherits Rectangle {
             height: root.item-height;
             spacing: 8px;
 
-            for item[i] in root.items: M3Control {
+            for item[i] in root.items: tile := M3Control {
+                private property <bool> icon-only: i != root.selected && item.photo.width == 0
+                    && item.symbol != M3Symbol.none && self.width < 76px;
+
                 horizontal-stretch: i == root.selected ? 3 : 1;
                 height: root.item-height;
                 border-radius: i == root.selected ? M3Shape.radius-xl : M3Shape.radius-lg;
@@ -60,9 +63,9 @@ export component M3Carousel inherits Rectangle {
                 }
 
                 if item.photo.width == 0 && item.symbol != M3Symbol.none: M3Icon {
-                    x: parent.width - self.width - 16px;
-                    y: 16px;
-                    width: i == root.selected ? 40px : 24px;
+                    x: tile.icon-only ? (parent.width - self.width) / 2 : max(0px, parent.width - self.width - 16px);
+                    y: tile.icon-only ? (parent.height - self.height) / 2 : 16px;
+                    width: min(parent.width, i == root.selected ? 40px : 24px);
                     height: self.width;
                     symbol: item.symbol;
                     ink: i == root.selected
@@ -70,10 +73,11 @@ export component M3Carousel inherits Rectangle {
                         : M3Theme.on-surface-variant.with-alpha(0.45);
                 }
 
-                VerticalLayout {
+                if !tile.icon-only: VerticalLayout {
                     x: 16px;
-                    y: parent.height - self.preferred-height - 14px;
+                    y: max(0px, parent.height - self.height - 14px);
                     width: max(0px, parent.width - 32px);
+                    height: self.preferred-height;
                     spacing: 2px;
 
                     Text {

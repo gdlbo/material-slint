@@ -2,8 +2,6 @@
 
 Material 3 & Material 3 Expressive UI library, pure-Rust HCT dynamic color engine, and Android predictive back gesture support for [Slint](https://slint.dev) on Windows, Linux, and Android.
 
-[Documentation](https://gdlbo.github.io/material-slint/) · [Documentation source](web/)
-
 ## Why Material Slint?
 
 Building a polished Material 3 / Material 3 Expressive app in Slint across desktop and Android usually means hand-rolling dozens of components, dynamic color math, adaptive breakpoints, and platform glue from scratch. Material Slint packages those pieces into a single reusable `@material` library with shared tokens and consistent behavior across platforms.
@@ -35,6 +33,8 @@ Integrate Material Slint (https://github.com/gdlbo/material-slint) into this app
 
 ## Quick Start — Manual Integration
 
+The integration guides and full component reference are on the [Material Slint documentation site](https://gdlbo.github.io/material-slint/).
+
 1. Add dependencies to `Cargo.toml`:
 
 ```toml
@@ -64,11 +64,13 @@ import { M3Theme, M3TopAppBar, M3Button, M3Card, M3BackHost } from "@material";
 
 For Rust initialization and links to the theming and layout references, see [Getting Started](https://gdlbo.github.io/material-slint/guide/getting-started.html). For `[patch.crates-io]`, Gradle/Kotlin, `AndroidManifest.xml`, and JNI setup, see [Android Integration](https://gdlbo.github.io/material-slint/guide/android.html).
 
-Preview the interactive desktop gallery:
+Run the interactive component gallery on desktop:
 
 ```sh
 cargo run -p material-slint-gallery
 ```
+
+The [Android gallery](examples/gallery-android/) runs the same catalog on a phone or emulator.
 
 ## Compatibility
 

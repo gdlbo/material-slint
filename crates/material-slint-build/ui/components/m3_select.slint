@@ -34,7 +34,7 @@ export component M3Select inherits M3Control {
     outlined: true;
     background: !root.enabled ? M3Theme.disabled-container
         : root.is-hovered || root.is-pressed ? M3Theme.surface-container-high
-        : M3Theme.surface-container;
+        : transparent;
     hover-layer: transparent;
 
     function open-menu() {
