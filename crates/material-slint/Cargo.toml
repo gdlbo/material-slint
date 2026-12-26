@@ -1,0 +1,16 @@
+[package]
+name = "material-slint"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Material 3 Expressive components, Material You dynamic color, and predictive back gesture support for Slint"
+
+[features]
+default = []
+slint-runtime = ["dep:slint"]
+android = ["dep:jni", "dep:ndk-context", "slint-runtime"]
+
+[dependencies]
+slint = { version = "1.19.1", default-features = false, features = ["std", "compat-1-18"], optional = true }
+jni = { version = "0.22", optional = true }
+ndk-context = { version = "0.1", optional = true }

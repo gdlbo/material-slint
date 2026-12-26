@@ -1,0 +1,9 @@
+[package]
+name = "material-slint-build"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "slint-build helper registering the @material library path for material-slint"
+
+[dependencies]
+slint-build = "1.19.1"

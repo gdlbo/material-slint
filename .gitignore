@@ -1,0 +1,8 @@
+/target
+android/.gradle
+android/build
+android/local.properties
+.idea
+*.iml
+.DS_Store
+Cargo.lock

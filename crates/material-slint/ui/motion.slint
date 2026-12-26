@@ -1,0 +1,20 @@
+// Timings follow Material 3 Expressive: effects (color, opacity) are quick and
+// do not overshoot; spatial changes (position, size, shape) are longer and may
+// spring.
+
+export global M3Motion {
+    in-out property <bool> reduced-motion: false;
+    out property <duration> effects-fast: 100ms;
+    out property <duration> effects: 150ms;
+    out property <duration> effects-slow: 250ms;
+    out property <duration> standard: 150ms;
+    out property <duration> spatial-fast: 220ms;
+    out property <duration> spatial: 420ms;
+    out property <duration> spatial-slow: 600ms;
+    out property <duration> press: 45ms;
+    out property <duration> release: 150ms;
+    out property <easing> spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+    out property <easing> spring-soft: cubic-bezier(0.3, 1.2, 0.5, 1);
+    out property <easing> emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+    out property <easing> standard-ease: cubic-bezier(0.2, 0, 0, 1);
+}

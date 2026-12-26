@@ -1,0 +1,163 @@
+import { M3Theme, M3Shape, M3Type, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+import { M3NavDestination } from "m3_navigation.slint";
+
+component M3PrimaryTabItem inherits M3Control {
+    in property <string> label;
+    in property <M3Symbol> symbol: M3Symbol.none;
+    in property <image> custom-icon;
+    in property <bool> selected;
+
+    private property <bool> has-icon: root.symbol != M3Symbol.none || root.custom-icon.width > 0;
+
+    border-radius: M3Shape.radius-xs;
+    hover-layer: M3Theme.surface-container;
+    ink: root.selected ? M3Theme.on-surface : M3Theme.on-surface-variant;
+    accessible-role: tab;
+    accessible-label: root.label;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+
+    HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 4px;
+        spacing: 6px;
+        alignment: center;
+
+        if root.has-icon && root.width >= 80px: VerticalLayout {
+            alignment: center;
+            M3Icon {
+                width: 16px;
+                height: 16px;
+                symbol: root.symbol;
+                source: root.custom-icon;
+                ink: root.ink;
+            }
+        }
+
+        Text {
+            text: root.label;
+            min-width: 0px;
+            color: root.ink;
+            font-size: M3Type.label-large;
+            font-weight: root.selected ? 600 : 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+export component M3PrimaryTabs inherits Rectangle {
+    in property <[M3NavDestination]> tabs;
+    in-out property <int> selected: 0;
+    in property <string> label: "Tabs";
+    callback chosen(int);
+
+    private property <length> tab-width: root.tabs.length > 0 ? root.width / root.tabs.length : 0px;
+
+    height: 44px;
+    accessible-role: tab-list;
+    accessible-label: root.label;
+
+    for item[i] in root.tabs: M3PrimaryTabItem {
+        x: i * root.tab-width;
+        y: 0px;
+        width: root.tab-width;
+        height: root.height - 4px;
+        label: item.label;
+        symbol: item.symbol;
+        custom-icon: item.custom-icon;
+        selected: i == root.selected;
+        clicked => {
+            root.selected = i;
+            root.chosen(i);
+        }
+    }
+
+    Rectangle {
+        y: root.height - 1px;
+        width: parent.width;
+        height: 1px;
+        background: M3Theme.outline-variant;
+    }
+
+    if root.tabs.length > 0: Rectangle {
+        x: (clamp(root.selected, 0, root.tabs.length - 1) + 0.5) * root.tab-width - self.width / 2;
+        y: root.height - 4px;
+        width: 48px;
+        height: 3px;
+        border-top-left-radius: 3px;
+        border-top-right-radius: 3px;
+        background: M3Theme.primary;
+        animate x {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+            easing: M3Motion.spring-soft;
+        }
+    }
+}
+
+component SecondaryTabButton inherits M3Control {
+    in property <string> label;
+    in property <bool> selected;
+
+    width: max(56px, caption.preferred-width + 20px);
+    height: 36px;
+    border-radius: 6px;
+    hover-layer: M3Theme.surface-container;
+    ink: root.selected ? M3Theme.on-surface : M3Theme.on-surface-variant;
+    accessible-role: tab;
+    accessible-label: root.label;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+
+    caption := Text {
+        x: 10px;
+        width: parent.width - 20px;
+        height: parent.height - 3px;
+        text: root.label;
+        color: root.selected ? M3Theme.primary : M3Theme.on-surface-variant;
+        font-size: M3Type.label-large;
+        font-weight: root.selected ? 600 : 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    Rectangle {
+        x: 10px;
+        y: parent.height - 3px;
+        width: max(0px, parent.width - 20px);
+        height: 3px;
+        border-top-left-radius: 2px;
+        border-top-right-radius: 2px;
+        background: root.selected ? M3Theme.primary : transparent;
+        animate background {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+        }
+    }
+}
+
+export component M3SecondaryTabs inherits Rectangle {
+    in property <[string]> options;
+    in-out property <int> selected: 0;
+    callback chosen(int);
+
+    height: 36px;
+    preferred-width: tabs.preferred-width;
+    accessible-role: tab-list;
+
+    tabs := HorizontalLayout {
+        spacing: 2px;
+        alignment: start;
+
+        for option[i] in root.options: SecondaryTabButton {
+            label: option;
+            selected: i == root.selected;
+            clicked => {
+                root.selected = i;
+                root.chosen(i);
+            }
+        }
+    }
+}

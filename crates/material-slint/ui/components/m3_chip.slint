@@ -1,0 +1,129 @@
+import { M3Density, M3Theme, M3Shape, M3Type, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export component M3FilterChip inherits M3Control {
+    in property <string> label;
+    in property <bool> checked;
+    callback toggled(bool);
+
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    height: M3Density.compact-height;
+    min-width: 48px;
+    preferred-width: row.preferred-width + 24px;
+    horizontal-stretch: 0;
+    clip: true;
+    border-radius: root.checked ? self.height / 2 : M3Shape.radius-sm;
+    animate border-radius {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spring;
+    }
+    outlined: !root.checked;
+    background: !root.enabled ? M3Theme.disabled-container : root.checked ? M3Theme.secondary-container : M3Theme.surface-container;
+    ink: !root.enabled ? M3Theme.disabled-label : root.checked ? M3Theme.on-secondary-container : M3Theme.on-surface-variant;
+    clicked => {
+        root.toggled(!root.checked);
+    }
+
+    row := HorizontalLayout {
+        x: 10px;
+        width: max(0px, parent.width - 20px);
+        spacing: root.checked ? 5px : 0px;
+        alignment: center;
+
+        Rectangle {
+            width: root.checked ? 14px : 0px;
+            clip: true;
+            animate width {
+                duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                easing: M3Motion.spring;
+            }
+            M3Icon {
+                x: 0px;
+                y: (parent.height - self.height) / 2;
+                width: 14px;
+                height: 14px;
+                symbol: M3Symbol.check;
+                ink: root.ink;
+            }
+        }
+
+        Text {
+            text: root.label;
+            color: root.ink;
+            font-size: M3Type.label-medium;
+            font-weight: 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+export component M3ToggleChip inherits M3Control {
+    in property <string> label;
+    in property <bool> checked;
+    in property <length> label-size: M3Type.label-medium;
+
+    private property <length> corner: root.is-pressed ? M3Shape.radius-xs : root.checked ? self.height / 2 : M3Shape.radius-md;
+
+    height: M3Density.control-height;
+    horizontal-stretch: 1;
+    border-top-left-radius: root.corner;
+    border-top-right-radius: root.corner;
+    border-bottom-left-radius: root.corner;
+    border-bottom-right-radius: root.corner;
+    animate border-top-left-radius, border-top-right-radius, border-bottom-left-radius, border-bottom-right-radius {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spring;
+    }
+    background: root.checked ? (root.enabled ? M3Theme.secondary-container : M3Theme.disabled-container) : transparent;
+    outlined: !root.checked;
+    ink: !root.enabled ? M3Theme.disabled-label : root.checked ? M3Theme.on-secondary-container : M3Theme.on-surface-variant;
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+
+    HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: root.checked && root.width >= 68px ? 4px : 0px;
+        alignment: center;
+
+        Rectangle {
+            width: root.checked && root.width >= 68px ? 16px : 0px;
+            clip: true;
+            animate width {
+                duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                easing: M3Motion.spring;
+            }
+
+            M3Icon {
+                x: 0px;
+                y: (parent.height - self.height) / 2;
+                width: 16px;
+                height: 16px;
+                symbol: M3Symbol.check;
+                ink: root.ink;
+            }
+        }
+
+        Text {
+            text: root.label;
+            color: root.ink;
+            font-size: root.label-size;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            wrap: word-wrap;
+            overflow: elide;
+        }
+    }
+}

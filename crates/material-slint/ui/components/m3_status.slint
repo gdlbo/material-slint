@@ -1,0 +1,129 @@
+import { M3Theme, M3Type, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+
+export enum M3StatusTone { neutral, info, success, warning, error }
+
+export component M3StatusPill inherits M3Control {
+    in property <string> label;
+    in property <M3StatusTone> tone: M3StatusTone.neutral;
+
+    height: 32px;
+    width: min(caption.preferred-width + 38px, 220px);
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    background: M3Theme.surface-container-high;
+    ink: M3Theme.on-surface;
+    accessible-label: root.label;
+    animate width {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.standard-ease;
+    }
+
+    Rectangle {
+        x: 10px;
+        y: (parent.height - self.height) / 2;
+        width: 8px;
+        height: 8px;
+        border-radius: 4px;
+        background: root.tone == M3StatusTone.success ? M3Theme.success
+            : root.tone == M3StatusTone.info ? M3Theme.primary
+            : root.tone == M3StatusTone.warning ? M3Theme.warning
+            : root.tone == M3StatusTone.error ? M3Theme.error
+            : transparent;
+        border-width: root.tone == M3StatusTone.neutral ? 2px : 0px;
+        border-color: M3Theme.outline;
+    }
+
+    caption := Text {
+        x: 26px;
+        y: (parent.height - self.height) / 2;
+        width: max(0px, parent.width - 36px);
+        text: root.label;
+        color: root.tone == M3StatusTone.neutral ? M3Theme.on-surface-variant : M3Theme.on-surface;
+        font-size: M3Type.label-medium;
+        font-weight: 600;
+        overflow: elide;
+    }
+}
+
+export component M3StatusBar inherits Rectangle {
+    in property <M3StatusTone> tone: M3StatusTone.neutral;
+    in property <string> status-text;
+    in property <string> leading-meta;
+    in property <string> trailing-text;
+
+    height: 28px;
+    background: M3Theme.surface-container;
+    animate background {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.standard;
+        easing: M3Motion.standard-ease;
+    }
+
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: 1px;
+        background: M3Theme.outline-variant.with-alpha(0.7);
+    }
+
+    HorizontalLayout {
+        x: 0px;
+        y: 1px;
+        width: parent.width;
+        height: parent.height - 1px;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+
+        HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 4px;
+                    background: root.tone == M3StatusTone.success ? M3Theme.success
+                        : root.tone == M3StatusTone.info ? M3Theme.primary
+                        : root.tone == M3StatusTone.warning ? M3Theme.warning
+                        : root.tone == M3StatusTone.error ? M3Theme.error
+                        : transparent;
+                    border-width: root.tone == M3StatusTone.neutral ? 1.5px : 0px;
+                    border-color: M3Theme.outline;
+                }
+            }
+
+            Text {
+                text: root.status-text;
+                color: root.tone == M3StatusTone.neutral ? M3Theme.on-surface-variant : M3Theme.on-surface;
+                font-size: M3Type.label-small;
+                font-weight: 500;
+                vertical-alignment: center;
+            }
+        }
+
+        if root.leading-meta != "": Text {
+            text: "·  " + root.leading-meta;
+            color: M3Theme.on-surface-variant;
+            font-size: M3Type.label-small;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+        }
+
+        if root.trailing-text != "": Text {
+            text: root.trailing-text;
+            color: M3Theme.on-surface-variant;
+            font-size: M3Type.label-small;
+            vertical-alignment: center;
+        }
+    }
+}

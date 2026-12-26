@@ -1,0 +1,17 @@
+[package]
+name = "material-slint-gallery"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Interactive desktop showcase and predictive-back simulator for material-slint"
+
+[dependencies]
+material-slint = { path = "../../crates/material-slint", features = ["slint-runtime"] }
+slint = { version = "1.19.1", features = ["renderer-skia", "unstable-winit-030"] }
+
+[dev-dependencies]
+i-slint-backend-testing = "1.19.1"
+
+[build-dependencies]
+material-slint-build = { path = "../../crates/material-slint-build" }
+slint-build = "1.19.1"

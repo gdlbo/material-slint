@@ -1,0 +1,235 @@
+import { M3Theme, M3Type, M3Motion, M3BackGesture } from "../theme.slint";
+import { M3IconButton } from "m3_icon_button.slint";
+import { M3ScrollView } from "m3_scroll_view.slint";
+import { M3Symbol } from "../icons.slint";
+
+// Reusable predictive back gesture host. Drives M3BackGesture from Android 14+
+// OnBackAnimationCallback events (or desktop simulation) and captures Key.Back
+// on Android <13 while `can-go-back` is true.
+export component M3BackHost inherits FocusScope {
+    in property <bool> can-go-back: false;
+    callback back-committed();
+
+    private property <duration> last-back: -1s;
+    private property <duration> back-settle-start: 0ms;
+    private property <float> back-cancel-progress: 0;
+
+    focus-on-click: false;
+    focus-on-tab-navigation: false;
+
+    capture-key-pressed(event) => {
+        return root.can-go-back && event.text == Key.Back ? accept : reject;
+    }
+    capture-key-released(event) => {
+        if (root.can-go-back && event.text == Key.Back) {
+            root.invoke-back();
+            return accept;
+        }
+        return reject;
+    }
+
+    back-settle-timer := Timer {
+        interval: 8ms;
+        running: false;
+        triggered => {
+            let raw = clamp((animation-tick() - root.back-settle-start) / 180ms, 0, 1);
+            let inv = 1 - raw;
+            let remaining = inv * inv * inv;
+            if (M3BackGesture.committing) {
+                M3BackGesture.exit-progress = 1 - remaining;
+            } else {
+                M3BackGesture.progress = root.back-cancel-progress * remaining;
+            }
+            if (raw >= 1) {
+                let committed = M3BackGesture.committing;
+                root.reset-back-gesture();
+                if (committed) {
+                    root.invoke-back();
+                }
+            }
+        }
+    }
+
+    public function reset-back-gesture() {
+        back-settle-timer.running = false;
+        M3BackGesture.active = false;
+        M3BackGesture.committing = false;
+        M3BackGesture.progress = 0;
+        M3BackGesture.exit-progress = 0;
+    }
+
+    public function start-back-gesture(edge: int) {
+        let committed = M3BackGesture.committing;
+        root.reset-back-gesture();
+        if (committed) {
+            root.invoke-back();
+        }
+        M3BackGesture.active = true;
+        M3BackGesture.edge = edge;
+    }
+
+    public function update-back-gesture(progress: float, edge: int) {
+        if (!M3BackGesture.active || back-settle-timer.running) {
+            return;
+        }
+        M3BackGesture.progress = clamp(progress, 0, 1);
+        M3BackGesture.edge = edge;
+    }
+
+    public function cancel-back-gesture() {
+        if (!M3BackGesture.active || back-settle-timer.running) {
+            return;
+        }
+        if (M3BackGesture.progress == 0 || M3Motion.reduced-motion) {
+            root.reset-back-gesture();
+            return;
+        }
+        root.back-cancel-progress = M3BackGesture.progress;
+        root.back-settle-start = animation-tick();
+        back-settle-timer.running = true;
+    }
+
+    public function commit-back() {
+        if (M3BackGesture.committing) {
+            return;
+        }
+        if (!M3BackGesture.active || back-settle-timer.running || M3Motion.reduced-motion) {
+            root.reset-back-gesture();
+            root.invoke-back();
+            return;
+        }
+        M3BackGesture.committing = true;
+        M3BackGesture.exit-progress = 0;
+        root.back-settle-start = animation-tick();
+        back-settle-timer.running = true;
+    }
+
+    function invoke-back() {
+        if (animation-tick() - root.last-back < 300ms) {
+            return;
+        }
+        root.last-back = animation-tick();
+        root.back-committed();
+    }
+
+    @children
+}
+
+// Top-level destination page with spatial fade-through and live predictive-back
+// preview + underlay reveal of `back-tab`.
+export component M3TabPage inherits Rectangle {
+    in property <int> index;
+    in property <int> current;
+    in property <int> back-tab: -1;
+    in property <duration> enter-delay: 90ms;
+    in property <duration> slide-duration: 300ms;
+
+    private property <bool> active: root.index == root.current;
+    private property <bool> previewing: root.back-tab >= 0 && M3BackGesture.active;
+    private property <bool> back-active: root.active && root.previewing;
+    private property <bool> underlay: !root.active && root.previewing && root.index == root.back-tab;
+    private property <float> navigation-opacity: root.previewing && M3BackGesture.committing
+        ? (root.underlay ? 1 : 0)
+        : (root.active ? 1 : 0);
+
+    animate navigation-opacity {
+        duration: root.previewing || M3Motion.reduced-motion ? 0ms : (root.active ? 210ms : 90ms);
+        delay: root.previewing || M3Motion.reduced-motion || !root.active ? 0ms : root.enter-delay;
+        easing: M3Motion.standard-ease;
+    }
+
+    visible: root.opacity > 0.01 && (!root.previewing || root.back-active || root.underlay);
+    z: root.back-active ? 1 : 0;
+    opacity: {
+        let navigation-opacity = root.navigation-opacity;
+        return root.back-active ? 1 - M3BackGesture.exit-progress
+            : root.underlay ? 0.75 + 0.25 * (M3BackGesture.eased + (1 - M3BackGesture.eased) * M3BackGesture.exit-progress)
+            : navigation-opacity;
+    }
+    x: root.back-active
+        ? M3BackGesture.dir * (min(120px, root.width * 0.28) * M3BackGesture.eased + min(180px, root.width * 0.35) * M3BackGesture.exit-progress)
+        : root.underlay ? -M3BackGesture.dir * 20px * (1 - M3BackGesture.eased) * (1 - M3BackGesture.exit-progress)
+        : root.active ? 0px : (root.index < root.current ? -28px : 28px);
+    border-radius: root.back-active ? 32px * M3BackGesture.eased : 0px;
+    drop-shadow-blur: root.back-active ? 28px * M3BackGesture.eased : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000090 : #00000030;
+    clip: root.back-active;
+    background: root.back-active ? M3Theme.surface : transparent;
+
+    animate x {
+        duration: root.previewing || M3Motion.reduced-motion ? 0ms : root.slide-duration;
+        easing: M3Motion.emphasized;
+    }
+    animate border-radius {
+        duration: root.back-active || M3Motion.reduced-motion ? 0ms : 220ms;
+        easing: M3Motion.emphasized;
+    }
+}
+
+// Reusable list->detail sub-screen with header, back button, scrollable body,
+// and predictive-back edge-swipe preview.
+export component M3SubScreen inherits Rectangle {
+    in property <string> heading;
+    in property <string> back-label: "Back";
+    in property <bool> show-back: true;
+    in property <bool> back-preview: false;
+    in property <length> bottom-space: 24px;
+    in property <length> bottom-inset: 0px;
+    callback back();
+
+    private property <bool> preview-active: root.back-preview && M3BackGesture.active;
+
+    background: M3Theme.surface;
+    x: root.preview-active
+        ? M3BackGesture.dir * (min(120px, root.width * 0.28) * M3BackGesture.eased + min(180px, root.width * 0.35) * M3BackGesture.exit-progress)
+        : 0px;
+    opacity: root.preview-active ? 1 - M3BackGesture.exit-progress : 1;
+    border-radius: root.preview-active ? 32px * M3BackGesture.eased : 0px;
+    drop-shadow-blur: root.preview-active ? 28px * M3BackGesture.eased : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000090 : #00000030;
+    clip: root.preview-active;
+
+    VerticalLayout {
+        width: parent.width;
+        height: parent.height;
+
+        HorizontalLayout {
+            height: 52px;
+            padding-left: root.show-back ? 4px : 16px;
+            padding-right: 12px;
+            spacing: 4px;
+
+            if root.show-back: VerticalLayout {
+                alignment: center;
+                M3IconButton {
+                    size: 48px;
+                    icon: M3Symbol.chevron_left;
+                    label: root.back-label;
+                    clicked => { root.back(); }
+                }
+            }
+
+            Text {
+                horizontal-stretch: 1;
+                text: root.heading;
+                color: M3Theme.on-surface;
+                font-size: M3Type.title-large;
+                font-weight: M3Type.title-large-weight;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+
+        M3ScrollView {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 4px;
+                padding-bottom: root.bottom-space + root.bottom-inset;
+                spacing: 12px;
+                @children
+            }
+        }
+    }
+}

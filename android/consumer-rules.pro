@@ -1,0 +1,2 @@
+-keep class dev.slint.android.** { *; }
+-keep class dev.materialslint.android.MaterialSlintBridge { *; }

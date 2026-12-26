@@ -1,0 +1,48 @@
+import { M3Density, M3Theme, M3Shape, M3Motion } from "../theme.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export enum IconButtonVariant { standard, filled, tonal, outlined }
+
+export component M3IconButton inherits M3Control {
+    in property <M3Symbol> icon: M3Symbol.none;
+    in property <image> icon-source;
+    in property <string> label;
+    in property <IconButtonVariant> variant: IconButtonVariant.standard;
+    in property <length> size: M3Density.icon-button-size;
+
+    private property <length> corner: root.is-pressed ? M3Shape.radius-md : root.size / 2;
+
+    accessible-label: root.label;
+    width: root.size;
+    height: root.size;
+    border-top-left-radius: root.corner;
+    border-top-right-radius: root.corner;
+    border-bottom-left-radius: root.corner;
+    border-bottom-right-radius: root.corner;
+    animate border-top-left-radius, border-top-right-radius, border-bottom-left-radius, border-bottom-right-radius {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spring;
+    }
+
+    outlined: root.variant == IconButtonVariant.outlined;
+    background: !root.enabled
+        ? (root.variant == IconButtonVariant.standard || root.variant == IconButtonVariant.outlined ? transparent : M3Theme.disabled-container)
+        : root.variant == IconButtonVariant.filled ? M3Theme.primary
+        : root.variant == IconButtonVariant.tonal ? M3Theme.secondary-container
+        : transparent;
+    ink: !root.enabled ? M3Theme.disabled-label
+        : root.variant == IconButtonVariant.filled ? M3Theme.on-primary
+        : root.variant == IconButtonVariant.tonal ? M3Theme.on-secondary-container
+        : M3Theme.on-surface-variant;
+
+    M3Icon {
+        width: min(24px, root.size * 0.55);
+        height: self.width;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        symbol: root.icon;
+        source: root.icon-source;
+        ink: root.ink;
+    }
+}

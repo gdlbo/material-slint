@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/material-slint",
+    "crates/material-slint-build",
+    "examples/gallery",
+]
+exclude = [
+    "crates/i-slint-backend-android-activity",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
