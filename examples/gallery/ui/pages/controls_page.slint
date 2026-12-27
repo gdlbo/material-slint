@@ -336,9 +336,9 @@ export component ControlsPage inherits Rectangle {
                                         height: parent.height;
                                         label: "Rich Tooltip";
                                         variant: ButtonVariant.outlined;
-                                        clicked => { root.rich-tip-open = !root.rich-tip-open; }
+                                        clicked => { rich-tip.show-tooltip(); }
                                     }
-                                    M3RichTooltip {
+                                    rich-tip := M3RichTooltip {
                                         width: parent.width;
                                         height: parent.height;
                                         open: root.rich-tip-open;
@@ -374,9 +374,9 @@ export component ControlsPage inherits Rectangle {
                                             height: parent.height;
                                             label: "Rich Tooltip";
                                             variant: ButtonVariant.outlined;
-                                            clicked => { root.rich-tip-open = !root.rich-tip-open; }
+                                            clicked => { rich-tip-m.show-tooltip(); }
                                         }
-                                        M3RichTooltip {
+                                        rich-tip-m := M3RichTooltip {
                                             width: parent.width;
                                             height: parent.height;
                                             open: root.rich-tip-open;

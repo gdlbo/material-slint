@@ -54,53 +54,98 @@ export component M3RichTooltip inherits Rectangle {
     in property <string> action-label;
     in property <bool> open: false;
     in property <bool> below: true;
+    in property <length> tooltip-width: 260px;
     callback action-clicked();
 
-    visible: self.opacity > 0.01;
-    opacity: root.open ? 1 : 0;
-    animate opacity {
-        duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
-        easing: M3Motion.effects-easing;
+    private property <length> shadow-pad: 14px;
+
+    public function show-tooltip() {
+        popup.show();
     }
 
-    Rectangle {
-        x: (parent.width - self.width) / 2;
-        y: root.below ? parent.height + 8px : -self.height - 8px;
-        width: min(300px, max(200px, content.preferred-width));
-        height: content.preferred-height;
-        border-radius: M3Shape.radius-md;
-        background: M3Theme.surface-container;
-        drop-shadow-blur: 10px;
-        drop-shadow-offset-y: 3px;
-        drop-shadow-color: M3Theme.is-dark ? #00000075 : #00000024;
+    public function close-tooltip() {
+        popup.close();
+    }
 
-        content := VerticalLayout {
-            padding: 14px;
-            spacing: 6px;
+    init => {
+        if (root.open) {
+            popup.show();
+        }
+    }
 
-            if root.heading != "": Text {
-                text: root.heading;
-                color: M3Theme.on-surface;
-                font-size: M3Type.title-small;
-                font-weight: 600;
-                wrap: word-wrap;
+    changed open => {
+        if (root.open) {
+            popup.show();
+        } else {
+            popup.close();
+        }
+    }
+
+    popup := PopupWindow {
+        x: (root.width - self.width) / 2;
+        y: root.below ? root.height + 8px - root.shadow-pad : -self.height - 8px + root.shadow-pad;
+        width: root.tooltip-width + root.shadow-pad * 2;
+        height: content.preferred-height + root.shadow-pad * 2;
+        close-policy: close-on-click-outside;
+        forward-focus: tip-focus;
+
+        tip-focus := FocusScope {
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    popup.close();
+                    return accept;
+                }
+                return reject;
             }
 
-            if root.text != "": Text {
-                text: root.text;
-                color: M3Theme.on-surface-variant;
-                font-size: M3Type.body-small;
-                wrap: word-wrap;
-            }
+            Rectangle {
+                x: root.shadow-pad;
+                y: root.shadow-pad;
+                width: root.tooltip-width;
+                height: content.preferred-height;
+                border-radius: M3Shape.radius-md;
+                background: M3Theme.surface-container;
+                border-width: 1px;
+                border-color: M3Theme.outline-variant.with-alpha(0.45);
+                drop-shadow-blur: 10px;
+                drop-shadow-offset-y: 3px;
+                drop-shadow-color: M3Theme.is-dark ? #00000075 : #00000024;
 
-            if root.action-label != "": HorizontalLayout {
-                alignment: start;
-                padding-top: 2px;
-                M3Button {
-                    label: root.action-label;
-                    variant: ButtonVariant.text;
-                    control-height: 30px;
-                    clicked => { root.action-clicked(); }
+                content := VerticalLayout {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width;
+                    padding: 14px;
+                    spacing: 6px;
+
+                    if root.heading != "": Text {
+                        text: root.heading;
+                        color: M3Theme.on-surface;
+                        font-size: M3Type.title-small;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                    }
+
+                    if root.text != "": Text {
+                        text: root.text;
+                        color: M3Theme.on-surface-variant;
+                        font-size: M3Type.body-small;
+                        wrap: word-wrap;
+                    }
+
+                    if root.action-label != "": HorizontalLayout {
+                        alignment: start;
+                        padding-top: 2px;
+                        M3Button {
+                            label: root.action-label;
+                            variant: ButtonVariant.text;
+                            control-height: 30px;
+                            clicked => {
+                                popup.close();
+                                root.action-clicked();
+                            }
+                        }
+                    }
                 }
             }
         }
