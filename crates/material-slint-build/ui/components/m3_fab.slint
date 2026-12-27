@@ -152,8 +152,20 @@ export component M3FabMenu inherits Rectangle {
     in property <FabTone> tone: FabTone.primary;
     callback item-clicked(int);
 
+    private property <length> expanded-extra: root.items.length * 52px + 12px;
+    private property <float> progress: root.open ? 1.0 : 0.0;
+    animate progress {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-default;
+        easing: M3Motion.spatial-easing;
+    }
+    private property <float> fade: root.open ? 1.0 : 0.0;
+    animate fade {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+        easing: M3Motion.effects-easing;
+    }
+
     width: 220px;
-    height: 56px + (root.open ? root.items.length * 52px + 12px : 0px);
+    height: 56px + root.expanded-extra * max(0.0, root.progress);
     background: transparent;
 
     FocusScope {
@@ -169,59 +181,68 @@ export component M3FabMenu inherits Rectangle {
         }
     }
 
-    if root.open: VerticalLayout {
-        x: 0px;
-        y: 0px;
-        width: parent.width;
-        height: root.items.length * 52px;
-        spacing: 8px;
-        alignment: end;
+    if root.fade > 0.01 || root.progress > 0.01: Rectangle {
+        x: -12px;
+        y: -12px;
+        width: parent.width + 24px;
+        height: max(0px, parent.height - 56px);
+        clip: true;
+        opacity: max(0.0, min(1.0, root.fade));
 
-        for item[i] in root.items: HorizontalLayout {
+        VerticalLayout {
+            x: 12px;
+            y: parent.height - self.height - 12px + (1.0 - root.progress) * 14px;
+            width: parent.width - 24px;
+            height: root.items.length * 52px;
+            spacing: 8px;
             alignment: end;
-            height: 44px;
 
-            M3Control {
+            for item[i] in root.items: HorizontalLayout {
+                alignment: end;
                 height: 44px;
-                min-width: 120px;
-                preferred-width: pill-row.preferred-width;
-                border-radius: 22px;
-                background: M3Theme.primary-container;
-                ink: M3Theme.on-primary-container;
-                drop-shadow-blur: 8px;
-                drop-shadow-offset-y: 2px;
-                drop-shadow-color: M3Theme.is-dark ? #00000070 : #00000024;
-                accessible-label: item.label;
-                clicked => {
-                    root.open = false;
-                    root.item-clicked(i);
-                }
 
-                pill-row := HorizontalLayout {
-                    x: 0px;
-                    y: 0px;
-                    height: parent.height;
-                    padding-left: 16px;
-                    padding-right: 18px;
-                    spacing: 10px;
-                    alignment: center;
-
-                    VerticalLayout {
-                        alignment: center;
-                        M3Icon {
-                            width: 18px;
-                            height: 18px;
-                            symbol: item.symbol;
-                            ink: M3Theme.on-primary-container;
-                        }
+                M3Control {
+                    height: 44px;
+                    min-width: 120px;
+                    preferred-width: pill-row.preferred-width;
+                    border-radius: 22px;
+                    background: M3Theme.primary-container;
+                    ink: M3Theme.on-primary-container;
+                    drop-shadow-blur: 8px;
+                    drop-shadow-offset-y: 2px;
+                    drop-shadow-color: M3Theme.is-dark ? #00000070 : #00000024;
+                    accessible-label: item.label;
+                    clicked => {
+                        root.open = false;
+                        root.item-clicked(i);
                     }
 
-                    Text {
-                        text: item.label;
-                        color: M3Theme.on-primary-container;
-                        font-size: M3Type.label-large;
-                        font-weight: 600;
-                        vertical-alignment: center;
+                    pill-row := HorizontalLayout {
+                        x: 0px;
+                        y: 0px;
+                        height: parent.height;
+                        padding-left: 16px;
+                        padding-right: 18px;
+                        spacing: 10px;
+                        alignment: center;
+
+                        VerticalLayout {
+                            alignment: center;
+                            M3Icon {
+                                width: 18px;
+                                height: 18px;
+                                symbol: item.symbol;
+                                ink: M3Theme.on-primary-container;
+                            }
+                        }
+
+                        Text {
+                            text: item.label;
+                            color: M3Theme.on-primary-container;
+                            font-size: M3Type.label-large;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
                     }
                 }
             }
@@ -244,6 +265,10 @@ export component M3FabMenu inherits Rectangle {
             : root.tone == FabTone.secondary ? M3Theme.secondary-container
             : root.tone == FabTone.tertiary ? M3Theme.tertiary-container
             : M3Theme.primary-container;
+        animate background {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+            easing: M3Motion.effects-easing;
+        }
         ink: root.open ? M3Theme.on-primary
             : root.tone == FabTone.surface ? M3Theme.primary
             : root.tone == FabTone.secondary ? M3Theme.on-secondary-container
