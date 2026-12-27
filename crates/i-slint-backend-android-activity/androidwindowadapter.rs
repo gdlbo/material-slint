@@ -859,7 +859,7 @@ impl AndroidWindowAdapter {
             // Dead-key press/release: the accent is stashed until the next key.
             // Swallow the event so nothing gets typed in the meantime.
             LayoutKey::Consumed => return None,
-            LayoutKey::Fallback => map_key_code(key_event.key_code())?,
+            LayoutKey::Fallback => map_key_code(key_event.key_code(), key_event.meta_state())?,
         };
         let repeat = key_event.repeat_count() > 0;
         match key_event.action() {
@@ -878,12 +878,9 @@ impl AndroidWindowAdapter {
     /// keys that don't produce Unicode (arrows, function keys, modifiers, …), so
     /// the caller can fall back to [`map_key_code`] for the special-key mapping.
     fn layout_aware_text(&self, key_event: &android_activity::input::KeyEvent) -> LayoutKey {
-        let device_id = key_event.device_id();
-        // Virtual devices (soft keyboard, injected events) have device_id == 0
-        // and no character map — let the caller handle them via `map_key_code`.
-        if device_id == 0 {
-            return LayoutKey::Fallback;
-        }
+        let raw_device_id = key_event.device_id();
+        // Virtual/injected key events use device_id 0; query VIRTUAL_KEYBOARD (-1) before falling back.
+        let device_id = if raw_device_id == 0 { -1 } else { raw_device_id };
         let map = match self.app.device_key_character_map(device_id) {
             Ok(m) => m,
             Err(_) => return LayoutKey::Fallback,
@@ -932,7 +929,18 @@ enum LayoutKey {
     Fallback,
 }
 
-fn map_key_code(code: android_activity::input::Keycode) -> Option<SharedString> {
+fn map_key_code(
+    code: android_activity::input::Keycode,
+    meta: android_activity::input::MetaState,
+) -> Option<SharedString> {
+    let shift = meta.shift_on();
+    let upper = shift ^ meta.caps_lock_on();
+    let letter = |lower: &'static str, up: &'static str| -> Option<SharedString> {
+        Some((if upper { up } else { lower }).into())
+    };
+    let shifted = |base: &'static str, alt: &'static str| -> Option<SharedString> {
+        Some((if shift { alt } else { base }).into())
+    };
     match code {
         Keycode::Unknown => None,
         Keycode::SoftLeft => None,
@@ -941,16 +949,16 @@ fn map_key_code(code: android_activity::input::Keycode) -> Option<SharedString> 
         Keycode::Back => Some(Key::Back.into()),
         Keycode::Call => None,
         Keycode::Endcall => None,
-        Keycode::Keycode0 => Some("0".into()),
-        Keycode::Keycode1 => Some("1".into()),
-        Keycode::Keycode2 => Some("2".into()),
-        Keycode::Keycode3 => Some("3".into()),
-        Keycode::Keycode4 => Some("4".into()),
-        Keycode::Keycode5 => Some("5".into()),
-        Keycode::Keycode6 => Some("6".into()),
-        Keycode::Keycode7 => Some("7".into()),
-        Keycode::Keycode8 => Some("8".into()),
-        Keycode::Keycode9 => Some("9".into()),
+        Keycode::Keycode0 => shifted("0", ")"),
+        Keycode::Keycode1 => shifted("1", "!"),
+        Keycode::Keycode2 => shifted("2", "@"),
+        Keycode::Keycode3 => shifted("3", "#"),
+        Keycode::Keycode4 => shifted("4", "$"),
+        Keycode::Keycode5 => shifted("5", "%"),
+        Keycode::Keycode6 => shifted("6", "^"),
+        Keycode::Keycode7 => shifted("7", "&"),
+        Keycode::Keycode8 => shifted("8", "*"),
+        Keycode::Keycode9 => shifted("9", "("),
         Keycode::Star => Some("*".into()),
         Keycode::Pound => Some("#".into()),
         Keycode::DpadUp => Some(Key::UpArrow.into()),
@@ -963,34 +971,34 @@ fn map_key_code(code: android_activity::input::Keycode) -> Option<SharedString> 
         Keycode::Power => None,
         Keycode::Camera => None,
         Keycode::Clear => None,
-        Keycode::A => Some("a".into()),
-        Keycode::B => Some("b".into()),
-        Keycode::C => Some("c".into()),
-        Keycode::D => Some("d".into()),
-        Keycode::E => Some("e".into()),
-        Keycode::F => Some("f".into()),
-        Keycode::G => Some("g".into()),
-        Keycode::H => Some("h".into()),
-        Keycode::I => Some("i".into()),
-        Keycode::J => Some("j".into()),
-        Keycode::K => Some("k".into()),
-        Keycode::L => Some("l".into()),
-        Keycode::M => Some("m".into()),
-        Keycode::N => Some("n".into()),
-        Keycode::O => Some("o".into()),
-        Keycode::P => Some("p".into()),
-        Keycode::Q => Some("q".into()),
-        Keycode::R => Some("r".into()),
-        Keycode::S => Some("s".into()),
-        Keycode::T => Some("t".into()),
-        Keycode::U => Some("u".into()),
-        Keycode::V => Some("v".into()),
-        Keycode::W => Some("w".into()),
-        Keycode::X => Some("x".into()),
-        Keycode::Y => Some("y".into()),
-        Keycode::Z => Some("z".into()),
-        Keycode::Comma => Some(",".into()),
-        Keycode::Period => Some(".".into()),
+        Keycode::A => letter("a", "A"),
+        Keycode::B => letter("b", "B"),
+        Keycode::C => letter("c", "C"),
+        Keycode::D => letter("d", "D"),
+        Keycode::E => letter("e", "E"),
+        Keycode::F => letter("f", "F"),
+        Keycode::G => letter("g", "G"),
+        Keycode::H => letter("h", "H"),
+        Keycode::I => letter("i", "I"),
+        Keycode::J => letter("j", "J"),
+        Keycode::K => letter("k", "K"),
+        Keycode::L => letter("l", "L"),
+        Keycode::M => letter("m", "M"),
+        Keycode::N => letter("n", "N"),
+        Keycode::O => letter("o", "O"),
+        Keycode::P => letter("p", "P"),
+        Keycode::Q => letter("q", "Q"),
+        Keycode::R => letter("r", "R"),
+        Keycode::S => letter("s", "S"),
+        Keycode::T => letter("t", "T"),
+        Keycode::U => letter("u", "U"),
+        Keycode::V => letter("v", "V"),
+        Keycode::W => letter("w", "W"),
+        Keycode::X => letter("x", "X"),
+        Keycode::Y => letter("y", "Y"),
+        Keycode::Z => letter("z", "Z"),
+        Keycode::Comma => shifted(",", "<"),
+        Keycode::Period => shifted(".", ">"),
         Keycode::AltLeft => Some(Key::Alt.into()),
         Keycode::AltRight => Some(Key::AltGr.into()),
         Keycode::ShiftLeft => Some(Key::Shift.into()),
@@ -1002,15 +1010,15 @@ fn map_key_code(code: android_activity::input::Keycode) -> Option<SharedString> 
         Keycode::Envelope => None,
         Keycode::Enter => Some(Key::Return.into()),
         Keycode::Del => Some(Key::Backspace.into()),
-        Keycode::Grave => Some("`".into()),
-        Keycode::Minus => Some("-".into()),
-        Keycode::Equals => Some("=".into()),
-        Keycode::LeftBracket => Some("[".into()),
-        Keycode::RightBracket => Some("]".into()),
-        Keycode::Backslash => Some("\\".into()),
-        Keycode::Semicolon => Some(";".into()),
-        Keycode::Apostrophe => Some("'".into()),
-        Keycode::Slash => Some("/".into()),
+        Keycode::Grave => shifted("`", "~"),
+        Keycode::Minus => shifted("-", "_"),
+        Keycode::Equals => shifted("=", "+"),
+        Keycode::LeftBracket => shifted("[", "{"),
+        Keycode::RightBracket => shifted("]", "}"),
+        Keycode::Backslash => shifted("\\", "|"),
+        Keycode::Semicolon => shifted(";", ":"),
+        Keycode::Apostrophe => shifted("'", "\""),
+        Keycode::Slash => shifted("/", "?"),
         Keycode::At => Some("@".into()),
         Keycode::Num => None,
         Keycode::Headsethook => None,
