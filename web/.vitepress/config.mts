@@ -22,6 +22,8 @@ export default defineConfig({
   },
 
   themeConfig: {
+    darkModeSwitchLabel: 'Theme',
+
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Foundations', link: '/foundations/theme' },
