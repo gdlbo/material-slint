@@ -1,6 +1,4 @@
 import { M3Theme, M3Shape, M3Type, M3Haptics, M3Motion } from "../theme.slint";
-import { M3Control } from "m3_control.slint";
-import { M3Symbol, M3Icon } from "../icons.slint";
 
 // Material 3 Expressive scroll field sizes (1-2, 3, or 4 digits).
 export enum ScrollFieldSize { small, medium, large }
@@ -31,6 +29,15 @@ export component M3ScrollField inherits Rectangle {
     private property <length> box-width: root.size == ScrollFieldSize.large ? 112px
         : root.size == ScrollFieldSize.medium ? 92px
         : 72px;
+    private property <bool> dragging: false;
+    private property <bool> drag-moved: false;
+    private property <length> drag-start-y: 0px;
+    private property <length> drag-anchor-y: 0px;
+    private property <length> drag-offset: 0px;
+    animate drag-offset {
+        duration: root.dragging || M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spatial-easing;
+    }
 
     function apply-step(delta: int) {
         if (!root.enabled) { return; }
@@ -78,20 +85,6 @@ export component M3ScrollField inherits Rectangle {
                 : M3Theme.outline;
             clip: true;
 
-            TouchArea {
-                enabled: root.enabled;
-                scroll-event(event) => {
-                    if (event.delta-y > 0px) {
-                        root.apply-step(root.step);
-                        return accept;
-                    } else if (event.delta-y < 0px) {
-                        root.apply-step(-root.step);
-                        return accept;
-                    }
-                    return reject;
-                }
-            }
-
             // Active value pill highlight
             Rectangle {
                 x: 6px;
@@ -104,19 +97,18 @@ export component M3ScrollField inherits Rectangle {
 
             VerticalLayout {
                 x: 0px;
-                y: 0px;
+                y: root.drag-offset;
                 width: parent.width;
                 height: parent.height;
                 padding: 4px;
                 spacing: 0px;
 
-                M3Control {
+                Rectangle {
                     height: 34px;
                     border-radius: M3Shape.radius-sm;
-                    enabled: root.enabled && root.has-prev;
-                    ink: M3Theme.on-surface-variant;
-                    accessible-label: "Decrease";
-                    clicked => { root.apply-step(-root.step); }
+                    background: root.enabled && root.has-prev && drag-touch.has-hover && !root.dragging && drag-touch.mouse-y < 38px
+                        ? M3Theme.on-surface-variant.with-alpha(0.08)
+                        : transparent;
 
                     Text {
                         text: root.has-prev ? "\{root.prev-value}" : "";
@@ -141,13 +133,12 @@ export component M3ScrollField inherits Rectangle {
                     }
                 }
 
-                M3Control {
+                Rectangle {
                     height: 34px;
                     border-radius: M3Shape.radius-sm;
-                    enabled: root.enabled && root.has-next;
-                    ink: M3Theme.on-surface-variant;
-                    accessible-label: "Increase";
-                    clicked => { root.apply-step(root.step); }
+                    background: root.enabled && root.has-next && drag-touch.has-hover && !root.dragging && drag-touch.mouse-y > 74px
+                        ? M3Theme.on-surface-variant.with-alpha(0.08)
+                        : transparent;
 
                     Text {
                         text: root.has-next ? "\{root.next-value}" : "";
@@ -156,6 +147,63 @@ export component M3ScrollField inherits Rectangle {
                         font-family: M3Type.code-family;
                         horizontal-alignment: center;
                         vertical-alignment: center;
+                    }
+                }
+            }
+
+            drag-touch := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: root.enabled ? ns-resize : default;
+                scroll-event(event) => {
+                    if (event.delta-y > 0px) {
+                        root.apply-step(root.step);
+                        return accept;
+                    } else if (event.delta-y < 0px) {
+                        root.apply-step(-root.step);
+                        return accept;
+                    }
+                    return reject;
+                }
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) {
+                        scope.focus();
+                        root.dragging = true;
+                        root.drag-moved = false;
+                        root.drag-start-y = self.mouse-y;
+                        root.drag-anchor-y = self.mouse-y;
+                        root.drag-offset = 0px;
+                    } else if (event.kind == PointerEventKind.up) {
+                        if (root.dragging) {
+                            if (!root.drag-moved) {
+                                if (self.mouse-y < 38px) {
+                                    root.apply-step(-root.step);
+                                } else if (self.mouse-y > 74px) {
+                                    root.apply-step(root.step);
+                                }
+                            }
+                            root.dragging = false;
+                            root.drag-offset = 0px;
+                        }
+                    } else if (event.kind == PointerEventKind.cancel) {
+                        root.dragging = false;
+                        root.drag-offset = 0px;
+                    }
+                }
+                moved => {
+                    if (!root.dragging) { return; }
+                    if (abs(self.mouse-y - root.drag-start-y) > 6px) {
+                        root.drag-moved = true;
+                    }
+                    if (self.mouse-y - root.drag-anchor-y <= -26px) {
+                        root.apply-step(root.step);
+                        root.drag-anchor-y = self.mouse-y;
+                        root.drag-offset = 0px;
+                    } else if (self.mouse-y - root.drag-anchor-y >= 26px) {
+                        root.apply-step(-root.step);
+                        root.drag-anchor-y = self.mouse-y;
+                        root.drag-offset = 0px;
+                    } else {
+                        root.drag-offset = clamp((self.mouse-y - root.drag-anchor-y) * 0.45, -12px, 12px);
                     }
                 }
             }
