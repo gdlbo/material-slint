@@ -284,7 +284,7 @@ export component GalleryWindow inherits M3Window {
                         title: root.nav-items[root.page].label;
                         subtitle: "Material 3 Expressive";
                         variant: TopAppBarVariant.small;
-                        navigation-icon: M3Symbol.menu;
+                        navigation-icon: root.nav-mode == 2 && root.compact ? M3Symbol.menu : M3Symbol.none;
                         navigation-label: "Open drawer";
                         navigation-clicked => { root.drawer-open = true; }
 
@@ -443,6 +443,7 @@ export component GalleryWindow inherits M3Window {
                                 open-sub-screen => { root.sub-screen-open = true; }
                                 open-basic-modal => { root.basic-modal-open = true; }
                                 open-search-view => { root.search-view-open = true; }
+                                open-drawer => { root.drawer-open = true; }
                             }
                         }
 

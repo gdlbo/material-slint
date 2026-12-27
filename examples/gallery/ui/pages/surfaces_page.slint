@@ -51,6 +51,7 @@ export component SurfacesPage inherits Rectangle {
     callback open-sub-screen();
     callback open-basic-modal();
     callback open-search-view();
+    callback open-drawer();
 
     M3ScrollView {
         x: 0px;
@@ -147,6 +148,7 @@ export component SurfacesPage inherits Rectangle {
                                 }
                             }
                         }
+                        M3Button { row: root.compact ? 5 : 2; col: root.compact ? 1 : 3; label: "Drawer"; variant: ButtonVariant.outlined; clicked => { root.open-drawer(); } }
                     }
                 }
             }
