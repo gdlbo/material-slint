@@ -1,0 +1,69 @@
+import { M3Theme } from "../theme.slint";
+import { M3Type } from "../type.slint";
+import { M3Motion } from "../motion.slint";
+import { M3Button, ButtonVariant } from "m3_button.slint";
+import { M3LoadingIndicator } from "m3_loading_indicator.slint";
+import { M3Symbol } from "../icons.slint";
+
+// Pull-to-refresh container showing an Expressive loading indicator while
+// `refreshing` is true, plus a non-gesture refresh action button trigger.
+export component M3PullToRefresh inherits Rectangle {
+    in property <bool> refreshing: false;
+    in property <bool> show-button: false;
+    in property <string> refresh-label: "Refreshing...";
+    in property <string> action-label: "Refresh";
+    callback refresh-requested();
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+
+        Rectangle {
+            height: root.refreshing || root.show-button ? 56px : 0px;
+            clip: true;
+            animate height {
+                duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                easing: M3Motion.spatial-easing;
+            }
+
+            HorizontalLayout {
+                alignment: center;
+                spacing: 10px;
+                height: 56px;
+
+                if root.refreshing: VerticalLayout {
+                    alignment: center;
+                    M3LoadingIndicator {
+                        contained: true;
+                        width: 36px;
+                        height: 36px;
+                    }
+                }
+
+                if root.refreshing: Text {
+                    text: root.refresh-label;
+                    color: M3Theme.on-surface-variant;
+                    font-size: M3Type.label-medium;
+                    vertical-alignment: center;
+                }
+
+                if !root.refreshing && root.show-button: VerticalLayout {
+                    alignment: center;
+                    M3Button {
+                        label: root.action-label;
+                        icon: M3Symbol.refresh;
+                        variant: ButtonVariant.tonal;
+                        clicked => { root.refresh-requested(); }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            @children
+        }
+    }
+}

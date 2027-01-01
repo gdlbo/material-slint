@@ -1,0 +1,136 @@
+import { M3Theme } from "../theme.slint";
+import { M3Type } from "../type.slint";
+import { M3Motion } from "../motion.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Badge } from "m3_badge.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export component M3NavItem inherits M3Control {
+    in property <string> label;
+    in property <M3Symbol> symbol: M3Symbol.none;
+    in property <image> custom-icon;
+    in property <bool> selected;
+    in property <bool> expanded: false;
+    in property <int> badge-count: 0;
+    in property <bool> badge-dot: false;
+
+    background: root.expanded && root.selected ? M3Theme.primary-container : transparent;
+    state-layer-enabled: root.expanded;
+    border-radius: root.expanded ? self.height / 2 : 14px;
+    border-width: 0px;
+    hover-layer: root.expanded ? (root.selected ? M3Theme.on-primary-container.with-alpha(0.08) : M3Theme.surface-container-high) : transparent;
+    ink: root.selected ? (root.expanded ? M3Theme.on-primary-container : M3Theme.on-surface) : M3Theme.on-surface-variant;
+    accessible-role: tab;
+    accessible-label: root.label;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+
+    if !root.expanded: Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: 6px;
+        width: min(parent.width - 8px, root.selected ? 56px : 32px);
+        height: 30px;
+        border-radius: 15px;
+        background: root.selected ? M3Theme.secondary-container : transparent;
+        animate width {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+            easing: M3Motion.spatial-easing;
+        }
+        animate background {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-default;
+            easing: M3Motion.effects-easing;
+        }
+    }
+
+    if !root.expanded && root.keyboard-focus: Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: 6px;
+        width: min(parent.width - 8px, 56px);
+        height: 30px;
+        border-radius: 15px;
+        border-width: 2px;
+        border-color: M3Theme.focus-indicator;
+    }
+
+    if !root.expanded: icon-slot := Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: root.selected && !M3Motion.reduced-motion ? 9px : 10px;
+        width: 22px;
+        height: 22px;
+        animate y {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+            easing: M3Motion.spring-soft;
+        }
+
+        M3Icon {
+            width: parent.width;
+            height: parent.height;
+            symbol: root.symbol;
+            source: root.custom-icon;
+            ink: root.selected ? M3Theme.on-secondary-container : M3Theme.on-surface-variant;
+        }
+
+        M3Badge {
+            x: parent.width - (root.badge-count > 0 ? 10px : 4px);
+            y: root.badge-count > 0 ? -5px : -1px;
+            count: root.badge-count;
+            dot: root.badge-dot;
+        }
+    }
+
+    if !root.expanded: Text {
+        x: 2px;
+        y: 39px;
+        width: parent.width - 4px;
+        text: root.label;
+        color: root.ink;
+        font-size: 11px * min(M3Type.font-scale, 1.2);
+        font-weight: root.selected ? 600 : 500;
+        horizontal-alignment: center;
+        overflow: elide;
+    }
+
+    if root.expanded: HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+
+        VerticalLayout {
+            alignment: center;
+            width: 20px;
+
+            M3Icon {
+                width: 18px;
+                height: 18px;
+                symbol: root.symbol;
+                source: root.custom-icon;
+                ink: root.selected ? M3Theme.on-primary-container : M3Theme.on-surface-variant;
+            }
+        }
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.label;
+            color: root.selected ? M3Theme.on-primary-container : M3Theme.on-surface-variant;
+            font-size: M3Type.label-large;
+            font-weight: root.selected ? 600 : 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        if root.badge-dot || root.badge-count > 0: Rectangle {
+            width: max(16px, expanded-badge.width);
+            height: parent.height;
+            expanded-badge := M3Badge {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                count: root.badge-count;
+                dot: root.badge-dot;
+            }
+        }
+    }
+}

@@ -8,11 +8,12 @@ Guide for AI coding agents working inside `material-slint` **or** integrating `m
 |---|---|
 | `crates/material-slint-build/` | Self-contained `slint-build` helper bundling `ui/` (all `.slint` files and Material Symbols SVGs) for `@material` — `crates.io`-ready |
 | `crates/material-slint-build/ui/index.slint` | Barrel export for `@material` (import everything from here) |
-| `crates/material-slint-build/ui/theme.slint` | Complete M3 `M3Theme` (light/dark/system, fixed & surface roles, brand overrides, Material You 40-color palette), `M3Density`, `M3Shape` (M3 1.5.0), `M3Elevation` (L0–L5), `M3Type` (15 roles), `M3Haptics`, `M3BackStyle`, `M3BackGesture` |
+| `crates/material-slint-build/ui/theme.slint` | Complete M3 `M3Theme` (light/dark/system, fixed & surface roles, brand overrides, Material You 40-color palette) |
+| `crates/material-slint-build/ui/{density,shape,elevation,type,haptics,back_gesture}.slint` | `M3Density`, `M3Shape` (M3 1.5.0), `M3Elevation` (L0–L5), `M3Type` (15 roles) + text components, `M3Haptics`, `M3BackStyle` + `M3BackGesture` |
 | `crates/material-slint-build/ui/motion.slint` | `M3Motion` 6-token M3 motion scheme (`spatial-fast/default/slow`, `effects-fast/default/slow`, `expressive-motion`, `reduced-motion`) |
 | `crates/material-slint-build/ui/adaptive.slint` | `M3WidthClass`, `M3HeightClass`, `M3Adaptive` |
 | `crates/material-slint-build/ui/icons.slint` | `M3Symbol` (34 unmodified Google Material Symbols Rounded 24dp SVGs, Apache-2.0), `M3Icon`, `M3IconTile` |
-| `crates/material-slint-build/ui/components/` | Complete M3 / M3 Expressive component catalog (39 files incl. `m3_dock`, `m3_carousel`, `m3_pickers`, `m3_menu`, `m3_drawer` modal+permanent, `m3_sheet` modal+standard, `m3_side_sheet` modal+standard, `m3_dialog`+`M3FullScreenDialog`, `m3_text_field`+`M3TextArea`+`M3SearchView`, `m3_states`+`M3Banner`+`M3PullToRefresh`) |
+| `crates/material-slint-build/ui/components/` | Complete M3 / M3 Expressive component catalog (89 files, one public component or variant per file plus re-export shims for the former grouped files, e.g. `m3_slider` + `m3_range_slider`, `m3_date_picker` + `m3_date_picker_popup`, `m3_sheet` + `m3_standard_sheet`, `m3_dialog` + `m3_full_screen_dialog`) |
 | `crates/material-slint/src/lib.rs` | `ThemeMode`, `HapticKind`, `BackEdge`, `DynamicPalette`, `WindowWidthClass`, `WindowHeightClass`, `desktop::default_code_font_family()` |
 | `crates/material-slint/src/color/` | Feature `scheme` (default): built-in pure-Rust HCT/CAM16 engine (`math`, `cam16`, `hct`, `contrast`, `dislike`, `blend`) |
 | `crates/material-slint/src/scheme.rs` | Feature `scheme` (default): `SchemeVariant`, `ColorSpecVersion` (`Spec2021`/`Spec2025`), `ContrastLevel`, `SchemeConfig`, `MaterialColorScheme`, `DynamicScheme`, `DynamicPalette::from_seed` / `from_config` |

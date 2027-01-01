@@ -1,0 +1,40 @@
+import { M3Theme } from "../theme.slint";
+import { M3Haptics } from "../haptics.slint";
+import { M3NavDestination } from "m3_nav_destination.slint";
+import { M3NavItem } from "m3_nav_item.slint";
+
+export component M3NavigationBar inherits Rectangle {
+    in property <[M3NavDestination]> destinations;
+    in property <int> selected: 0;
+    in property <Edges> insets;
+    in property <string> label: "Sections";
+    callback chosen(int);
+
+    height: 64px + root.insets.bottom;
+    background: M3Theme.surface-container;
+    accessible-role: tab-list;
+    accessible-label: root.label;
+
+    HorizontalLayout {
+        x: root.insets.left;
+        y: 0px;
+        width: max(0px, root.width - root.insets.left - root.insets.right);
+        height: max(0px, root.height - root.insets.bottom);
+
+        for item[i] in root.destinations: M3NavItem {
+            horizontal-stretch: 1;
+            label: item.label;
+            symbol: item.symbol;
+            custom-icon: item.custom-icon;
+            badge-count: item.badge-count;
+            badge-dot: item.badge-dot;
+            selected: i == root.selected;
+            clicked => {
+                if (i != root.selected) {
+                    M3Haptics.perform(0);
+                }
+                root.chosen(i);
+            }
+        }
+    }
+}

@@ -76,8 +76,3 @@ The [Android gallery](examples/gallery-android/) runs the same catalog on a phon
 
 Pinned Slint version: `1.19.1`. Keep `slint`, `slint-build`, and `i-slint-backend-android-activity` aligned with the version declared in `crates/material-slint/Cargo.toml`.
 
-## Licenses
-
-- Library code: MIT ([LICENSE](LICENSE))
-- Material Symbols Rounded SVGs: Apache-2.0 (`crates/material-slint-build/ui/licenses/material-symbols-LICENSE.txt`)
-- Patched `i-slint-backend-android-activity` & `SlintAndroidJavaHelper.kt`: original Slint license (`crates/i-slint-backend-android-activity/LICENSES/`)

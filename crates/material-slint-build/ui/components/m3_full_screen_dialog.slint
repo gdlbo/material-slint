@@ -1,0 +1,128 @@
+import { M3Theme } from "../theme.slint";
+import { M3Shape } from "../shape.slint";
+import { M3Type } from "../type.slint";
+import { M3Motion } from "../motion.slint";
+import { M3BackGesture } from "../back_gesture.slint";
+import { M3Button, ButtonVariant } from "m3_button.slint";
+import { M3IconButton } from "m3_icon_button.slint";
+import { M3ScrollView } from "m3_scroll_view.slint";
+import { M3Symbol } from "../icons.slint";
+
+// Material 3 full-screen dialog with top header bar, save/action button,
+// scrollable body, Escape/Back dismissal, and predictive-back preview.
+export component M3FullScreenDialog inherits Rectangle {
+    in property <bool> open: false;
+    in property <bool> back-preview: false;
+    in property <Edges> insets;
+    in property <string> heading;
+    in property <string> action-label: "Save";
+    in property <bool> action-enabled: true;
+    in property <string> close-label: "Close";
+    callback cancelled();
+    callback confirmed();
+
+    private property <bool> back-active: root.open && root.back-preview && M3BackGesture.active;
+    private property <float> enter-opacity: root.open ? 1 : 0;
+
+    animate enter-opacity {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-default;
+        easing: M3Motion.effects-easing;
+    }
+
+    visible: root.open || root.enter-opacity > 0.01;
+    background: M3Theme.surface;
+    x: root.back-active
+        ? M3BackGesture.dir * (min(120px, root.width * 0.28) * M3BackGesture.eased + min(180px, root.width * 0.35) * M3BackGesture.exit-progress)
+        : 0px;
+    y: root.back-active ? M3BackGesture.vertical-shift : (root.open ? 0px : 32px);
+    animate y {
+        duration: root.back-active || M3Motion.reduced-motion ? 0ms : 280ms;
+        easing: M3Motion.emphasized;
+    }
+    opacity: root.back-active ? 1 - M3BackGesture.exit-progress : root.enter-opacity;
+    border-radius: root.back-active ? M3Shape.radius-xl-increased * M3BackGesture.eased : 0px;
+    drop-shadow-blur: root.back-active ? 28px * M3BackGesture.eased : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000090 : #00000030;
+    clip: root.back-active;
+    accessible-role: region;
+    accessible-label: root.heading;
+
+    changed open => {
+        if (root.open) {
+            dialog-focus.focus();
+        }
+    }
+
+    dialog-focus := FocusScope {
+        width: parent.width;
+        height: parent.height;
+        enabled: root.open;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.cancelled();
+                return accept;
+            }
+            return reject;
+        }
+
+        VerticalLayout {
+            x: root.insets.left;
+            y: root.insets.top;
+            width: max(0px, parent.width - root.insets.left - root.insets.right);
+            height: max(0px, parent.height - root.insets.top - root.insets.bottom);
+
+            HorizontalLayout {
+                height: 56px;
+                padding-left: 8px;
+                padding-right: 12px;
+                spacing: 8px;
+
+                VerticalLayout {
+                    alignment: center;
+                    M3IconButton {
+                        icon: M3Symbol.close;
+                        label: root.close-label;
+                        clicked => { root.cancelled(); }
+                    }
+                }
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.heading;
+                    color: M3Theme.on-surface;
+                    font-size: M3Type.title-large;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    overflow: elide;
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    M3Button {
+                        label: root.action-label;
+                        variant: ButtonVariant.text;
+                        enabled: root.action-enabled;
+                        clicked => { root.confirmed(); }
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: M3Theme.outline-variant.with-alpha(0.6);
+            }
+
+            M3ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 14px;
+                    @children
+                }
+            }
+        }
+    }
+}

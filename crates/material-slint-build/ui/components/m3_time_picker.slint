@@ -1,0 +1,199 @@
+import { M3Theme } from "../theme.slint";
+import { M3Shape } from "../shape.slint";
+import { M3Type } from "../type.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Button, ButtonVariant } from "m3_button.slint";
+import { M3IconButton } from "m3_icon_button.slint";
+import { M3Symbol } from "../icons.slint";
+
+// Material 3 time picker card with 24h/12h toggle and +/- steppers.
+export component M3TimePicker inherits Rectangle {
+    in property <string> heading: "Select time";
+    in property <string> confirm-label: "OK";
+    in property <string> cancel-label: "Cancel";
+    in-out property <int> hour: 14;
+    in-out property <int> minute: 30;
+    in-out property <bool> use-24h: true;
+    callback cancelled();
+    callback confirmed(int, int);
+
+    private property <int> display-hour: root.use-24h ? root.hour
+        : (mod(root.hour, 12) == 0 ? 12 : mod(root.hour, 12));
+    private property <bool> is-pm: root.hour >= 12;
+
+    pure function pad2(v: int) -> string {
+        return v < 10 ? "0" + "\{v}" : "\{v}";
+    }
+
+    width: 304px;
+    preferred-height: content.preferred-height;
+    border-radius: M3Shape.radius-xl;
+    background: M3Theme.surface-container-high;
+
+    content := VerticalLayout {
+        padding: 20px;
+        spacing: 16px;
+
+        Text {
+            text: root.heading;
+            color: M3Theme.on-surface-variant;
+            font-size: M3Type.label-medium;
+            font-weight: 600;
+        }
+
+        HorizontalLayout {
+            alignment: center;
+            spacing: 10px;
+
+            // Hour column
+            VerticalLayout {
+                spacing: 4px;
+                alignment: center;
+
+                M3IconButton {
+                    size: 32px;
+                    icon: M3Symbol.add;
+                    label: "Increase hour";
+                    clicked => { root.hour = mod(root.hour + 1, 24); }
+                }
+
+                Rectangle {
+                    width: 84px;
+                    height: 68px;
+                    border-radius: M3Shape.radius-md;
+                    background: M3Theme.primary-container;
+
+                    Text {
+                        width: parent.width;
+                        height: parent.height;
+                        text: root.pad2(root.display-hour);
+                        color: M3Theme.on-primary-container;
+                        font-size: M3Type.display-small;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                M3IconButton {
+                    size: 32px;
+                    icon: M3Symbol.chevron_down;
+                    label: "Decrease hour";
+                    clicked => { root.hour = mod(root.hour + 23, 24); }
+                }
+            }
+
+            Text {
+                text: ":";
+                color: M3Theme.on-surface;
+                font-size: M3Type.display-small;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+
+            // Minute column
+            VerticalLayout {
+                spacing: 4px;
+                alignment: center;
+
+                M3IconButton {
+                    size: 32px;
+                    icon: M3Symbol.add;
+                    label: "Increase minute";
+                    clicked => { root.minute = mod(root.minute + 1, 60); }
+                }
+
+                Rectangle {
+                    width: 84px;
+                    height: 68px;
+                    border-radius: M3Shape.radius-md;
+                    background: M3Theme.surface-container-highest;
+
+                    Text {
+                        width: parent.width;
+                        height: parent.height;
+                        text: root.pad2(root.minute);
+                        color: M3Theme.on-surface;
+                        font-size: M3Type.display-small;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                M3IconButton {
+                    size: 32px;
+                    icon: M3Symbol.chevron_down;
+                    label: "Decrease minute";
+                    clicked => { root.minute = mod(root.minute + 59, 60); }
+                }
+            }
+
+            if !root.use-24h: VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+
+                M3Control {
+                    width: 48px;
+                    height: 33px;
+                    border-top-left-radius: 8px;
+                    border-top-right-radius: 8px;
+                    background: !root.is-pm ? M3Theme.tertiary-container : M3Theme.surface-container;
+                    ink: !root.is-pm ? M3Theme.on-tertiary-container : M3Theme.on-surface-variant;
+                    outlined: root.is-pm;
+                    clicked => { if (root.is-pm) { root.hour -= 12; } }
+
+                    Text {
+                        width: parent.width;
+                        height: parent.height;
+                        text: "AM";
+                        color: parent.ink;
+                        font-size: M3Type.label-medium;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                M3Control {
+                    width: 48px;
+                    height: 33px;
+                    border-bottom-left-radius: 8px;
+                    border-bottom-right-radius: 8px;
+                    background: root.is-pm ? M3Theme.tertiary-container : M3Theme.surface-container;
+                    ink: root.is-pm ? M3Theme.on-tertiary-container : M3Theme.on-surface-variant;
+                    outlined: !root.is-pm;
+                    clicked => { if (!root.is-pm) { root.hour += 12; } }
+
+                    Text {
+                        width: parent.width;
+                        height: parent.height;
+                        text: "PM";
+                        color: parent.ink;
+                        font-size: M3Type.label-medium;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+
+            M3Button {
+                label: root.cancel-label;
+                variant: ButtonVariant.text;
+                clicked => { root.cancelled(); }
+            }
+
+            M3Button {
+                label: root.confirm-label;
+                variant: ButtonVariant.filled;
+                clicked => { root.confirmed(root.hour, root.minute); }
+            }
+        }
+    }
+}

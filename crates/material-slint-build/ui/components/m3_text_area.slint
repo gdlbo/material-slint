@@ -1,0 +1,112 @@
+import { M3Theme } from "../theme.slint";
+import { M3Shape } from "../shape.slint";
+import { M3Type } from "../type.slint";
+import { TextFieldVariant } from "m3_text_field.slint";
+
+// Multiline Material 3 text area (filled or outlined).
+export component M3TextArea inherits Rectangle {
+    in property <TextFieldVariant> variant: TextFieldVariant.outlined;
+    in property <string> label;
+    in-out property <string> text;
+    in property <string> placeholder;
+    in property <string> supporting-text;
+    in property <bool> error: false;
+    in property <string> error-text;
+    in property <int> max-length: 0;
+    in property <length> area-height: 112px;
+    in property <bool> enabled: true;
+    callback edited(string);
+
+    private property <string> helper: root.error && root.error-text != "" ? root.error-text : root.supporting-text;
+    private property <color> active-color: !root.enabled ? M3Theme.disabled-content
+        : root.error ? M3Theme.error
+        : input.has-focus ? M3Theme.primary
+        : M3Theme.outline;
+
+    preferred-width: 280px;
+    preferred-height: layout.preferred-height;
+    horizontal-stretch: 1;
+    forward-focus: input;
+
+    layout := VerticalLayout {
+        spacing: 4px;
+
+        if root.label != "": Text {
+            text: root.label;
+            color: !root.enabled ? M3Theme.disabled-label
+                : root.error ? M3Theme.error
+                : input.has-focus ? M3Theme.primary
+                : M3Theme.on-surface-variant;
+            font-size: M3Type.label-medium;
+            font-weight: 500;
+        }
+
+        Rectangle {
+            height: root.area-height;
+            background: !root.enabled ? M3Theme.disabled-container
+                : root.variant == TextFieldVariant.filled ? M3Theme.surface-container-highest
+                : transparent;
+            border-top-left-radius: root.variant == TextFieldVariant.filled ? M3Shape.radius-xs : M3Shape.radius-sm;
+            border-top-right-radius: root.variant == TextFieldVariant.filled ? M3Shape.radius-xs : M3Shape.radius-sm;
+            border-bottom-left-radius: root.variant == TextFieldVariant.filled ? 0px : M3Shape.radius-sm;
+            border-bottom-right-radius: root.variant == TextFieldVariant.filled ? 0px : M3Shape.radius-sm;
+            border-width: root.variant == TextFieldVariant.outlined ? (input.has-focus || root.error ? 2px : 1px) : 0px;
+            border-color: root.active-color;
+            clip: true;
+
+            if root.text == "" && root.placeholder != "": Text {
+                x: 12px;
+                y: 10px;
+                width: max(0px, parent.width - 24px);
+                text: root.placeholder;
+                color: !root.enabled ? M3Theme.disabled-label : M3Theme.on-surface-variant;
+                font-size: M3Type.body-medium;
+                wrap: word-wrap;
+            }
+
+            input := TextInput {
+                x: 12px;
+                y: 10px;
+                width: max(0px, parent.width - 24px);
+                height: max(0px, parent.height - 20px);
+                text <=> root.text;
+                enabled: root.enabled;
+                single-line: false;
+                wrap: word-wrap;
+                color: root.enabled ? M3Theme.on-surface : M3Theme.disabled-label;
+                font-size: M3Type.body-medium;
+                selection-background-color: M3Theme.primary-container;
+                selection-foreground-color: M3Theme.on-primary-container;
+                edited => { root.edited(self.text); }
+            }
+
+            if root.variant == TextFieldVariant.filled: Rectangle {
+                x: 0px;
+                y: parent.height - self.height;
+                width: parent.width;
+                height: input.has-focus || root.error ? 2px : 1px;
+                background: root.active-color;
+            }
+        }
+
+        if root.helper != "" || root.max-length > 0: HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            spacing: 8px;
+
+            Text {
+                horizontal-stretch: 1;
+                text: root.helper;
+                color: root.error ? M3Theme.error : M3Theme.on-surface-variant;
+                font-size: M3Type.body-small;
+                wrap: word-wrap;
+            }
+
+            if root.max-length > 0: Text {
+                text: "\{root.text.character-count}/\{root.max-length}";
+                color: root.text.character-count > root.max-length ? M3Theme.error : M3Theme.on-surface-variant;
+                font-size: M3Type.label-small;
+            }
+        }
+    }
+}

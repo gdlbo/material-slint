@@ -1,0 +1,11 @@
+import { M3Theme } from "../theme.slint";
+import { M3LoadingIndicator } from "m3_loading_indicator.slint";
+
+// Convenience preset for Material 3 Expressive ContainedLoadingIndicator.
+export component M3ContainedLoadingIndicator inherits M3LoadingIndicator {
+    contained: true;
+    ink: M3Theme.on-primary-container;
+    container: M3Theme.primary-container;
+    width: 48px;
+    height: 48px;
+}

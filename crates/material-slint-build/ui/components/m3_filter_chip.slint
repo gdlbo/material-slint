@@ -1,0 +1,67 @@
+import { M3Density } from "../density.slint";
+import { M3Theme } from "../theme.slint";
+import { M3Shape } from "../shape.slint";
+import { M3Type } from "../type.slint";
+import { M3Motion } from "../motion.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export component M3FilterChip inherits M3Control {
+    in property <string> label;
+    in property <bool> checked;
+    callback toggled(bool);
+
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    height: M3Density.compact-height;
+    min-width: 48px;
+    preferred-width: row.preferred-width + 24px;
+    horizontal-stretch: 0;
+    clip: true;
+    border-radius: root.checked ? self.height / 2 : M3Shape.radius-sm;
+    animate border-radius {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spatial-easing;
+    }
+    outlined: !root.checked;
+    background: !root.enabled ? M3Theme.disabled-container : root.checked ? M3Theme.secondary-container : transparent;
+    ink: !root.enabled ? M3Theme.disabled-label : root.checked ? M3Theme.on-secondary-container : M3Theme.on-surface-variant;
+    clicked => {
+        root.toggled(!root.checked);
+    }
+
+    row := HorizontalLayout {
+        x: 10px;
+        width: max(0px, parent.width - 20px);
+        spacing: root.checked ? 5px : 0px;
+        alignment: center;
+
+        Rectangle {
+            width: root.checked ? 14px : 0px;
+            clip: true;
+            animate width {
+                duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                easing: M3Motion.spatial-easing;
+            }
+            M3Icon {
+                x: 0px;
+                y: (parent.height - self.height) / 2;
+                width: 14px;
+                height: 14px;
+                symbol: M3Symbol.check;
+                ink: root.ink;
+            }
+        }
+
+        Text {
+            text: root.label;
+            color: root.ink;
+            font-size: M3Type.label-medium;
+            font-weight: 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}

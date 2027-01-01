@@ -24,9 +24,8 @@ SOFTWARE.
 
 Third-party notices:
 
-1. Google Material Symbols Rounded SVGs in `crates/material-slint/ui/assets/material-symbols/`
-   are licensed under the Apache License 2.0. See
-   `crates/material-slint/ui/licenses/material-symbols-LICENSE.txt`.
+1. Google Material Symbols Rounded SVGs in `crates/material-slint-build/ui/assets/material-symbols/`
+   are licensed under the Apache License 2.0.
 
 2. The patched `crates/i-slint-backend-android-activity/` crate and
    `android/src/main/kotlin/dev/slint/android/SlintAndroidJavaHelper.kt`

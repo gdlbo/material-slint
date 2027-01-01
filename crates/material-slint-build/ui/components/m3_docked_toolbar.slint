@@ -1,0 +1,30 @@
+import { M3Theme } from "../theme.slint";
+
+// Full-width Material 3 Expressive docked bottom toolbar.
+export component M3DockedToolbar inherits Rectangle {
+    in property <bool> vibrant: false;
+    in property <Edges> insets;
+
+    height: 64px + root.insets.bottom;
+    background: root.vibrant ? M3Theme.primary-container : M3Theme.surface-container;
+
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: 1px;
+        background: M3Theme.outline-variant.with-alpha(0.6);
+    }
+
+    HorizontalLayout {
+        x: root.insets.left;
+        y: 1px;
+        width: max(0px, parent.width - root.insets.left - root.insets.right);
+        height: max(0px, root.height - root.insets.bottom - 1px);
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        alignment: start;
+        @children
+    }
+}

@@ -1,0 +1,54 @@
+import { M3Density } from "../density.slint";
+import { M3Theme } from "../theme.slint";
+import { M3Shape } from "../shape.slint";
+import { M3Type } from "../type.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export component M3AssistChip inherits M3Control {
+    in property <string> label;
+    in property <M3Symbol> icon: M3Symbol.none;
+    in property <image> icon-source;
+
+    private property <bool> has-icon: root.icon != M3Symbol.none || root.icon-source.width > 0;
+
+    height: M3Density.compact-height;
+    min-width: 48px;
+    preferred-width: row.preferred-width + 20px;
+    border-radius: M3Shape.radius-sm;
+    outlined: true;
+    background: !root.enabled ? M3Theme.disabled-container : transparent;
+    ink: !root.enabled ? M3Theme.disabled-label : M3Theme.on-surface;
+    accessible-label: root.label;
+
+    row := HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        padding-left: root.has-icon ? 8px : 12px;
+        padding-right: 12px;
+        spacing: 6px;
+        alignment: center;
+
+        if root.has-icon: VerticalLayout {
+            alignment: center;
+            M3Icon {
+                width: 16px;
+                height: 16px;
+                symbol: root.icon;
+                source: root.icon-source;
+                ink: !root.enabled ? M3Theme.disabled-label : M3Theme.primary;
+            }
+        }
+
+        Text {
+            text: root.label;
+            color: root.ink;
+            font-size: M3Type.label-medium;
+            font-weight: 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}

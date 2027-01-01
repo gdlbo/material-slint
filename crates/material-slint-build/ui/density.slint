@@ -1,0 +1,14 @@
+export global M3Density {
+    // false = compact desktop controls, true = 48dp touch targets for Android.
+    in-out property <bool> touch-mode: false;
+    out property <length> control-height: self.touch-mode ? 48px : 34px;
+    out property <length> compact-height: self.touch-mode ? 40px : 30px;
+    out property <length> row-height: self.touch-mode ? 56px : 40px;
+    out property <length> field-height: self.touch-mode ? 48px : 36px;
+    out property <length> icon-button-size: self.touch-mode ? 48px : 36px;
+    out property <length> gap-xs: 4px;
+    out property <length> gap-sm: 8px;
+    out property <length> gap-md: 12px;
+    out property <length> gap-lg: 16px;
+    out property <length> gap-xl: 24px;
+}

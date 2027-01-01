@@ -1,0 +1,94 @@
+import { M3Density } from "../density.slint";
+import { M3Theme } from "../theme.slint";
+import { M3Shape } from "../shape.slint";
+import { M3Type } from "../type.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+export component M3InputChip inherits Rectangle {
+    in property <string> label;
+    in property <M3Symbol> icon: M3Symbol.none;
+    in property <bool> selected: false;
+    in property <bool> enabled: true;
+    in property <string> dismiss-label: "Remove";
+    callback clicked();
+    callback dismissed();
+
+    height: M3Density.compact-height;
+    min-width: 56px;
+    preferred-width: row.preferred-width;
+    border-radius: M3Shape.radius-sm;
+    border-width: root.selected ? 0px : 1px;
+    border-color: root.enabled ? M3Theme.outline : M3Theme.disabled-content;
+    background: !root.enabled ? M3Theme.disabled-container
+        : root.selected ? M3Theme.secondary-container
+        : transparent;
+    clip: true;
+    accessible-role: button;
+    accessible-label: root.label;
+
+    row := HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        height: parent.height;
+        padding-left: root.icon != M3Symbol.none ? 8px : 12px;
+        padding-right: 4px;
+        spacing: 6px;
+        alignment: center;
+
+        if root.icon != M3Symbol.none: VerticalLayout {
+            alignment: center;
+            M3Icon {
+                width: 16px;
+                height: 16px;
+                symbol: root.icon;
+                ink: !root.enabled ? M3Theme.disabled-label
+                    : root.selected ? M3Theme.on-secondary-container
+                    : M3Theme.on-surface-variant;
+            }
+        }
+
+        Text {
+            text: root.label;
+            color: !root.enabled ? M3Theme.disabled-label
+                : root.selected ? M3Theme.on-secondary-container
+                : M3Theme.on-surface-variant;
+            font-size: M3Type.label-medium;
+            font-weight: 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        VerticalLayout {
+            alignment: center;
+            M3Control {
+                width: 22px;
+                height: 22px;
+                border-radius: 11px;
+                enabled: root.enabled;
+                ink: root.selected ? M3Theme.on-secondary-container : M3Theme.on-surface-variant;
+                accessible-label: root.dismiss-label;
+                clicked => { root.dismissed(); }
+
+                M3Icon {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: 14px;
+                    height: 14px;
+                    symbol: M3Symbol.close;
+                    ink: parent.ink;
+                }
+            }
+        }
+    }
+
+    TouchArea {
+        x: 0px;
+        y: 0px;
+        width: max(0px, parent.width - 28px);
+        height: parent.height;
+        enabled: root.enabled;
+        mouse-cursor: MouseCursor.pointer;
+        clicked => { root.clicked(); }
+    }
+}
