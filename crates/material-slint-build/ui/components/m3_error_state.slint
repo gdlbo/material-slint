@@ -1,0 +1,70 @@
+import { M3Theme } from "../theme.slint";
+import { M3Type } from "../type.slint";
+import { M3Button, ButtonVariant } from "m3_button.slint";
+import { M3Symbol, M3IconTile } from "../icons.slint";
+
+// Persistent inline error, offline, or blocked/permission recovery state.
+// Keep recovery actions inline instead of placing them inside timed snackbars.
+export component M3ErrorState inherits Rectangle {
+    in property <M3Symbol> icon: M3Symbol.warning;
+    in property <string> heading;
+    in property <string> description;
+    in property <string> retry-label: "Retry";
+    in property <string> secondary-label;
+    in property <bool> blocked: false;
+    callback retry-clicked();
+    callback secondary-clicked();
+
+    preferred-height: content.preferred-height;
+
+    content := VerticalLayout {
+        padding: 24px;
+        spacing: 12px;
+        alignment: center;
+
+        HorizontalLayout {
+            alignment: center;
+            M3IconTile {
+                symbol: root.icon;
+                size: 56px;
+                container: root.blocked ? M3Theme.warning-container : M3Theme.error-container;
+                ink: root.blocked ? M3Theme.on-warning-container : M3Theme.on-error-container;
+            }
+        }
+
+        Text {
+            text: root.heading;
+            color: M3Theme.on-surface;
+            font-size: M3Type.title-medium;
+            font-weight: 600;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+
+        if root.description != "": Text {
+            text: root.description;
+            color: M3Theme.on-surface-variant;
+            font-size: M3Type.body-medium;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+
+        if root.retry-label != "" || root.secondary-label != "": HorizontalLayout {
+            alignment: center;
+            spacing: 8px;
+            padding-top: 4px;
+
+            if root.secondary-label != "": M3Button {
+                label: root.secondary-label;
+                variant: ButtonVariant.text;
+                clicked => { root.secondary-clicked(); }
+            }
+
+            if root.retry-label != "": M3Button {
+                label: root.retry-label;
+                variant: ButtonVariant.tonal;
+                clicked => { root.retry-clicked(); }
+            }
+        }
+    }
+}

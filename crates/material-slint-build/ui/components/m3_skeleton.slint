@@ -1,0 +1,15 @@
+import { M3Theme } from "../theme.slint";
+import { M3Shape } from "../shape.slint";
+import { M3Motion } from "../motion.slint";
+
+// Tonal skeleton placeholder block; pulses gently unless reduced-motion is enabled.
+export component M3Skeleton inherits Rectangle {
+    private property <float> elapsed: !root.visible || M3Motion.reduced-motion ? 0 : animation-tick() / 1ms;
+    private property <float> pulse: M3Motion.reduced-motion ? 1 : 0.65 + 0.35 * (1 + sin(mod(root.elapsed, 1400) / 1400 * 360deg)) / 2;
+
+    height: 16px;
+    border-radius: M3Shape.radius-sm;
+    background: M3Theme.surface-container-highest;
+    opacity: root.pulse;
+    accessible-role: none;
+}

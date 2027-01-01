@@ -1,6 +1,6 @@
 # Theme & Haptics
 
-`M3Theme`, `M3Haptics`, `M3BackStyle`, and `M3BackGesture` live in `@material` (`theme.slint`). Export `M3Theme` and `M3Haptics` from your root `.slint` file whenever you drive theme modes, dynamic palettes, or native haptics from Rust
+`M3Theme`, `M3Haptics`, `M3BackStyle`, and `M3BackGesture` are exported from `@material`. Export `M3Theme` and `M3Haptics` from your root `.slint` file whenever you drive theme modes, dynamic palettes, or native haptics from Rust
 
 ```slint
 import { M3Theme, M3Haptics, M3BackStyle, M3BackGesture } from "@material";

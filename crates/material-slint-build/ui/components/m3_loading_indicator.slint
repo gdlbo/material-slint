@@ -1,0 +1,77 @@
+import { M3Theme } from "../theme.slint";
+import { M3Motion } from "../motion.slint";
+
+// Material 3 Expressive 7-shape morphing loading indicator.
+export component M3LoadingIndicator inherits Rectangle {
+    in property <bool> contained: false;
+    in property <color> ink: self.contained ? M3Theme.on-primary-container : M3Theme.primary;
+    in property <color> container: M3Theme.primary-container;
+    in property <float> speed: 1.0;
+    in property <string> label: "Loading";
+
+    private property <length> size: min(root.width, root.height);
+    private property <float> elapsed: !root.visible || M3Motion.reduced-motion ? 0 : (animation-tick() / 1ms) * max(0.1, root.speed);
+    private property <int> morph-index: floor(root.elapsed / 650);
+    private property <float> phase: mod(root.elapsed, 650) / 650;
+    private property <float> morph: 1 + 2.70158 * pow(root.phase - 1, 3) + 1.70158 * pow(root.phase - 1, 2);
+    private property <int> shape-a: mod(root.morph-index, 7);
+    private property <int> shape-b: mod(root.morph-index + 1, 7);
+    private property <float> rotation: mod(root.elapsed / 4666 * 360 + 90 * (mod(root.morph-index, 4) + root.morph), 360);
+
+    pure function radius(shape: int, angle: float) -> float {
+        if (shape == 0) { // Soft burst
+            return 0.89 + 0.11 * cos(angle * 12deg);
+        } else if (shape == 1) { // 9-sided cookie
+            return 0.94 + 0.06 * cos(angle * 9deg);
+        } else if (shape == 2) { // Pentagon
+            return 0.809 / cos((mod(mod(angle, 72) + 72, 72) - 36) * 1deg);
+        } else if (shape == 3) { // Pill
+            return 1 / pow(pow(abs(cos(angle * 1deg)), 3.5) + pow(abs(sin(angle * 1deg)) / 0.6, 3.5), 1 / 3.5);
+        } else if (shape == 4) { // Sunny
+            return 0.82 + 0.18 * pow(abs(cos(angle * 4deg)), 1.5);
+        } else if (shape == 5) { // 4-sided cookie
+            return 0.92 + 0.08 * cos(angle * 4deg);
+        }
+        return 1 / sqrt(pow(cos(angle * 1deg), 2) + pow(sin(angle * 1deg) / 0.72, 2));
+    }
+
+    pure function point(angle: float) -> string {
+        let from = root.radius(root.shape-a, angle - root.rotation);
+        let to = root.radius(root.shape-b, angle - root.rotation);
+        let r = (from + (to - from) * root.morph) * 19;
+        return "\{24 + cos(angle * 1deg) * r} \{24 + sin(angle * 1deg) * r} ";
+    }
+
+    pure function points(angle: float) -> string {
+        return root.point(angle) + root.point(angle + 5) + root.point(angle + 10)
+            + root.point(angle + 15) + root.point(angle + 20) + root.point(angle + 25);
+    }
+
+    width: root.contained ? 48px : 32px;
+    height: root.contained ? 48px : 32px;
+    accessible-role: progress-indicator;
+    accessible-label: root.label;
+
+    if root.contained: Rectangle {
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        width: root.size;
+        height: root.size;
+        border-radius: self.width / 2;
+        background: root.container;
+    }
+
+    Path {
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        width: root.size;
+        height: root.size;
+        viewbox-width: 48;
+        viewbox-height: 48;
+        fill: root.ink;
+        commands: ("M " + root.points(0) + root.points(30) + root.points(60)
+            + root.points(90) + root.points(120) + root.points(150) + root.points(180)
+            + root.points(210) + root.points(240) + root.points(270) + root.points(300)
+            + root.points(330) + "Z").replace-all(",", ".");
+    }
+}

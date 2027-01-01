@@ -1,0 +1,31 @@
+import { ButtonVariant, ButtonShape, ButtonSize, M3Button } from "m3_button.slint";
+
+// Material 3 Expressive connected button group with automatic leading/middle/trailing shapes.
+export component M3ButtonGroup inherits Rectangle {
+    in property <[string]> options;
+    in property <int> selected: -1;
+    in property <ButtonVariant> selected-variant: ButtonVariant.filled;
+    in property <ButtonVariant> unselected-variant: ButtonVariant.tonal;
+    in property <ButtonSize> size: ButtonSize.auto;
+    in property <bool> enabled: true;
+    callback chosen(int);
+
+    preferred-height: row.preferred-height;
+
+    row := HorizontalLayout {
+        spacing: 3px;
+        for option[i] in root.options: M3Button {
+            horizontal-stretch: 1;
+            fill: true;
+            label: option;
+            size: root.size;
+            enabled: root.enabled;
+            variant: i == root.selected ? root.selected-variant : root.unselected-variant;
+            shape: root.options.length <= 1 ? ButtonShape.standalone
+                : i == 0 ? ButtonShape.leading
+                : i == root.options.length - 1 ? ButtonShape.trailing
+                : ButtonShape.middle;
+            clicked => { root.chosen(i); }
+        }
+    }
+}

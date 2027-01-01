@@ -1,0 +1,55 @@
+import { M3Theme } from "../theme.slint";
+import { M3Motion } from "../motion.slint";
+import { M3BackGesture } from "../back_gesture.slint";
+
+// Top-level destination page with spatial fade-through and live predictive-back
+// preview + underlay reveal of `back-tab`.
+export component M3TabPage inherits Rectangle {
+    in property <int> index;
+    in property <int> current;
+    in property <int> back-tab: -1;
+    in property <duration> enter-delay: 90ms;
+    in property <duration> slide-duration: 300ms;
+
+    private property <bool> active: root.index == root.current;
+    private property <bool> previewing: root.back-tab >= 0 && M3BackGesture.active;
+    private property <bool> back-active: root.active && root.previewing;
+    private property <bool> underlay: !root.active && root.previewing && root.index == root.back-tab;
+    private property <float> navigation-opacity: root.previewing && M3BackGesture.committing
+        ? (root.underlay ? 1 : 0)
+        : (root.active ? 1 : 0);
+
+    animate navigation-opacity {
+        duration: root.previewing || M3Motion.reduced-motion ? 0ms : (root.active ? 210ms : 90ms);
+        delay: root.previewing || M3Motion.reduced-motion || !root.active ? 0ms : root.enter-delay;
+        easing: M3Motion.standard-ease;
+    }
+
+    visible: root.opacity > 0.01 && (!root.previewing || root.back-active || root.underlay);
+    z: root.back-active ? 1 : 0;
+    opacity: {
+        let navigation-opacity = root.navigation-opacity;
+        return root.back-active ? 1 - M3BackGesture.exit-progress
+            : root.underlay ? 0.75 + 0.25 * (M3BackGesture.eased + (1 - M3BackGesture.eased) * M3BackGesture.exit-progress)
+            : navigation-opacity;
+    }
+    x: root.back-active
+        ? M3BackGesture.dir * (min(120px, root.width * 0.28) * M3BackGesture.eased + min(180px, root.width * 0.35) * M3BackGesture.exit-progress)
+        : root.underlay ? -M3BackGesture.dir * 20px * (1 - M3BackGesture.eased) * (1 - M3BackGesture.exit-progress)
+        : root.active ? 0px : (root.index < root.current ? -28px : 28px);
+    y: root.back-active ? M3BackGesture.vertical-shift : 0px;
+    border-radius: root.back-active ? M3BackGesture.corner-radius : 0px;
+    drop-shadow-blur: root.back-active ? 28px * M3BackGesture.eased : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000090 : #00000030;
+    clip: root.back-active;
+    background: root.back-active ? M3Theme.surface : transparent;
+
+    animate x {
+        duration: root.previewing || M3Motion.reduced-motion ? 0ms : root.slide-duration;
+        easing: M3Motion.emphasized;
+    }
+    animate border-radius {
+        duration: root.back-active || M3Motion.reduced-motion ? 0ms : 220ms;
+        easing: M3Motion.emphasized;
+    }
+}

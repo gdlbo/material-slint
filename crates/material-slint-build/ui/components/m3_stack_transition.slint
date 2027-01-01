@@ -1,0 +1,80 @@
+import { M3Theme } from "../theme.slint";
+import { M3Motion } from "../motion.slint";
+import { M3BackGesture } from "../back_gesture.slint";
+
+// Transition style for `M3StackTransition` (inspired by Decompose stack animators).
+export enum M3TransitionKind {
+    fade-through,
+    shared-axis-x,
+    shared-axis-y,
+    slide,
+    none,
+}
+// Configurable stack destination container supporting Decompose-style transition
+// presets and live predictive-back vertical touch tracking + underlay scrim.
+export component M3StackTransition inherits Rectangle {
+    in property <int> index;
+    in property <int> current;
+    in property <int> back-index: -1;
+    in property <M3TransitionKind> transition: M3TransitionKind.shared-axis-x;
+    in property <duration> slide-duration: 300ms;
+
+    private property <bool> active: root.index == root.current;
+    private property <bool> previewing: root.back-index >= 0 && M3BackGesture.active;
+    private property <bool> back-active: root.active && root.previewing;
+    private property <bool> underlay: !root.active && root.previewing && root.index == root.back-index;
+    private property <bool> instant: M3Motion.reduced-motion || root.transition == M3TransitionKind.none;
+    private property <float> nav-opacity: root.previewing && M3BackGesture.committing
+        ? (root.underlay ? 1 : 0)
+        : (root.active ? 1 : 0);
+
+    animate nav-opacity {
+        duration: root.previewing || root.instant ? 0ms : (root.active ? 210ms : 90ms);
+        delay: root.previewing || root.instant || !root.active || root.transition != M3TransitionKind.fade-through ? 0ms : 60ms;
+        easing: M3Motion.effects-easing;
+    }
+
+    visible: root.opacity > 0.01 && (!root.previewing || root.back-active || root.underlay);
+    z: root.back-active ? 1 : 0;
+    opacity: {
+        let nav-opacity = root.nav-opacity;
+        return root.back-active ? 1 - M3BackGesture.exit-progress
+            : root.underlay ? 1
+            : nav-opacity;
+    }
+    x: root.back-active
+        ? M3BackGesture.dir * (min(120px, root.width * 0.28) * M3BackGesture.eased + min(180px, root.width * 0.35) * M3BackGesture.exit-progress)
+        : root.underlay ? -M3BackGesture.dir * 24px * (1 - M3BackGesture.eased) * (1 - M3BackGesture.exit-progress)
+        : root.active ? 0px
+        : root.transition == M3TransitionKind.shared-axis-x ? (root.index < root.current ? -36px : 36px)
+        : root.transition == M3TransitionKind.slide ? (root.index < root.current ? -root.width * 0.35 : root.width * 0.35)
+        : 0px;
+    y: root.back-active ? M3BackGesture.vertical-shift
+        : root.active ? 0px
+        : root.transition == M3TransitionKind.shared-axis-y ? (root.index < root.current ? -28px : 28px)
+        : 0px;
+    border-radius: root.back-active ? M3BackGesture.corner-radius : 0px;
+    drop-shadow-blur: root.back-active ? 28px * M3BackGesture.eased : 0px;
+    drop-shadow-color: M3Theme.is-dark ? #00000090 : #00000030;
+    clip: root.back-active;
+    background: root.back-active ? M3Theme.surface : transparent;
+
+    animate x {
+        duration: root.previewing || root.instant ? 0ms : root.slide-duration;
+        easing: M3Motion.spatial-easing;
+    }
+    animate y {
+        duration: root.previewing || root.instant ? 0ms : root.slide-duration;
+        easing: M3Motion.spatial-easing;
+    }
+
+    @children
+
+    if root.underlay: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        background: #000000.with-alpha(M3BackGesture.scrim-opacity);
+    }
+}

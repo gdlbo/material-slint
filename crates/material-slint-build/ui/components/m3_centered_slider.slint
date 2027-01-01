@@ -1,0 +1,166 @@
+import { M3Theme } from "../theme.slint";
+import { M3Shape } from "../shape.slint";
+import { M3Type, M3Label } from "../type.slint";
+
+// Material 3 Expressive bipolar slider expanding active track from `center`.
+export component M3CenteredSlider inherits Rectangle {
+    in property <string> label;
+    in property <string> unit: "";
+    in property <int> minimum: -100;
+    in property <int> maximum: 100;
+    in property <int> center: 0;
+    in property <int> value: 0;
+    in property <bool> enabled: true;
+    callback changed(int);
+    callback released(int);
+
+    private property <bool> dragging;
+    private property <bool> holding;
+    private property <bool> pointer-focus;
+    private property <bool> keyboard-focus: focus-target.has-focus && !root.pointer-focus;
+    private property <float> drag-ratio;
+    private property <float> span: max(1, root.maximum - root.minimum);
+    private property <float> ratio: root.dragging || root.holding ? root.drag-ratio : clamp((root.value - root.minimum) / root.span, 0, 1);
+    private property <float> center-ratio: clamp((root.center - root.minimum) / root.span, 0, 1);
+    private property <int> shown: root.minimum + round(root.ratio * root.span);
+    private property <length> usable: track.width - 6px;
+    private property <length> handle-center: 3px + root.ratio * root.usable;
+    private property <length> center-x: 3px + root.center-ratio * root.usable;
+    private property <int> page-step: max(1, round(root.span / 10));
+
+    changed shown => {
+        if (root.dragging) {
+            root.changed(root.shown);
+        }
+    }
+    changed value => { root.holding = false; }
+
+    function ratio-at(x: length) -> float {
+        return clamp((x - 3px) / max(1px, root.usable), 0, 1);
+    }
+
+    function step-by(delta: int) {
+        let target = clamp(root.shown + delta, root.minimum, root.maximum);
+        if (target != root.shown) {
+            root.drag-ratio = (target - root.minimum) / root.span;
+            root.holding = true;
+            root.changed(target);
+            root.released(target);
+        }
+    }
+
+    height: 68px;
+    forward-focus: focus-target;
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: root.shown;
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-enabled: root.enabled;
+
+    Timer {
+        interval: 2500ms;
+        running: root.holding;
+        triggered => { root.holding = false; }
+    }
+
+    VerticalLayout {
+        spacing: 4px;
+        HorizontalLayout {
+            height: 20px;
+            M3Label {
+                text: root.label;
+                color: root.enabled ? M3Theme.on-surface : M3Theme.disabled-label;
+                font-size: M3Type.label-large;
+                vertical-alignment: TextVerticalAlignment.center;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+            Text {
+                text: (root.shown > root.center ? "+" : "") + root.shown + root.unit;
+                color: root.enabled ? M3Theme.primary : M3Theme.disabled-label;
+                font-size: M3Type.label-large;
+                font-weight: 700;
+                font-family: M3Type.code-family;
+                vertical-alignment: TextVerticalAlignment.center;
+            }
+        }
+        track := Rectangle {
+            height: 44px;
+            Rectangle {
+                x: 0px;
+                y: (parent.height - self.height) / 2;
+                width: parent.width;
+                height: 16px;
+                border-radius: 8px;
+                background: root.enabled ? M3Theme.secondary-container : M3Theme.disabled-container;
+            }
+            Rectangle {
+                x: min(root.center-x, root.handle-center);
+                y: (parent.height - self.height) / 2;
+                width: max(0px, abs(root.handle-center - root.center-x));
+                height: 16px;
+                border-radius: 4px;
+                background: root.enabled ? M3Theme.primary : M3Theme.disabled-content;
+            }
+            Rectangle {
+                x: root.center-x - 1px;
+                y: (parent.height - self.height) / 2;
+                width: 2px;
+                height: 24px;
+                border-radius: 1px;
+                background: M3Theme.outline;
+            }
+            Rectangle {
+                x: root.handle-center - self.width / 2;
+                y: (parent.height - self.height) / 2;
+                width: touch.pressed || focus-target.has-focus ? 2px : 4px;
+                height: 44px;
+                border-radius: M3Shape.radius-full;
+                background: root.enabled ? M3Theme.primary : M3Theme.disabled-content;
+            }
+            touch := TouchArea {
+                y: -2px;
+                height: 48px;
+                enabled: root.enabled;
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.down) {
+                        root.pointer-focus = true;
+                        focus-target.focus();
+                        root.dragging = true;
+                        root.drag-ratio = root.ratio-at(self.mouse-x);
+                    } else if ((event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) && root.dragging) {
+                        root.dragging = false;
+                        if (event.kind == PointerEventKind.up) {
+                            root.holding = true;
+                            root.released(root.shown);
+                        }
+                    }
+                }
+                moved => {
+                    if (root.dragging) { root.drag-ratio = root.ratio-at(self.mouse-x); }
+                }
+            }
+        }
+    }
+
+    focus-target := FocusScope {
+        width: 0px;
+        height: 0px;
+        enabled: root.enabled;
+        focus-on-click: false;
+        focus-lost(reason) => {
+            if (reason != FocusReason.window-activation) { root.pointer-focus = false; }
+        }
+        key-pressed(event) => {
+            root.pointer-focus = false;
+            if (event.text == Key.RightArrow || event.text == Key.UpArrow) { root.step-by(1); return accept; }
+            if (event.text == Key.LeftArrow || event.text == Key.DownArrow) { root.step-by(-1); return accept; }
+            if (event.text == Key.PageUp) { root.step-by(root.page-step); return accept; }
+            if (event.text == Key.PageDown) { root.step-by(-root.page-step); return accept; }
+            if (event.text == Key.Home) { root.step-by(root.minimum - root.shown); return accept; }
+            if (event.text == Key.End) { root.step-by(root.maximum - root.shown); return accept; }
+            return reject;
+        }
+    }
+}

@@ -1,0 +1,58 @@
+import { M3Theme } from "../theme.slint";
+import { M3Type } from "../type.slint";
+import { M3Button, ButtonVariant } from "m3_button.slint";
+import { M3Symbol, M3IconTile } from "../icons.slint";
+
+// Structured empty/error state with icon tile, message, and optional action.
+export component M3EmptyState inherits Rectangle {
+    in property <M3Symbol> icon: M3Symbol.info;
+    in property <string> heading;
+    in property <string> description;
+    in property <string> action-label;
+    callback action-clicked();
+
+    preferred-height: content.preferred-height;
+
+    content := VerticalLayout {
+        padding: 24px;
+        spacing: 12px;
+        alignment: center;
+
+        HorizontalLayout {
+            alignment: center;
+            M3IconTile {
+                symbol: root.icon;
+                size: 56px;
+                container: M3Theme.secondary-container;
+                ink: M3Theme.on-secondary-container;
+            }
+        }
+
+        Text {
+            text: root.heading;
+            color: M3Theme.on-surface;
+            font-size: M3Type.title-medium;
+            font-weight: 600;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+
+        if root.description != "": Text {
+            text: root.description;
+            color: M3Theme.on-surface-variant;
+            font-size: M3Type.body-medium;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+
+        if root.action-label != "": HorizontalLayout {
+            alignment: center;
+            padding-top: 4px;
+            M3Button {
+                label: root.action-label;
+                variant: ButtonVariant.tonal;
+                clicked => { root.action-clicked(); }
+            }
+        }
+    }
+}

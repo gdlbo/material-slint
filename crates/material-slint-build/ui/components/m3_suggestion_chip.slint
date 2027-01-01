@@ -1,0 +1,31 @@
+import { M3Density } from "../density.slint";
+import { M3Theme } from "../theme.slint";
+import { M3Shape } from "../shape.slint";
+import { M3Type } from "../type.slint";
+import { M3Control } from "m3_control.slint";
+
+export component M3SuggestionChip inherits M3Control {
+    in property <string> label;
+
+    height: M3Density.compact-height;
+    min-width: 48px;
+    preferred-width: caption.preferred-width + 24px;
+    border-radius: M3Shape.radius-sm;
+    outlined: true;
+    background: !root.enabled ? M3Theme.disabled-container : transparent;
+    ink: !root.enabled ? M3Theme.disabled-label : M3Theme.on-surface-variant;
+    accessible-label: root.label;
+
+    caption := Text {
+        x: 12px;
+        width: max(0px, parent.width - 24px);
+        height: parent.height;
+        text: root.label;
+        color: root.ink;
+        font-size: M3Type.label-medium;
+        font-weight: 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}

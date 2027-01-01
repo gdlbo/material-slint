@@ -1,0 +1,88 @@
+import { M3Density } from "../density.slint";
+import { M3Shape } from "../shape.slint";
+import { M3Theme } from "../theme.slint";
+import { M3Type } from "../type.slint";
+import { M3Motion } from "../motion.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+import { ButtonVariant, ButtonSize } from "m3_button.slint";
+
+// Material 3 Expressive stateful toggle button that morphs between rounded-square
+// (unchecked) and full pill (checked) shapes.
+export component M3ToggleButton inherits M3Control {
+    in property <string> label;
+    in property <M3Symbol> icon: M3Symbol.none;
+    in property <image> icon-source;
+    in property <bool> checked: false;
+    in property <ButtonVariant> variant: ButtonVariant.tonal;
+    in property <ButtonSize> size: ButtonSize.auto;
+    in property <length> control-height: root.size == ButtonSize.xs ? 32px
+        : root.size == ButtonSize.sm ? 40px
+        : root.size == ButtonSize.md ? 56px
+        : root.size == ButtonSize.lg ? 96px
+        : root.size == ButtonSize.xl ? 136px
+        : M3Density.control-height;
+    callback toggled(bool);
+
+    private property <bool> has-icon: root.icon != M3Symbol.none || root.icon-source.width > 0;
+    private property <length> target-radius: root.checked ? root.control-height / 2 : (root.control-height < 40px ? M3Shape.radius-sm : M3Shape.radius-md);
+    private property <length> pad-h: M3Density.touch-mode ? 16px : 12px;
+    private property <length> icon-size: M3Density.touch-mode ? 20px : 16px;
+    private property <length> icon-slot: root.has-icon ? self.icon-size + 8px : 0px;
+
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    min-height: max(root.control-height, row.preferred-height);
+    min-width: caption.preferred-width + root.icon-slot + root.pad-h * 2;
+    preferred-width: self.min-width;
+
+    border-radius: root.is-pressed ? M3Shape.radius-sm : root.target-radius;
+    animate border-radius {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+        easing: M3Motion.spatial-easing;
+    }
+
+    outlined: root.variant == ButtonVariant.outlined && !root.checked;
+    background: !root.enabled ? M3Theme.disabled-container
+        : root.checked ? M3Theme.primary
+        : root.variant == ButtonVariant.elevated ? M3Theme.surface-container-low
+        : root.variant == ButtonVariant.outlined || root.variant == ButtonVariant.text ? transparent
+        : M3Theme.surface-container-highest;
+    ink: !root.enabled ? M3Theme.disabled-label
+        : root.checked ? M3Theme.on-primary
+        : M3Theme.on-surface-variant;
+
+    clicked => { root.toggled(!root.checked); }
+
+    row := HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        alignment: center;
+        spacing: 8px;
+        padding-left: root.pad-h;
+        padding-right: root.pad-h;
+
+        if root.has-icon: VerticalLayout {
+            alignment: center;
+            M3Icon {
+                width: root.icon-size;
+                height: root.icon-size;
+                symbol: root.icon;
+                source: root.icon-source;
+                ink: root.ink;
+            }
+        }
+
+        caption := Text {
+            text: root.label;
+            color: root.ink;
+            font-size: M3Type.label-large;
+            font-weight: root.checked ? M3Type.label-large-emphasized-weight : M3Type.label-large-weight;
+            vertical-alignment: center;
+        }
+    }
+}

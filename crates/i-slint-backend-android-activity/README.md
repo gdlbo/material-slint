@@ -36,7 +36,7 @@ In your Android Rust crate's `Cargo.toml`:
 
 ```toml
 [dependencies]
-slint = { version = "<slint-version>", default-features = false, features = ["std", "accessibility", "compat-1-2"] } # match Cargo.toml in this directory
+slint = { version = "<slint-version>", default-features = false, features = ["std", "accessibility", "compat-1-2", "compat-1-18"] } # match Cargo.toml in this directory
 i-slint-backend-android-activity = { version = "<slint-version>", features = ["aa-06", "game-activity"] }
 
 [patch.crates-io]

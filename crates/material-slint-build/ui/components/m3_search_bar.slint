@@ -1,0 +1,98 @@
+import { M3Density } from "../density.slint";
+import { M3Theme } from "../theme.slint";
+import { M3Type } from "../type.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+
+// Material 3 full-pill search bar.
+export component M3SearchBar inherits Rectangle {
+    in-out property <string> query;
+    in property <string> placeholder: "Search";
+    in property <bool> enabled: true;
+    in property <string> clear-label: "Clear search";
+    callback edited(string);
+    callback submitted(string);
+
+    height: M3Density.touch-mode ? 56px : 44px;
+    border-radius: self.height / 2;
+    background: !root.enabled ? M3Theme.disabled-container : M3Theme.surface-container-high;
+    border-width: input.has-focus ? 2px : 0px;
+    border-color: M3Theme.primary;
+    horizontal-stretch: 1;
+    forward-focus: input;
+
+    HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        padding-left: 14px;
+        padding-right: 8px;
+        spacing: 10px;
+
+        VerticalLayout {
+            alignment: center;
+            M3Icon {
+                width: 20px;
+                height: 20px;
+                symbol: M3Symbol.search;
+                ink: !root.enabled ? M3Theme.disabled-label : M3Theme.on-surface-variant;
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+
+            if root.query == "": Text {
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+                text: root.placeholder;
+                color: !root.enabled ? M3Theme.disabled-label : M3Theme.on-surface-variant;
+                font-size: M3Type.body-medium;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            input := TextInput {
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+                text <=> root.query;
+                enabled: root.enabled;
+                single-line: true;
+                color: root.enabled ? M3Theme.on-surface : M3Theme.disabled-label;
+                font-size: M3Type.body-medium;
+                vertical-alignment: center;
+                edited => { root.edited(self.text); }
+                accepted => { root.submitted(self.text); }
+            }
+        }
+
+        if root.query != "" && root.enabled: VerticalLayout {
+            alignment: center;
+            M3Control {
+                width: 30px;
+                height: 30px;
+                border-radius: 15px;
+                ink: M3Theme.on-surface-variant;
+                accessible-label: root.clear-label;
+                clicked => {
+                    root.query = "";
+                    root.edited("");
+                }
+
+                M3Icon {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: 16px;
+                    height: 16px;
+                    symbol: M3Symbol.close;
+                    ink: M3Theme.on-surface-variant;
+                }
+            }
+        }
+    }
+}

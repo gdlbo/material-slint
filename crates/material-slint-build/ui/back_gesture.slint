@@ -1,0 +1,27 @@
+// Predictive back animation style (Material, Android V2 with vertical drag, or simple slide).
+export enum M3BackStyle {
+    material,
+    android-v2,
+    slide,
+}
+// Predictive back gesture state pushed from Android 14+ OnBackAnimationCallback
+// (or simulated on desktop).
+export global M3BackGesture {
+    in-out property <bool> active: false;
+    in-out property <bool> committing: false;
+    in-out property <float> progress: 0;
+    in-out property <float> exit-progress: 0;
+    in-out property <M3BackStyle> style: M3BackStyle.android-v2;
+    // Normalized vertical touch position (0 = top, 0.5 = center, 1 = bottom).
+    in-out property <float> touch-y: 0.5;
+    in-out property <float> start-touch-y: 0.5;
+    // 0 = left edge (swipe right), 1 = right edge (swipe left).
+    in-out property <int> edge: 0;
+    out property <float> dir: self.edge == 0 ? 1 : -1;
+    out property <float> eased: 1 - (1 - self.progress) * (1 - self.progress);
+    out property <float> y-delta: clamp(self.touch-y - self.start-touch-y, -0.5, 0.5);
+    out property <length> vertical-shift: self.style == M3BackStyle.slide ? 0px : self.y-delta * 48px * self.eased;
+    out property <float> shrink-ratio: self.style == M3BackStyle.slide ? 0 : (self.style == M3BackStyle.material ? 0.08 : 0.10) * self.eased;
+    out property <length> corner-radius: (self.style == M3BackStyle.slide ? 24px : self.style == M3BackStyle.material ? 28px : 32px) * self.eased;
+    out property <float> scrim-opacity: (self.style == M3BackStyle.slide ? 0.12 : 0.22) * (1 - self.eased) * (1 - self.exit-progress);
+}

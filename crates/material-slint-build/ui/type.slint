@@ -1,0 +1,94 @@
+import { M3Theme } from "theme.slint";
+
+// Complete 15-role Material 3 type scale + code token.
+export global M3Type {
+    in-out property <float> font-scale: 1;
+
+    out property <length> display-large: 48px * self.font-scale;
+    out property <int> display-large-weight: 400;
+    out property <int> display-large-emphasized-weight: 600;
+    out property <length> display-medium: 40px * self.font-scale;
+    out property <int> display-medium-weight: 400;
+    out property <int> display-medium-emphasized-weight: 600;
+    out property <length> display-small: 34px * self.font-scale;
+    out property <int> display-small-weight: 700;
+    out property <int> display-small-emphasized-weight: 800;
+
+    out property <length> headline-large: 30px * self.font-scale;
+    out property <int> headline-large-weight: 600;
+    out property <int> headline-large-emphasized-weight: 700;
+    out property <length> headline-medium: 26px * self.font-scale;
+    out property <int> headline-medium-weight: 600;
+    out property <int> headline-medium-emphasized-weight: 700;
+    out property <length> headline-small: 24px * self.font-scale;
+    out property <int> headline-small-weight: 700;
+    out property <int> headline-small-emphasized-weight: 800;
+
+    out property <length> title-large: 20px * self.font-scale;
+    out property <int> title-large-weight: 600;
+    out property <int> title-large-emphasized-weight: 700;
+    out property <length> title-medium: 16px * self.font-scale;
+    out property <int> title-medium-weight: 600;
+    out property <int> title-medium-emphasized-weight: 700;
+    out property <length> title-small: 14px * self.font-scale;
+    out property <int> title-small-weight: 600;
+    out property <int> title-small-emphasized-weight: 700;
+
+    out property <length> body-large: 16px * self.font-scale;
+    out property <int> body-large-weight: 400;
+    out property <int> body-large-emphasized-weight: 500;
+    out property <length> body-medium: 14px * self.font-scale;
+    out property <int> body-medium-weight: 400;
+    out property <int> body-medium-emphasized-weight: 500;
+    out property <length> body-small: 12px * self.font-scale;
+    out property <int> body-small-weight: 400;
+    out property <int> body-small-emphasized-weight: 500;
+
+    out property <length> label-large: 13px * self.font-scale;
+    out property <int> label-large-weight: 600;
+    out property <int> label-large-emphasized-weight: 700;
+    out property <length> label-medium: 12px * self.font-scale;
+    out property <int> label-medium-weight: 600;
+    out property <int> label-medium-emphasized-weight: 700;
+    out property <length> label-small: 11px * self.font-scale;
+    out property <int> label-small-weight: 500;
+    out property <int> label-small-emphasized-weight: 700;
+
+    out property <length> code-small: 12px * self.font-scale;
+    in-out property <string> code-family: "monospace";
+}
+export component M3Display inherits Text {
+    in property <bool> emphasized: false;
+    color: M3Theme.on-surface;
+    font-size: M3Type.display-small;
+    font-weight: self.emphasized ? M3Type.display-small-emphasized-weight : M3Type.display-small-weight;
+}
+export component M3Headline inherits Text {
+    in property <bool> emphasized: false;
+    color: M3Theme.on-surface;
+    font-size: M3Type.headline-small;
+    font-weight: self.emphasized ? M3Type.headline-small-emphasized-weight : M3Type.headline-small-weight;
+}
+export component M3Title inherits Text {
+    in property <bool> emphasized: false;
+    color: M3Theme.on-surface;
+    font-size: M3Type.title-medium;
+    font-weight: self.emphasized ? M3Type.title-medium-emphasized-weight : M3Type.title-medium-weight;
+}
+export component M3Label inherits Text {
+    in property <bool> emphasized: false;
+    color: M3Theme.on-surface-variant;
+    font-size: M3Type.label-medium;
+    font-weight: self.emphasized ? M3Type.label-medium-emphasized-weight : M3Type.label-medium-weight;
+}
+export component M3Body inherits Text {
+    in property <bool> emphasized: false;
+    color: M3Theme.on-surface-variant;
+    font-size: M3Type.body-medium;
+    font-weight: self.emphasized ? M3Type.body-medium-emphasized-weight : M3Type.body-medium-weight;
+}
+export component M3Code inherits Text {
+    color: M3Theme.on-surface;
+    font-size: M3Type.code-small;
+    font-family: M3Type.code-family;
+}

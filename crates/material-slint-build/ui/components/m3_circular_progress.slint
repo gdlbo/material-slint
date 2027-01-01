@@ -1,0 +1,57 @@
+import { M3Theme } from "../theme.slint";
+import { M3Motion } from "../motion.slint";
+
+// Standard Material 3 circular progress indicator (determinate or indeterminate).
+export component M3CircularProgress inherits Rectangle {
+    in property <bool> indeterminate: true;
+    in property <float> progress: 0;
+    in property <color> ink: M3Theme.primary;
+    in property <color> track: M3Theme.secondary-container;
+    in property <length> stroke-width: 4px;
+    in property <string> label: "Progress";
+
+    private property <float> fraction: clamp(root.progress, 0.0, 0.999);
+    private property <float> elapsed: !root.visible || M3Motion.reduced-motion ? 0 : animation-tick() / 1ms;
+    private property <float> start-angle: root.indeterminate ? mod(root.elapsed / 1200 * 360, 360) - 90 : -90;
+    private property <float> sweep-deg: root.indeterminate
+        ? (M3Motion.reduced-motion ? 240 : 60 + 210 * (1 - cos(mod(root.elapsed, 1500) / 1500 * 360deg)) / 2)
+        : root.fraction * 360;
+    private property <float> end-angle: root.start-angle + root.sweep-deg;
+    private property <float> r: 20;
+    private property <float> sx: 24 + root.r * cos(root.start-angle * 1deg);
+    private property <float> sy: 24 + root.r * sin(root.start-angle * 1deg);
+    private property <float> ex: 24 + root.r * cos(root.end-angle * 1deg);
+    private property <float> ey: 24 + root.r * sin(root.end-angle * 1deg);
+    private property <string> large-arc: root.sweep-deg > 180 ? "1" : "0";
+
+    width: 40px;
+    height: 40px;
+    accessible-role: progress-indicator;
+    accessible-label: root.label;
+    accessible-value: root.indeterminate ? "" : "\{root.fraction}".replace-all(",", ".");
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 1;
+
+    // Background ring
+    Path {
+        width: parent.width;
+        height: parent.height;
+        viewbox-width: 48;
+        viewbox-height: 48;
+        stroke: root.track;
+        stroke-width: root.stroke-width;
+        commands: "M 24 4 A 20 20 0 1 0 24 44 A 20 20 0 1 0 24 4 Z";
+    }
+
+    // Active arc
+    if root.indeterminate || root.fraction > 0.005: Path {
+        width: parent.width;
+        height: parent.height;
+        viewbox-width: 48;
+        viewbox-height: 48;
+        stroke: root.ink;
+        stroke-width: root.stroke-width;
+        stroke-line-cap: round;
+        commands: ("M \{root.sx} \{root.sy} A 20 20 0 " + root.large-arc + " 1 \{root.ex} \{root.ey}").replace-all(",", ".");
+    }
+}

@@ -1,0 +1,163 @@
+import { M3Theme } from "../theme.slint";
+import { M3Shape } from "../shape.slint";
+import { M3Type } from "../type.slint";
+import { M3Motion } from "../motion.slint";
+import { M3Control } from "m3_control.slint";
+import { M3Symbol, M3Icon } from "../icons.slint";
+import { FabTone, M3FabMenuItem } from "m3_fab.slint";
+
+// Material 3 Expressive FAB menu expanding 2-6 pill action items above a toggle FAB.
+export component M3FabMenu inherits Rectangle {
+    in-out property <bool> open: false;
+    in property <bool> enabled: true;
+    in property <[M3FabMenuItem]> items;
+    in property <M3Symbol> icon: M3Symbol.add;
+    in property <string> label: "Create";
+    in property <FabTone> tone: FabTone.primary;
+    callback item-clicked(int);
+
+    private property <length> expanded-extra: root.items.length * 52px + 12px;
+    private property <float> progress: root.open ? 1.0 : 0.0;
+    animate progress {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-default;
+        easing: M3Motion.spatial-easing;
+    }
+    private property <float> fade: root.open ? 1.0 : 0.0;
+    animate fade {
+        duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+        easing: M3Motion.effects-easing;
+    }
+
+    width: 220px;
+    height: 56px + root.expanded-extra * max(0.0, root.progress);
+    background: transparent;
+
+    FocusScope {
+        width: 0px;
+        height: 0px;
+        enabled: root.open;
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.open = false;
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    if root.fade > 0.01 || root.progress > 0.01: Rectangle {
+        x: -12px;
+        y: -12px;
+        width: parent.width + 24px;
+        height: max(0px, parent.height - 56px);
+        clip: true;
+        opacity: max(0.0, min(1.0, root.fade));
+
+        VerticalLayout {
+            x: 12px;
+            y: parent.height - self.height - 12px + (1.0 - root.progress) * 14px;
+            width: parent.width - 24px;
+            height: root.items.length * 52px;
+            spacing: 8px;
+            alignment: end;
+
+            for item[i] in root.items: HorizontalLayout {
+                alignment: end;
+                height: 44px;
+
+                M3Control {
+                    height: 44px;
+                    min-width: 120px;
+                    preferred-width: pill-row.preferred-width;
+                    border-radius: 22px;
+                    background: M3Theme.primary-container;
+                    ink: M3Theme.on-primary-container;
+                    drop-shadow-blur: 8px;
+                    drop-shadow-offset-y: 2px;
+                    drop-shadow-color: M3Theme.is-dark ? #00000070 : #00000024;
+                    accessible-label: item.label;
+                    clicked => {
+                        root.open = false;
+                        root.item-clicked(i);
+                    }
+
+                    pill-row := HorizontalLayout {
+                        x: 0px;
+                        y: 0px;
+                        height: parent.height;
+                        padding-left: 16px;
+                        padding-right: 18px;
+                        spacing: 10px;
+                        alignment: center;
+
+                        VerticalLayout {
+                            alignment: center;
+                            M3Icon {
+                                width: 18px;
+                                height: 18px;
+                                symbol: item.symbol;
+                                ink: M3Theme.on-primary-container;
+                            }
+                        }
+
+                        Text {
+                            text: item.label;
+                            color: M3Theme.on-primary-container;
+                            font-size: M3Type.label-large;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    M3Control {
+        x: parent.width - 56px;
+        y: parent.height - 56px;
+        width: 56px;
+        height: 56px;
+        enabled: root.enabled;
+        border-radius: root.open ? 28px : M3Shape.radius-lg;
+        animate border-radius {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+            easing: M3Motion.spatial-easing;
+        }
+        background: root.open ? M3Theme.primary
+            : root.tone == FabTone.surface ? M3Theme.surface-container-high
+            : root.tone == FabTone.secondary ? M3Theme.secondary-container
+            : root.tone == FabTone.tertiary ? M3Theme.tertiary-container
+            : M3Theme.primary-container;
+        animate background {
+            duration: M3Motion.reduced-motion ? 0ms : M3Motion.effects-fast;
+            easing: M3Motion.effects-easing;
+        }
+        ink: root.open ? M3Theme.on-primary
+            : root.tone == FabTone.surface ? M3Theme.primary
+            : root.tone == FabTone.secondary ? M3Theme.on-secondary-container
+            : root.tone == FabTone.tertiary ? M3Theme.on-tertiary-container
+            : M3Theme.on-primary-container;
+        drop-shadow-blur: 12px;
+        drop-shadow-offset-y: 4px;
+        drop-shadow-color: M3Theme.is-dark ? #00000075 : #00000028;
+        accessible-label: root.label;
+        accessible-expandable: true;
+        accessible-expanded: root.open;
+        clicked => { root.open = !root.open; }
+
+        M3Icon {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 24px;
+            height: 24px;
+            symbol: root.icon;
+            ink: parent.ink;
+            transform-rotation: root.open ? 45deg : 0deg;
+            animate transform-rotation {
+                duration: M3Motion.reduced-motion ? 0ms : M3Motion.spatial-fast;
+                easing: M3Motion.spatial-easing;
+            }
+        }
+    }
+}

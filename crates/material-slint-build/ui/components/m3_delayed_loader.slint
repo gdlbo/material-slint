@@ -1,0 +1,62 @@
+import { M3LoadingIndicator } from "m3_loading_indicator.slint";
+
+// Anti-flash loading indicator: waits `delay` before appearing so quick tasks
+// do not flash, and stays visible for at least `min-show` once shown.
+export component M3DelayedLoader inherits Rectangle {
+    in property <bool> active: false;
+    in property <duration> delay: 200ms;
+    in property <duration> min-show: 350ms;
+    in property <bool> contained: false;
+    in property <string> label: "Loading";
+    out property <bool> shown: false;
+
+    private property <bool> min-elapsed: true;
+
+    width: root.contained ? 48px : 32px;
+    height: root.contained ? 48px : 32px;
+
+    changed active => {
+        if (root.active) {
+            if (!root.shown) {
+                delay-timer.running = true;
+            }
+        } else {
+            delay-timer.running = false;
+            if (root.shown && root.min-elapsed) {
+                root.shown = false;
+            }
+        }
+    }
+
+    delay-timer := Timer {
+        interval: root.delay;
+        running: false;
+        triggered => {
+            self.running = false;
+            if (root.active) {
+                root.shown = true;
+                root.min-elapsed = false;
+                min-show-timer.running = true;
+            }
+        }
+    }
+
+    min-show-timer := Timer {
+        interval: root.min-show;
+        running: false;
+        triggered => {
+            self.running = false;
+            root.min-elapsed = true;
+            if (!root.active) {
+                root.shown = false;
+            }
+        }
+    }
+
+    if root.shown: M3LoadingIndicator {
+        width: parent.width;
+        height: parent.height;
+        contained: root.contained;
+        label: root.label;
+    }
+}

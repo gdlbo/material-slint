@@ -1,0 +1,109 @@
+import { M3Theme } from "../theme.slint";
+import { M3Haptics } from "../haptics.slint";
+import { M3Type } from "../type.slint";
+import { M3Symbol, M3IconTile } from "../icons.slint";
+import { M3NavDestination } from "m3_nav_destination.slint";
+import { M3NavItem } from "m3_nav_item.slint";
+
+// Adaptive navigation rail (84px) or expanded drawer (220px).
+export component M3NavigationRail inherits Rectangle {
+    in property <[M3NavDestination]> destinations;
+    in property <int> selected: 0;
+    in property <bool> expanded: false;
+    in property <string> header-title;
+    in property <M3Symbol> header-symbol: M3Symbol.none;
+    in property <image> header-icon;
+    in property <length> top-inset: 0px;
+    in property <length> left-inset: 0px;
+    in property <length> bottom-inset: 0px;
+    in property <string> label: "Sections";
+    callback chosen(int);
+
+    private property <bool> has-header: root.header-title != "" || root.header-symbol != M3Symbol.none || root.header-icon.width > 0;
+    private property <length> side-pad: root.expanded ? 12px : 6px;
+
+    width: (root.expanded ? 220px : 84px) + root.left-inset;
+    background: M3Theme.surface-container;
+    accessible-role: tab-list;
+    accessible-label: root.label;
+
+    VerticalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        padding-top: root.top-inset + 12px;
+        padding-left: root.left-inset + root.side-pad;
+        padding-right: root.side-pad;
+        padding-bottom: root.bottom-inset + 12px;
+        spacing: root.expanded ? 4px : 8px;
+        alignment: start;
+
+        if root.has-header && root.expanded: HorizontalLayout {
+            height: 36px;
+            padding-left: 6px;
+            padding-right: 6px;
+            spacing: 10px;
+
+            if root.header-symbol != M3Symbol.none || root.header-icon.width > 0: VerticalLayout {
+                alignment: center;
+                M3IconTile {
+                    symbol: root.header-symbol;
+                    source: root.header-icon;
+                    size: 28px;
+                    container: M3Theme.primary-container;
+                    ink: M3Theme.on-primary-container;
+                }
+            }
+
+            if root.header-title != "": Text {
+                horizontal-stretch: 1;
+                text: root.header-title;
+                color: M3Theme.on-surface;
+                font-size: M3Type.title-small;
+                font-weight: 700;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+
+        if root.has-header && !root.expanded && (root.header-symbol != M3Symbol.none || root.header-icon.width > 0): HorizontalLayout {
+            alignment: center;
+            height: 40px;
+            M3IconTile {
+                symbol: root.header-symbol;
+                source: root.header-icon;
+                size: 32px;
+                container: M3Theme.surface-container-high;
+                ink: M3Theme.primary;
+            }
+        }
+
+        if root.has-header: Rectangle { height: 4px; }
+
+        for item[i] in root.destinations: M3NavItem {
+            height: root.expanded ? 40px : 60px;
+            expanded: root.expanded;
+            label: item.label;
+            symbol: item.symbol;
+            custom-icon: item.custom-icon;
+            badge-count: item.badge-count;
+            badge-dot: item.badge-dot;
+            selected: i == root.selected;
+            clicked => {
+                if (i != root.selected) {
+                    M3Haptics.perform(0);
+                }
+                root.chosen(i);
+            }
+        }
+    }
+
+    Rectangle {
+        x: parent.width - 1px;
+        y: 0px;
+        width: 1px;
+        height: parent.height;
+        background: M3Theme.outline-variant.with-alpha(0.6);
+    }
+}
