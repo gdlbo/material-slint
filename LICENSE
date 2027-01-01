@@ -31,3 +31,4 @@ Third-party notices:
    `android/src/main/kotlin/dev/slint/android/SlintAndroidJavaHelper.kt`
    are derived from Slint (SixtyFPS GmbH) and retain their original license
    (`GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0`).
+   See `crates/i-slint-backend-android-activity/LICENSES/`.
