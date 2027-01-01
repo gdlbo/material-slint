@@ -5,8 +5,7 @@ This crate is a patched fork of Slint's internal
 Android consumer apps via `[patch.crates-io]`.
 
 It retains Slint's original license (`GPL-3.0-only OR
-LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0`); see
-[`LICENSES/`](LICENSES/).
+LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0`).
 
 ## Patches over upstream
 
