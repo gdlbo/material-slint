@@ -133,6 +133,25 @@ export component InputsPage inherits Rectangle {
                         max-length: 200;
                         supporting-text: "Edit and switch tabs — state stays alive";
                     }
+
+                    M3TextArea {
+                        variant: TextFieldVariant.filled;
+                        label: "Filled notes";
+                        text: "Filled text area";
+                        area-height: 72px;
+                    }
+
+                    M3TextField {
+                        variant: TextFieldVariant.filled;
+                        label: "Disabled field";
+                        text: "Read only";
+                        enabled: false;
+                    }
+
+                    M3SearchBar {
+                        query: "Disabled search";
+                        enabled: false;
+                    }
                 }
             }
 
@@ -160,6 +179,13 @@ export component InputsPage inherits Rectangle {
                                 clicked => { root.chip-b = !root.chip-b; }
                             }
                         }
+                    }
+
+                    GridLayout {
+                        spacing: 8px;
+                        M3AssistChip { row: 0; col: 0; label: "Disabled assist"; icon: M3Symbol.share; enabled: false; }
+                        M3FilterChip { row: 0; col: 1; label: "Disabled filter"; checked: true; enabled: false; }
+                        M3SuggestionChip { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; label: "Disabled suggestion"; enabled: false; }
                     }
 
                     HorizontalLayout {
@@ -233,6 +259,13 @@ export component InputsPage inherits Rectangle {
                         selected: root.radio-group-index == 0;
                         chosen => { root.radio-group-index = 0; }
                     }
+                    GridLayout {
+                        spacing: 12px;
+                        M3Switch { row: 0; col: 0; label: "Disabled switch"; checked: true; enabled: false; }
+                        M3Checkbox { row: 0; col: 1; label: "Disabled checkbox"; checked: true; enabled: false; }
+                        M3RadioButton { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; label: "Disabled radio"; selected: true; enabled: false; }
+                    }
+
                     M3ListItem {
                         overline: "TEAM MEMBER";
                         label: "Alex Mercer";
@@ -254,12 +287,15 @@ export component InputsPage inherits Rectangle {
                     M3Slider { label: "Strength"; unit: "%"; value: root.slider-value; released(v) => { root.slider-value = v; } }
                     M3CenteredSlider { label: "Balance"; minimum: -100; maximum: 100; value: root.centered-slider-value; released(v) => { root.centered-slider-value = v; } }
                     M3RangeSlider { label: "Active window"; unit: "%"; low: root.range-low; high: root.range-high; released(w, v) => { if (w == 0) { root.range-low = v; } else { root.range-high = v; } } }
-                    HorizontalLayout {
-                        alignment: start;
-                        spacing: 24px;
-                        M3ScrollField { label: "Minutes"; size: ScrollFieldSize.small; minimum: 0; maximum: 59; looping: true; value <=> root.scroll-field-value; }
-                        M3VerticalSlider { label: "Gain"; unit: "%"; value: root.vertical-slider-value; released(v) => { root.vertical-slider-value = v; } }
+                    GridLayout {
+                        spacing: 16px;
+                        M3ScrollField { row: 0; col: 0; label: "Minutes (small)"; size: ScrollFieldSize.small; minimum: 0; maximum: 59; looping: true; value <=> root.scroll-field-value; }
+                        M3ScrollField { row: 0; col: 1; label: "Minutes (medium)"; size: ScrollFieldSize.medium; minimum: 0; maximum: 59; looping: true; value <=> root.scroll-field-value; }
+                        M3ScrollField { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; label: "Minutes (large)"; size: ScrollFieldSize.large; minimum: 0; maximum: 59; looping: true; value <=> root.scroll-field-value; }
+                        M3VerticalSlider { row: root.compact ? 1 : 0; col: root.compact ? 1 : 3; label: "Gain"; unit: "%"; value: root.vertical-slider-value; released(v) => { root.vertical-slider-value = v; } }
                     }
+
+                    M3Slider { label: "Disabled slider"; unit: "%"; value: 40; enabled: false; }
                 }
             }
 

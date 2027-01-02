@@ -6,6 +6,7 @@ import {
     M3ButtonGroup,
     M3Card,
     M3Carousel,
+    M3CarouselItem,
     M3Code,
     M3CollapsibleSection,
     M3Control,
@@ -15,12 +16,14 @@ import {
     M3ExtendedFab,
     M3Fab,
     M3FabMenu,
+    M3FabMenuItem,
     M3FloatingToolbar,
     M3Icon,
     M3IconButton,
     M3IconTile,
     M3IconToggleButton,
     M3Label,
+    M3MenuItem,
     M3PullToRefresh,
     M3RichTooltip,
     M3ScrollView,
@@ -32,6 +35,7 @@ import {
     M3ToggleButton,
     M3Tooltip,
     M3VerticalFloatingToolbar,
+    ButtonShape,
     ButtonSize,
     ButtonVariant,
     CardVariant,
@@ -40,6 +44,29 @@ import {
     IconButtonVariant,
     IconButtonWidth,
 } from "@material";
+
+component ShapeSample inherits VerticalLayout {
+    in property <M3ShapeKind> kind;
+    in property <string> label;
+    in property <color> fill: M3Theme.primary-container;
+    spacing: 4px;
+    HorizontalLayout {
+        alignment: center;
+        M3ExpressiveShape { kind: root.kind; width: 40px; height: 40px; fill: root.fill; }
+    }
+    M3Label { text: root.label; font-size: 10px; horizontal-alignment: center; overflow: elide; }
+}
+
+component IconSample inherits VerticalLayout {
+    in property <M3Symbol> symbol;
+    in property <string> label;
+    spacing: 4px;
+    HorizontalLayout {
+        alignment: center;
+        M3Icon { symbol: root.symbol; width: 24px; height: 24px; }
+    }
+    M3Label { text: root.label; font-size: 10px; horizontal-alignment: center; overflow: elide; }
+}
 
 export component ControlsPage inherits Rectangle {
     in property <bool> compact: false;
@@ -59,6 +86,23 @@ export component ControlsPage inherits Rectangle {
 
     private property <length> refresh-pull: 0px;
     private property <bool> details-open: false;
+    private property <[M3CarouselItem]> carousel-items: [
+        { title: root.compact ? "Dock" : "Dock & Keep-Alive", subtitle: root.compact ? "Keeps tab state" : "Preserves scroll & input state across tabs", accent: M3Theme.primary-container, symbol: M3Symbol.home },
+        { title: root.compact ? "Expressive" : "Material 3 Expressive", subtitle: root.compact ? "Spring motion" : "Spring physics, connected shapes & HCT palettes", accent: M3Theme.secondary-container, symbol: M3Symbol.star },
+        { title: root.compact ? "Back" : "Predictive Back", subtitle: root.compact ? "Live previews" : "Live previews on drawers, sheets, and pages", accent: M3Theme.tertiary-container, symbol: M3Symbol.swap },
+        { title: root.compact ? "Pickers" : "Calendar & Time", subtitle: root.compact ? "Date & time" : "Pure Slint date & time pickers", accent: M3Theme.primary-container, symbol: M3Symbol.calendar },
+    ];
+    private property <[M3MenuItem]> split-items: [
+        { label: "Save draft", symbol: M3Symbol.edit, enabled: true, destructive: false },
+        { label: "Share copy", symbol: M3Symbol.share, enabled: true, destructive: false },
+        { label: "Save as template", symbol: M3Symbol.save, enabled: false, destructive: false },
+        { label: "Discard", symbol: M3Symbol.trash, enabled: true, destructive: true },
+    ];
+    private property <[M3FabMenuItem]> fab-menu-items: [
+        { label: "New Note", symbol: M3Symbol.edit },
+        { label: "Share Link", symbol: M3Symbol.share },
+        { label: "Favorite", symbol: M3Symbol.star },
+    ];
     private property <int> control-presses: 0;
 
     M3PullToRefresh {
@@ -89,28 +133,7 @@ export component ControlsPage inherits Rectangle {
                 spacing: 16px;
 
                 M3Carousel {
-                    items: [
-                        {
-                            title: root.compact ? "Dock" : "Dock & Keep-Alive",
-                            subtitle: root.compact ? "Keeps tab state" : "Preserves scroll & input state across tabs",
-                            symbol: M3Symbol.home,
-                        },
-                        {
-                            title: root.compact ? "Expressive" : "Material 3 Expressive",
-                            subtitle: root.compact ? "Spring motion" : "Spring physics, connected shapes & HCT palettes",
-                            symbol: M3Symbol.star,
-                        },
-                        {
-                            title: root.compact ? "Back" : "Predictive Back",
-                            subtitle: root.compact ? "Live previews" : "Live previews on drawers, sheets, and pages",
-                            symbol: M3Symbol.swap,
-                        },
-                        {
-                            title: root.compact ? "Pickers" : "Calendar & Time",
-                            subtitle: root.compact ? "Date & time" : "Pure Slint date & time pickers",
-                            symbol: M3Symbol.calendar,
-                        },
-                    ];
+                    items: root.carousel-items;
                     selected <=> root.carousel-index;
                 }
 
@@ -138,6 +161,30 @@ export component ControlsPage inherits Rectangle {
                             chosen(i) => { root.btn-group-index = i; }
                         }
 
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 2px;
+                            M3Button { label: "Leading"; shape: ButtonShape.leading; variant: ButtonVariant.tonal; }
+                            M3Button { label: "Middle"; shape: ButtonShape.middle; variant: ButtonVariant.tonal; }
+                            M3Button { label: "Trailing"; shape: ButtonShape.trailing; variant: ButtonVariant.tonal; }
+                        }
+
+                        GridLayout {
+                            spacing: 8px;
+                            M3Button { row: 0; col: 0; label: "Auto"; size: ButtonSize.auto; variant: ButtonVariant.outlined; }
+                            M3Button { row: 0; col: 1; label: "Medium"; size: ButtonSize.md; variant: ButtonVariant.tonal; }
+                            M3Button { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; label: "Large"; size: ButtonSize.lg; variant: ButtonVariant.tonal; }
+                            M3Button { row: root.compact ? 1 : 0; col: root.compact ? 1 : 3; label: "XL"; size: ButtonSize.xl; variant: ButtonVariant.tonal; }
+                        }
+
+                        GridLayout {
+                            spacing: 8px;
+                            M3Button { row: 0; col: 0; label: "Standalone"; shape: ButtonShape.standalone; variant: ButtonVariant.outlined; }
+                            M3Button { row: 0; col: 1; label: "Disabled"; enabled: false; }
+                            M3IconButton { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; icon: M3Symbol.star; label: "Disabled icon button"; enabled: false; variant: IconButtonVariant.filled; }
+                            M3ToggleButton { row: root.compact ? 1 : 0; col: root.compact ? 1 : 3; label: "Disabled toggle"; enabled: false; checked: true; }
+                        }
+
                         if !root.compact: HorizontalLayout {
                             alignment: start;
                             spacing: 8px;
@@ -150,13 +197,9 @@ export component ControlsPage inherits Rectangle {
                                     label: "Save";
                                     icon: M3Symbol.save;
                                     variant: ButtonVariant.filled;
-                                    items: [
-                                        { label: "Save draft", symbol: M3Symbol.edit, enabled: true, destructive: false },
-                                        { label: "Share copy", symbol: M3Symbol.share, enabled: true, destructive: false },
-                                        { label: "Discard", symbol: M3Symbol.trash, enabled: true, destructive: true },
-                                    ];
+                                    items: root.split-items;
                                     primary-clicked => { root.notify("Primary save action", false); }
-                                    item-clicked(i) => { root.notify("Split item #" + i, i == 2); }
+                                    item-clicked(i) => { root.notify("Split item #" + i, i == 3); }
                                 }
                             }
                             VerticalLayout {
@@ -188,13 +231,9 @@ export component ControlsPage inherits Rectangle {
                                         label: "Save";
                                         icon: M3Symbol.save;
                                         variant: ButtonVariant.filled;
-                                        items: [
-                                            { label: "Save draft", symbol: M3Symbol.edit, enabled: true, destructive: false },
-                                            { label: "Share copy", symbol: M3Symbol.share, enabled: true, destructive: false },
-                                            { label: "Discard", symbol: M3Symbol.trash, enabled: true, destructive: true },
-                                        ];
+                                        items: root.split-items;
                                         primary-clicked => { root.notify("Primary save action", false); }
-                                        item-clicked(i) => { root.notify("Split item #" + i, i == 2); }
+                                        item-clicked(i) => { root.notify("Split item #" + i, i == 3); }
                                     }
                                 }
                                 VerticalLayout {
@@ -276,37 +315,32 @@ export component ControlsPage inherits Rectangle {
 
                         M3Divider { }
 
-                        if !root.compact: HorizontalLayout {
-                            alignment: start;
+                        GridLayout {
                             spacing: 10px;
-                            M3ExpressiveShape { kind: M3ShapeKind.soft-burst; width: 40px; height: 40px; fill: M3Theme.primary-container; }
-                            M3ExpressiveShape { kind: M3ShapeKind.sunny; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
-                            M3ExpressiveShape { kind: M3ShapeKind.cookie-9; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
-                            M3ExpressiveShape { kind: M3ShapeKind.flower; width: 40px; height: 40px; fill: M3Theme.primary-container; }
-                            M3ExpressiveShape { kind: M3ShapeKind.gem; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
-                            M3ExpressiveShape { kind: M3ShapeKind.pentagon; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
-                            M3Avatar { initials: "MS"; size: 40px; }
-                            M3Avatar { initials: "3E"; size: 40px; shape: M3ShapeKind.cookie-9; container: M3Theme.secondary-container; ink: M3Theme.on-secondary-container; }
+                            ShapeSample { row: 0; col: 0; kind: M3ShapeKind.circle; label: "Circle"; fill: M3Theme.primary-container; }
+                            ShapeSample { row: 0; col: 1; kind: M3ShapeKind.square; label: "Square"; fill: M3Theme.secondary-container; }
+                            ShapeSample { row: 0; col: 2; kind: M3ShapeKind.pill; label: "Pill"; fill: M3Theme.tertiary-container; }
+                            ShapeSample { row: 0; col: 3; kind: M3ShapeKind.oval; label: "Oval"; fill: M3Theme.primary-container; }
+                            ShapeSample { row: 1; col: 0; kind: M3ShapeKind.diamond; label: "Diamond"; fill: M3Theme.secondary-container; }
+                            ShapeSample { row: 1; col: 1; kind: M3ShapeKind.pentagon; label: "Pentagon"; fill: M3Theme.tertiary-container; }
+                            ShapeSample { row: 1; col: 2; kind: M3ShapeKind.gem; label: "Gem"; fill: M3Theme.primary-container; }
+                            ShapeSample { row: 1; col: 3; kind: M3ShapeKind.sunny; label: "Sunny"; fill: M3Theme.secondary-container; }
+                            ShapeSample { row: 2; col: 0; kind: M3ShapeKind.soft-burst; label: "Soft burst"; fill: M3Theme.tertiary-container; }
+                            ShapeSample { row: 2; col: 1; kind: M3ShapeKind.cookie-4; label: "Cookie 4"; fill: M3Theme.primary-container; }
+                            ShapeSample { row: 2; col: 2; kind: M3ShapeKind.cookie-6; label: "Cookie 6"; fill: M3Theme.secondary-container; }
+                            ShapeSample { row: 2; col: 3; kind: M3ShapeKind.cookie-7; label: "Cookie 7"; fill: M3Theme.tertiary-container; }
+                            ShapeSample { row: 3; col: 0; kind: M3ShapeKind.cookie-9; label: "Cookie 9"; fill: M3Theme.primary-container; }
+                            ShapeSample { row: 3; col: 1; kind: M3ShapeKind.cookie-12; label: "Cookie 12"; fill: M3Theme.secondary-container; }
+                            ShapeSample { row: 3; col: 2; kind: M3ShapeKind.flower; label: "Flower"; fill: M3Theme.tertiary-container; }
+                            ShapeSample { row: 3; col: 3; kind: M3ShapeKind.arch; label: "Arch"; fill: M3Theme.primary-container; }
                         }
 
-                        if root.compact: VerticalLayout {
+                        HorizontalLayout {
+                            alignment: start;
                             spacing: 10px;
-                            HorizontalLayout {
-                                alignment: start;
-                                spacing: 10px;
-                                M3ExpressiveShape { kind: M3ShapeKind.soft-burst; width: 40px; height: 40px; fill: M3Theme.primary-container; }
-                                M3ExpressiveShape { kind: M3ShapeKind.sunny; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
-                                M3ExpressiveShape { kind: M3ShapeKind.cookie-9; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
-                                M3ExpressiveShape { kind: M3ShapeKind.flower; width: 40px; height: 40px; fill: M3Theme.primary-container; }
-                            }
-                            HorizontalLayout {
-                                alignment: start;
-                                spacing: 10px;
-                                M3ExpressiveShape { kind: M3ShapeKind.gem; width: 40px; height: 40px; fill: M3Theme.secondary-container; }
-                                M3ExpressiveShape { kind: M3ShapeKind.pentagon; width: 40px; height: 40px; fill: M3Theme.tertiary-container; }
-                                M3Avatar { initials: "MS"; size: 40px; }
-                                M3Avatar { initials: "3E"; size: 40px; shape: M3ShapeKind.cookie-9; container: M3Theme.secondary-container; ink: M3Theme.on-secondary-container; }
-                            }
+                            M3Avatar { initials: "MS"; size: 40px; }
+                            M3Avatar { initials: "3E"; size: 40px; shape: M3ShapeKind.cookie-9; container: M3Theme.secondary-container; ink: M3Theme.on-secondary-container; }
+                            M3Avatar { initials: "AR"; size: 40px; shape: M3ShapeKind.arch; container: M3Theme.tertiary-container; ink: M3Theme.on-tertiary-container; }
                         }
                     }
                 }
@@ -390,6 +424,13 @@ export component ControlsPage inherits Rectangle {
                             }
                         }
 
+                        GridLayout {
+                            spacing: 14px;
+                            M3Fab { row: 0; col: 0; size: FabSize.large; tone: FabTone.primary; icon: M3Symbol.add; label: "Large FAB"; }
+                            M3Fab { row: 0; col: 1; size: FabSize.standard; tone: FabTone.secondary; icon: M3Symbol.edit; label: "Disabled FAB"; enabled: false; }
+                            M3ExtendedFab { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; colspan: root.compact ? 2 : 1; icon: M3Symbol.share; label: "Disabled extended FAB"; tone: FabTone.surface; enabled: false; }
+                        }
+
                         if root.expanded: HorizontalLayout {
                             alignment: start;
                             spacing: 16px;
@@ -453,11 +494,7 @@ export component ControlsPage inherits Rectangle {
                             alignment: start;
                             M3FabMenu {
                                 open <=> root.fab-menu-open;
-                                items: [
-                                    { label: "New Note", symbol: M3Symbol.edit },
-                                    { label: "Share Link", symbol: M3Symbol.share },
-                                    { label: "Favorite", symbol: M3Symbol.star },
-                                ];
+                                items: root.fab-menu-items;
                                 item-clicked(i) => { root.notify("FAB menu item #" + i, false); }
                             }
                         }
@@ -475,12 +512,47 @@ export component ControlsPage inherits Rectangle {
                         HorizontalLayout {
                             alignment: start;
                             spacing: 12px;
-                            VerticalLayout {
-                                alignment: center;
-                                M3Icon { symbol: M3Symbol.star; width: 24px; height: 24px; }
-                            }
                             M3IconTile { symbol: M3Symbol.edit; }
                             M3Label { text: "Material Symbols"; vertical-alignment: center; }
+                        }
+
+                        GridLayout {
+                            spacing: 8px;
+                            IconSample { row: 0; col: 0; symbol: M3Symbol.none; label: "none"; }
+                            IconSample { row: 0; col: 1; symbol: M3Symbol.sun; label: "sun"; }
+                            IconSample { row: 0; col: 2; symbol: M3Symbol.moon; label: "moon"; }
+                            IconSample { row: 0; col: 3; symbol: M3Symbol.tune; label: "tune"; }
+                            IconSample { row: 0; col: 4; symbol: M3Symbol.list; label: "list"; }
+                            IconSample { row: 1; col: 0; symbol: M3Symbol.refresh; label: "refresh"; }
+                            IconSample { row: 1; col: 1; symbol: M3Symbol.check; label: "check"; }
+                            IconSample { row: 1; col: 2; symbol: M3Symbol.warning; label: "warning"; }
+                            IconSample { row: 1; col: 3; symbol: M3Symbol.save; label: "save"; }
+                            IconSample { row: 1; col: 4; symbol: M3Symbol.restore; label: "restore"; }
+                            IconSample { row: 2; col: 0; symbol: M3Symbol.chevron_left; label: "chevron_left"; }
+                            IconSample { row: 2; col: 1; symbol: M3Symbol.chevron_right; label: "chevron_right"; }
+                            IconSample { row: 2; col: 2; symbol: M3Symbol.chevron_down; label: "chevron_down"; }
+                            IconSample { row: 2; col: 3; symbol: M3Symbol.trash; label: "trash"; }
+                            IconSample { row: 2; col: 4; symbol: M3Symbol.info; label: "info"; }
+                            IconSample { row: 3; col: 0; symbol: M3Symbol.link; label: "link"; }
+                            IconSample { row: 3; col: 1; symbol: M3Symbol.settings; label: "settings"; }
+                            IconSample { row: 3; col: 2; symbol: M3Symbol.copy; label: "copy"; }
+                            IconSample { row: 3; col: 3; symbol: M3Symbol.swap; label: "swap"; }
+                            IconSample { row: 3; col: 4; symbol: M3Symbol.arrow_right; label: "arrow_right"; }
+                            IconSample { row: 4; col: 0; symbol: M3Symbol.add; label: "add"; }
+                            IconSample { row: 4; col: 1; symbol: M3Symbol.close; label: "close"; }
+                            IconSample { row: 4; col: 2; symbol: M3Symbol.menu; label: "menu"; }
+                            IconSample { row: 4; col: 3; symbol: M3Symbol.more_vert; label: "more_vert"; }
+                            IconSample { row: 4; col: 4; symbol: M3Symbol.search; label: "search"; }
+                            IconSample { row: 5; col: 0; symbol: M3Symbol.home; label: "home"; }
+                            IconSample { row: 5; col: 1; symbol: M3Symbol.star; label: "star"; }
+                            IconSample { row: 5; col: 2; symbol: M3Symbol.edit; label: "edit"; }
+                            IconSample { row: 5; col: 3; symbol: M3Symbol.share; label: "share"; }
+                            IconSample { row: 5; col: 4; symbol: M3Symbol.notifications; label: "notifications"; }
+                            IconSample { row: 6; col: 0; symbol: M3Symbol.visibility; label: "visibility"; }
+                            IconSample { row: 6; col: 1; symbol: M3Symbol.visibility_off; label: "visibility_off"; }
+                            IconSample { row: 6; col: 2; symbol: M3Symbol.filter_list; label: "filter_list"; }
+                            IconSample { row: 6; col: 3; symbol: M3Symbol.calendar; label: "calendar"; }
+                            IconSample { row: 6; col: 4; symbol: M3Symbol.schedule; label: "schedule"; }
                         }
 
                         M3Code { text: "import { M3Icon } from \"@material\";"; wrap: word-wrap; }

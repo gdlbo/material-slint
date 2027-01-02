@@ -1,4 +1,5 @@
 import {
+    M3Adaptive,
     M3BackGesture,
     M3BackStyle,
     M3Body,
@@ -7,6 +8,7 @@ import {
     M3DetailPane,
     M3Divider,
     M3Headline,
+    M3HeightClass,
     M3MasterPane,
     M3NavDestination,
     M3NavItem,
@@ -22,6 +24,7 @@ import {
     M3Theme,
     M3Title,
     M3TransitionKind,
+    M3WidthClass,
     ButtonVariant,
     CardVariant,
 } from "@material";
@@ -44,6 +47,14 @@ export component BackPage inherits Rectangle {
     callback commit-gesture();
 
     private property <int> nav-selection: 0;
+    private property <int> transition-index: 1;
+    private property <M3TransitionKind> transition-kind: root.transition-index == 0 ? M3TransitionKind.fade-through
+        : root.transition-index == 2 ? M3TransitionKind.shared-axis-y
+        : root.transition-index == 3 ? M3TransitionKind.slide
+        : root.transition-index == 4 ? M3TransitionKind.none
+        : M3TransitionKind.shared-axis-x;
+    private property <M3WidthClass> width-class: M3Adaptive.width-class(root.width);
+    private property <M3HeightClass> height-class: M3Adaptive.height-class(root.height);
     private property <bool> detail-open: false;
     private property <[M3NavDestination]> sample-destinations: [
         { label: "First", symbol: M3Symbol.home },
@@ -165,6 +176,18 @@ export component BackPage inherits Rectangle {
                     spacing: 12px;
                     M3Title { text: "Adaptive Navigation & Panes"; wrap: word-wrap; }
 
+                    M3Body {
+                        text: "Width class: " + (root.width-class == M3WidthClass.compact ? "compact"
+                            : root.width-class == M3WidthClass.medium ? "medium"
+                            : root.width-class == M3WidthClass.expanded ? "expanded"
+                            : root.width-class == M3WidthClass.large ? "large"
+                            : root.width-class == M3WidthClass.extra-large ? "extra-large" : "")
+                            + " · Height class: " + (root.height-class == M3HeightClass.compact ? "compact"
+                            : root.height-class == M3HeightClass.medium ? "medium"
+                            : root.height-class == M3HeightClass.expanded ? "expanded" : "");
+                        wrap: word-wrap;
+                    }
+
                     HorizontalLayout {
                         alignment: start;
                         spacing: 8px;
@@ -173,6 +196,7 @@ export component BackPage inherits Rectangle {
                             height: 56px;
                             label: "First";
                             symbol: M3Symbol.home;
+                            badge-dot: true;
                             selected: root.nav-selection == 0;
                             clicked => { root.nav-selection = 0; }
                         }
@@ -181,9 +205,30 @@ export component BackPage inherits Rectangle {
                             height: 56px;
                             label: "Second";
                             symbol: M3Symbol.star;
+                            badge-count: 12;
                             selected: root.nav-selection == 1;
                             clicked => { root.nav-selection = 1; }
                         }
+                    }
+                    HorizontalLayout {
+                        alignment: start;
+                        M3NavItem {
+                            width: 168px;
+                            height: 56px;
+                            label: "Expanded item";
+                            symbol: M3Symbol.settings;
+                            expanded: true;
+                            badge-count: 3;
+                            selected: root.nav-selection == 1;
+                            clicked => { root.nav-selection = 1; }
+                        }
+                    }
+
+                    M3Title { text: "Stack Transition"; wrap: word-wrap; }
+                    M3Segmented {
+                        options: ["Fade", "Axis X", "Axis Y", "Slide", "None"];
+                        selected: root.transition-index;
+                        chosen(i) => { root.transition-index = i; }
                     }
 
                     M3NavigationSuiteScaffold {
@@ -243,7 +288,7 @@ export component BackPage inherits Rectangle {
                                     height: parent.height;
                                     index: index;
                                     current: root.nav-selection;
-                                    transition: M3TransitionKind.shared-axis-x;
+                                    transition: root.transition-kind;
                                     M3Body { text: root.sample-destinations[index].label + " detail"; x: 12px; y: 12px; }
                                 }
                             }
