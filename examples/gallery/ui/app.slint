@@ -18,6 +18,7 @@ import {
     M3IconButton,
     M3KeepAlivePage,
     M3Menu,
+    M3MenuEntry,
     M3Modal,
     M3Motion,
     M3NavDestination,
@@ -160,6 +161,13 @@ export component GalleryWindow inherits M3Window {
         || root.sheet-open || root.side-sheet-open || root.drawer-open
         || root.sheet-dialog-open || root.radio-sheet-open || root.basic-modal-open;
     out property <bool> can-go-back: root.overlay-open || root.sub-screen-open || root.previous-tab >= 0;
+
+    private property <[M3MenuEntry]> menu-entries: [
+        { label: "New item", symbol: M3Symbol.add, shortcut: "Ctrl+N", enabled: true, destructive: false, divider-before: false },
+        { label: "Full-screen dialog", symbol: M3Symbol.edit, shortcut: "Ctrl+E", enabled: true, destructive: false, divider-before: false },
+        { label: "Archive", symbol: M3Symbol.save, shortcut: "", enabled: false, destructive: false, divider-before: false },
+        { label: "Delete", symbol: M3Symbol.trash, shortcut: "Del", enabled: true, destructive: true, divider-before: true },
+    ];
 
     private property <[M3NavDestination]> nav-items: [
         { label: "Controls", symbol: M3Symbol.tune, badge-count: 0, badge-dot: false },
@@ -311,14 +319,10 @@ export component GalleryWindow inherits M3Window {
                                 y: parent.height;
                                 align-end: true;
                                 anchor-offset-y: 6px;
-                                entries: [
-                                    { label: "New item", symbol: M3Symbol.add, shortcut: "Ctrl+N", enabled: true, destructive: false, divider-before: false },
-                                    { label: "Full-screen dialog", symbol: M3Symbol.edit, shortcut: "Ctrl+E", enabled: true, destructive: false, divider-before: false },
-                                    { label: "Delete", symbol: M3Symbol.trash, shortcut: "Del", enabled: true, destructive: true, divider-before: true },
-                                ];
+                                entries: root.menu-entries;
                                 item-clicked(i) => {
                                     if (i == 1) { root.full-screen-dialog-open = true; }
-                                    else { snackbar.show-message("Menu item #" + i, i == 2); }
+                                    else { snackbar.show-message("Menu item #" + i, i == 3); }
                                 }
                             }
                         }

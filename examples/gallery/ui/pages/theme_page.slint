@@ -1,7 +1,12 @@
 import {
+    M3Body,
+    M3Button,
     M3Card,
     M3Density,
     M3Display,
+    M3Haptics,
+    M3Headline,
+    M3Label,
     M3Motion,
     M3ScrollView,
     M3Segmented,
@@ -11,6 +16,7 @@ import {
     M3Theme,
     M3Title,
     M3Type,
+    ButtonVariant,
     CardVariant,
 } from "@material";
 
@@ -37,6 +43,20 @@ component PaletteSwatch inherits Rectangle {
         font-weight: 600;
         wrap: word-wrap;
     }
+}
+
+component RadiusSample inherits VerticalLayout {
+    in property <string> label;
+    in property <length> radius;
+    spacing: 4px;
+    Rectangle {
+        height: 40px;
+        background: M3Theme.primary-container;
+        border-radius: root.radius;
+        border-width: 1px;
+        border-color: M3Theme.outline-variant;
+    }
+    M3Label { text: root.label; font-size: 10px; horizontal-alignment: center; overflow: elide; }
 }
 
 export component ThemePage inherits Rectangle {
@@ -97,6 +117,14 @@ export component ThemePage inherits Rectangle {
                         checked: M3Density.touch-mode;
                         clicked => { M3Density.touch-mode = !M3Density.touch-mode; }
                     }
+                    M3Title { text: "Haptics"; wrap: word-wrap; }
+                    GridLayout {
+                        spacing: 8px;
+                        M3Button { row: 0; col: 0; label: "Tick"; variant: ButtonVariant.tonal; clicked => { M3Haptics.perform(0); } }
+                        M3Button { row: 0; col: 1; label: "Confirm"; variant: ButtonVariant.tonal; clicked => { M3Haptics.perform(1); } }
+                        M3Button { row: 0; col: 2; label: "Reject"; variant: ButtonVariant.outlined; clicked => { M3Haptics.perform(5); } }
+                    }
+
                     M3SwitchRow {
                         label: "Reduced motion";
                         checked: M3Motion.reduced-motion;
@@ -215,6 +243,58 @@ export component ThemePage inherits Rectangle {
                             root.hue-shift-deg = v;
                             root.apply-palette(root.palette-index, root.variant-index, root.contrast-index, root.spec-index, root.chroma-percent, v);
                         }
+                    }
+                }
+            }
+
+            // Type scale
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 8px;
+                    M3Title { text: "Type Scale"; wrap: word-wrap; }
+                    M3Display { text: "Display large"; font-size: M3Type.display-large; wrap: word-wrap; }
+                    M3Display { text: "Display medium"; font-size: M3Type.display-medium; wrap: word-wrap; }
+                    M3Display { text: "Display small emphasized"; emphasized: true; wrap: word-wrap; }
+                    M3Headline { text: "Headline large"; font-size: M3Type.headline-large; wrap: word-wrap; }
+                    M3Headline { text: "Headline medium"; font-size: M3Type.headline-medium; wrap: word-wrap; }
+                    M3Headline { text: "Headline small emphasized"; emphasized: true; wrap: word-wrap; }
+                    M3Title { text: "Title large"; font-size: M3Type.title-large; wrap: word-wrap; }
+                    M3Title { text: "Title medium emphasized"; emphasized: true; wrap: word-wrap; }
+                    M3Title { text: "Title small"; font-size: M3Type.title-small; wrap: word-wrap; }
+                    M3Body { text: "Body large"; font-size: M3Type.body-large; wrap: word-wrap; }
+                    M3Body { text: "Body medium emphasized"; emphasized: true; wrap: word-wrap; }
+                    M3Body { text: "Body small"; font-size: M3Type.body-small; wrap: word-wrap; }
+                    M3Label { text: "Label large"; font-size: M3Type.label-large; wrap: word-wrap; }
+                    M3Label { text: "Label medium emphasized"; emphasized: true; wrap: word-wrap; }
+                    M3Label { text: "Label small"; font-size: M3Type.label-small; wrap: word-wrap; }
+                }
+            }
+
+            // Shape radius tokens
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    M3Title { text: "Shape Radius Tokens"; wrap: word-wrap; }
+                    GridLayout {
+                        spacing: 10px;
+                        RadiusSample { row: 0; col: 0; label: "none"; radius: M3Shape.radius-none; }
+                        RadiusSample { row: 0; col: 1; label: "xs"; radius: M3Shape.radius-xs; }
+                        RadiusSample { row: 0; col: 2; label: "sm"; radius: M3Shape.radius-sm; }
+                        RadiusSample { row: 0; col: 3; label: "md"; radius: M3Shape.radius-md; }
+                        RadiusSample { row: 1; col: 0; label: "lg"; radius: M3Shape.radius-lg; }
+                        RadiusSample { row: 1; col: 1; label: "lg-increased"; radius: M3Shape.radius-lg-increased; }
+                        RadiusSample { row: 1; col: 2; label: "group-outer"; radius: M3Shape.radius-group-outer; }
+                        RadiusSample { row: 1; col: 3; label: "group-inner"; radius: M3Shape.radius-group-inner; }
+                        RadiusSample { row: 2; col: 0; label: "pane"; radius: M3Shape.radius-pane; }
+                        RadiusSample { row: 2; col: 1; label: "card"; radius: M3Shape.radius-card; }
+                        RadiusSample { row: 2; col: 2; label: "xl"; radius: M3Shape.radius-xl; }
+                        RadiusSample { row: 2; col: 3; label: "xl-increased"; radius: M3Shape.radius-xl-increased; }
+                        RadiusSample { row: 3; col: 0; label: "xxl"; radius: M3Shape.radius-xxl; }
+                        RadiusSample { row: 3; col: 1; label: "full"; radius: M3Shape.radius-full; }
                     }
                 }
             }

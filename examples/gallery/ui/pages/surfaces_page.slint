@@ -7,11 +7,14 @@ import {
     M3CircularWavyProgress,
     M3ContainedLoadingIndicator,
     M3DelayedLoader,
+    M3Elevation,
     M3EmptyState,
     M3ErrorState,
+    M3IconButton,
     M3InteractiveCard,
     M3LinearProgress,
     M3LoadingIndicator,
+    M3MenuItem,
     M3OverflowMenu,
     M3PrimaryTabs,
     M3ScrollView,
@@ -19,13 +22,32 @@ import {
     M3Skeleton,
     M3StandardSheet,
     M3StatusBar,
+    M3StatusPill,
     M3StatusTone,
     M3Symbol,
+    M3Theme,
     M3Title,
+    M3TopAppBar,
     M3WavyProgress,
     ButtonVariant,
     CardVariant,
+    TopAppBarVariant,
 } from "@material";
+
+component ElevationSample inherits Rectangle {
+    in property <string> label;
+    in property <length> level;
+    height: 64px;
+    horizontal-stretch: 1;
+    background: M3Theme.surface-container-low;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: M3Theme.outline-variant;
+    drop-shadow-blur: root.level * 2;
+    drop-shadow-offset-y: root.level;
+    drop-shadow-color: M3Theme.scrim.with-alpha(0.25);
+    M3Body { text: root.label; x: 12px; y: 10px; }
+}
 
 export component SurfacesPage inherits Rectangle {
     in property <bool> compact: false;
@@ -52,6 +74,13 @@ export component SurfacesPage inherits Rectangle {
     callback open-basic-modal();
     callback open-search-view();
     callback open-drawer();
+
+    private property <[M3MenuItem]> overflow-items: [
+        { label: "Inline side sheet", symbol: M3Symbol.list, enabled: true, destructive: false },
+        { label: "Show message", symbol: M3Symbol.info, enabled: true, destructive: false },
+        { label: "Archive", symbol: M3Symbol.save, enabled: false, destructive: false },
+        { label: "Delete", symbol: M3Symbol.trash, enabled: true, destructive: true },
+    ];
 
     M3ScrollView {
         x: 0px;
@@ -114,6 +143,63 @@ export component SurfacesPage inherits Rectangle {
                 }
             }
 
+            // Top App Bar variants
+            M3Card {
+                variant: CardVariant.outlined;
+                clip: true;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    M3Title { text: "Top App Bar Variants"; wrap: word-wrap; }
+                    M3TopAppBar {
+                        title: "Center aligned";
+                        subtitle: "Center-aligned variant";
+                        variant: TopAppBarVariant.center-aligned;
+                        navigation-icon: M3Symbol.menu;
+                        navigation-label: "Open drawer";
+                        navigation-clicked => { root.open-drawer(); }
+                        M3IconButton { icon: M3Symbol.search; label: "Search"; clicked => { root.open-search-view(); } }
+                    }
+                    M3TopAppBar {
+                        title: "Medium app bar";
+                        subtitle: "Medium variant";
+                        variant: TopAppBarVariant.medium;
+                        navigation-icon: M3Symbol.chevron_left;
+                        navigation-label: "Back";
+                        M3IconButton { icon: M3Symbol.more_vert; label: "More"; }
+                    }
+                    M3TopAppBar {
+                        title: "Large app bar";
+                        subtitle: "Large variant, scrolled";
+                        variant: TopAppBarVariant.large;
+                        scrolled: true;
+                        navigation-icon: M3Symbol.menu;
+                        navigation-label: "Open drawer";
+                        navigation-clicked => { root.open-drawer(); }
+                        M3IconButton { icon: M3Symbol.notifications; label: "Notifications"; }
+                    }
+                }
+            }
+
+            // Elevation levels
+            M3Card {
+                variant: CardVariant.outlined;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    M3Title { text: "Elevation"; wrap: word-wrap; }
+                    GridLayout {
+                        spacing: 12px;
+                        ElevationSample { row: 0; col: 0; label: "Level 0"; level: M3Elevation.level-0; }
+                        ElevationSample { row: 0; col: 1; label: "Level 1"; level: M3Elevation.level-1; }
+                        ElevationSample { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; label: "Level 2"; level: M3Elevation.level-2; }
+                        ElevationSample { row: root.compact ? 1 : 1; col: root.compact ? 1 : 3; label: "Level 3"; level: M3Elevation.level-3; }
+                        ElevationSample { row: root.compact ? 2 : 1; col: 0; label: "Level 4"; level: M3Elevation.level-4; }
+                        ElevationSample { row: root.compact ? 2 : 1; col: 1; label: "Level 5"; level: M3Elevation.level-5; }
+                    }
+                }
+            }
+
             // Overlays & Dialogs
             M3Card {
                 variant: CardVariant.outlined;
@@ -135,14 +221,13 @@ export component SurfacesPage inherits Rectangle {
                         M3Button { row: root.compact ? 4 : 2; col: 1; label: "Basic Modal"; variant: ButtonVariant.outlined; clicked => { root.open-basic-modal(); } }
                         M3OverflowMenu {
                             row: root.compact ? 5 : 2; col: root.compact ? 0 : 2;
-                            items: [
-                                { label: "Inline side sheet", symbol: M3Symbol.list },
-                                { label: "Show message", symbol: M3Symbol.info },
-                            ];
+                            items: root.overflow-items;
                             item-clicked(i) => {
                                 if (i == 0) {
                                     if (root.compact) { root.open-side-sheet(); }
                                     else { root.open-std-side-sheet(); }
+                                } else if (i == 3) {
+                                    root.notify("Overflow delete", true);
                                 } else {
                                     root.notify("Overflow action", false);
                                 }
@@ -206,6 +291,31 @@ export component SurfacesPage inherits Rectangle {
                 tone: M3StatusTone.success;
                 status-text: "Changes saved";
                 trailing-text: "Synced";
+            }
+
+            GridLayout {
+                spacing: 8px;
+                M3StatusPill { row: 0; col: 0; label: "Neutral"; tone: M3StatusTone.neutral; }
+                M3StatusPill { row: 0; col: 1; label: "Info"; tone: M3StatusTone.info; }
+                M3StatusPill { row: root.compact ? 1 : 0; col: root.compact ? 0 : 2; label: "Success"; tone: M3StatusTone.success; }
+                M3StatusPill { row: root.compact ? 1 : 0; col: root.compact ? 1 : 3; label: "Warning"; tone: M3StatusTone.warning; }
+                M3StatusPill { row: root.compact ? 2 : 0; col: root.compact ? 0 : 4; label: "Error"; tone: M3StatusTone.error; }
+            }
+
+            M3StatusBar {
+                tone: M3StatusTone.neutral;
+                status-text: "Idle";
+                leading-meta: "No pending work";
+            }
+            M3StatusBar {
+                tone: M3StatusTone.warning;
+                status-text: "Storage almost full";
+                trailing-text: "92%";
+            }
+            M3StatusBar {
+                tone: M3StatusTone.error;
+                status-text: "Sync failed";
+                trailing-text: "Retry";
             }
 
             M3StandardSheet {
